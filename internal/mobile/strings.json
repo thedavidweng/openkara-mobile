@@ -21,7 +21,11 @@
       "noResults": "Keine Songs gefunden",
       "addToQueue": "{{title}} zur Warteschlange hinzufügen",
       "stemCount_one": "{{count}} Stem",
-      "stemCount_other": "{{count}} Stems"
+      "stemCount_other": "{{count}} Stems",
+      "sound": "Klang",
+      "key": "Tonart",
+      "muted": "Aus",
+      "startOver": "Von vorn beginnen"
     }
   },
   "en": {
@@ -46,7 +50,11 @@
       "noResults": "No songs found",
       "addToQueue": "Add {{title}} to queue",
       "stemCount_one": "{{count}} stem",
-      "stemCount_other": "{{count}} stems"
+      "stemCount_other": "{{count}} stems",
+      "sound": "Sound",
+      "key": "Key",
+      "muted": "Muted",
+      "startOver": "Start over"
     }
   },
   "es": {
@@ -72,7 +80,11 @@
       "addToQueue": "Agregar {{title}} a la cola",
       "stemCount_one": "{{count}} pista",
       "stemCount_many": "{{count}} de pistas",
-      "stemCount_other": "{{count}} pistas"
+      "stemCount_other": "{{count}} pistas",
+      "sound": "Sonido",
+      "key": "Tono",
+      "muted": "Mudo",
+      "startOver": "Empezar de nuevo"
     }
   },
   "fr": {
@@ -98,7 +110,11 @@
       "addToQueue": "Ajouter {{title}} à la file",
       "stemCount_one": "{{count}} piste",
       "stemCount_many": "{{count}} de pistes",
-      "stemCount_other": "{{count}} pistes"
+      "stemCount_other": "{{count}} pistes",
+      "sound": "Son",
+      "key": "Tonalité",
+      "muted": "Muet",
+      "startOver": "Reprendre au début"
     }
   },
   "id": {
@@ -122,7 +138,11 @@
       "comingLater": "Akan hadir di versi mendatang.",
       "noResults": "Lagu tidak ditemukan",
       "addToQueue": "Tambahkan {{title}} ke antrean",
-      "stemCount_other": "{{count}} stem"
+      "stemCount_other": "{{count}} stem",
+      "sound": "Suara",
+      "key": "Nada",
+      "muted": "Bisu",
+      "startOver": "Ulangi dari awal"
     }
   },
   "it": {
@@ -148,7 +168,11 @@
       "addToQueue": "Aggiungi {{title}} alla coda",
       "stemCount_one": "{{count}} traccia",
       "stemCount_many": "{{count}} di tracce",
-      "stemCount_other": "{{count}} tracce"
+      "stemCount_other": "{{count}} tracce",
+      "sound": "Audio",
+      "key": "Tonalità",
+      "muted": "Muto",
+      "startOver": "Ricomincia"
     }
   },
   "ja": {
@@ -172,7 +196,11 @@
       "comingLater": "今後のバージョンで追加されます。",
       "noResults": "曲が見つかりません",
       "addToQueue": "{{title}} をキューに追加",
-      "stemCount_other": "ステム {{count}} 本"
+      "stemCount_other": "ステム {{count}} 本",
+      "sound": "サウンド",
+      "key": "キー",
+      "muted": "消音",
+      "startOver": "最初から歌う"
     }
   },
   "ko": {
@@ -196,7 +224,11 @@
       "comingLater": "이후 버전에서 추가될 예정입니다.",
       "noResults": "곡을 찾을 수 없습니다",
       "addToQueue": "{{title}}을(를) 대기열에 추가",
-      "stemCount_other": "스템 {{count}}개"
+      "stemCount_other": "스템 {{count}}개",
+      "sound": "음향",
+      "key": "키",
+      "muted": "음소거",
+      "startOver": "처음부터 다시 부르기"
     }
   },
   "nl": {
@@ -221,7 +253,11 @@
       "noResults": "Geen nummers gevonden",
       "addToQueue": "{{title}} aan wachtrij toevoegen",
       "stemCount_one": "{{count}} spoor",
-      "stemCount_other": "{{count}} sporen"
+      "stemCount_other": "{{count}} sporen",
+      "sound": "Geluid",
+      "key": "Toonsoort",
+      "muted": "Stil",
+      "startOver": "Opnieuw beginnen"
     }
   },
   "pl": {
@@ -248,7 +284,11 @@
       "stemCount_one": "{{count}} ścieżka",
       "stemCount_few": "{{count}} ścieżki",
       "stemCount_many": "{{count}} ścieżek",
-      "stemCount_other": "{{count}} ścieżki"
+      "stemCount_other": "{{count}} ścieżki",
+      "sound": "Dźwięk",
+      "key": "Tonacja",
+      "muted": "Cisza",
+      "startOver": "Zacznij od początku"
     }
   },
   "pt-BR": {
@@ -274,7 +314,11 @@
       "addToQueue": "Adicionar {{title}} à fila",
       "stemCount_one": "{{count}} faixa",
       "stemCount_many": "{{count}} de faixas",
-      "stemCount_other": "{{count}} faixas"
+      "stemCount_other": "{{count}} faixas",
+      "sound": "Som",
+      "key": "Tom",
+      "muted": "Mudo",
+      "startOver": "Recomeçar"
     }
   },
   "ru": {
@@ -301,7 +345,11 @@
       "stemCount_one": "{{count}} дорожка",
       "stemCount_few": "{{count}} дорожки",
       "stemCount_many": "{{count}} дорожек",
-      "stemCount_other": "{{count}} дорожки"
+      "stemCount_other": "{{count}} дорожки",
+      "sound": "Звук",
+      "key": "Тональность",
+      "muted": "Выкл.",
+      "startOver": "Начать сначала"
     }
   },
   "th": {
@@ -325,7 +373,11 @@
       "comingLater": "จะเพิ่มในเวอร์ชันถัดไป",
       "noResults": "ไม่พบเพลง",
       "addToQueue": "เพิ่ม {{title}} เข้าคิว",
-      "stemCount_other": "{{count}} สเต็ม"
+      "stemCount_other": "{{count}} สเต็ม",
+      "sound": "เสียง",
+      "key": "คีย์",
+      "muted": "เงียบ",
+      "startOver": "เริ่มใหม่ตั้งแต่ต้น"
     }
   },
   "tr": {
@@ -350,7 +402,11 @@
       "noResults": "Şarkı bulunamadı",
       "addToQueue": "{{title}} parçasını kuyruğa ekle",
       "stemCount_one": "{{count}} katman",
-      "stemCount_other": "{{count}} katman"
+      "stemCount_other": "{{count}} katman",
+      "sound": "Ses",
+      "key": "Ton",
+      "muted": "Sessiz",
+      "startOver": "Baştan başla"
     }
   },
   "vi": {
@@ -374,7 +430,11 @@
       "comingLater": "Sẽ có trong phiên bản sau.",
       "noResults": "Không tìm thấy bài hát",
       "addToQueue": "Thêm {{title}} vào hàng chờ",
-      "stemCount_other": "{{count}} bè"
+      "stemCount_other": "{{count}} bè",
+      "sound": "Âm thanh",
+      "key": "Tông",
+      "muted": "Tắt",
+      "startOver": "Hát lại từ đầu"
     }
   },
   "zh-CN": {
@@ -398,7 +458,11 @@
       "comingLater": "会在后续版本中加入。",
       "noResults": "没有找到歌曲",
       "addToQueue": "将 {{title}} 加入队列",
-      "stemCount_other": "{{count}} 条音轨"
+      "stemCount_other": "{{count}} 条音轨",
+      "sound": "声音",
+      "key": "升降调",
+      "muted": "静音",
+      "startOver": "从头唱"
     }
   },
   "zh-TW": {
@@ -422,7 +486,11 @@
       "comingLater": "會在後續版本中加入。",
       "noResults": "找不到歌曲",
       "addToQueue": "將 {{title}} 加入佇列",
-      "stemCount_other": "{{count}} 條音軌"
+      "stemCount_other": "{{count}} 條音軌",
+      "sound": "聲音",
+      "key": "升降調",
+      "muted": "靜音",
+      "startOver": "從頭唱"
     }
   }
 }

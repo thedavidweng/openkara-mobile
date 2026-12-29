@@ -12,6 +12,7 @@ import (
 	"github.com/thedavidweng/openkara/internal/config"
 	"github.com/thedavidweng/openkara/internal/model"
 	"github.com/thedavidweng/openkara/internal/ui/state"
+	"github.com/thedavidweng/openkara/mobile/internal/navbar"
 	"github.com/thedavidweng/openkara/mobile/internal/tabbar"
 )
 
@@ -31,6 +32,8 @@ type windows struct {
 	// chosen is the tab in front, which other windows are pushed over.
 	chosen int
 	lyrics *mygo.Window
+	// playlist is the one open over the library, which the lyrics go over.
+	playlist *mygo.Window
 }
 
 func Open(store *state.Store) *mygo.Window {
@@ -38,7 +41,11 @@ func Open(store *state.Store) *mygo.Window {
 	followSystem(store)
 	tablet := mygo.Screen.PrimaryDisplay().Label == "iPad"
 	w.app = newApp(store, tablet, w)
-	store.CoverArtBackdrop.Set(!tablet) // It would hide the card's color.
+	store.CoverArtBackdrop.Set(false) // It would hide the color of the page and of the card.
+	front := ui.NewSignal(true)
+	mygo.Power.OnSuspend(func() { front.Set(false) })
+	mygo.Power.OnResume(func() { front.Set(true) })
+	stayAwake(store, front, func() func() { return mygo.Power.KeepAwake("Playing a song", true) })
 	if tablet {
 		w.tabs = []*mygo.Window{window(w.app.tabletView, &mygo.WindowOptions{Title: "OpenKara"})}
 	} else {
@@ -99,7 +106,11 @@ func (w *windows) openTabs() {
 
 func (w *windows) push(title string, view func(), hideTabs bool) *mygo.Window {
 	child := window(view, &mygo.WindowOptions{Title: title, Hidden: true, HideTabsWhenPushed: hideTabs})
-	w.tabs[w.chosen].Push(child)
+	under := w.tabs[w.chosen]
+	if w.playlist != nil && w.chosen == int(librarySection) {
+		under = w.playlist // Going over the tab itself would close it.
+	}
+	under.Push(child)
 	return child
 }
 
@@ -107,9 +118,15 @@ func (w *windows) openLyrics() {
 	if w.lyrics != nil {
 		return
 	}
-	store := w.app.store
-	w.lyrics = w.push(store.T("phone.lyrics"), singView(store), true)
+	w.lyrics = w.push(w.app.store.T("phone.lyrics"), w.app.singPage, true)
 	w.lyrics.OnClosed(func() { w.lyrics = nil })
+	if runtime.GOOS == "ios" {
+		go func() {
+			if err := navbar.Hide(context.Background()); err != nil {
+				slog.Error("hide the bar", "err", err)
+			}
+		}()
+	}
 }
 
 func (w *windows) closeLyrics() {
@@ -127,7 +144,14 @@ func (w *windows) openSettings() {
 func (w *windows) openPlaylist(playlist model.Playlist) {
 	list := newSongList()
 	list.showPlaylist(w.app.store, playlist.ID)
-	w.push(playlist.Name, w.app.playlistPage(list), false)
+	page := w.push(playlist.Name, w.app.playlistPage(list), false)
+	w.playlist = page
+	page.OnClosed(func() {
+		if w.playlist == page {
+			w.playlist = nil
+		}
+		list.dismiss(w.app.store)
+	})
 }
 
 func (w *windows) setAppearance(preference config.ThemePreference) { setAppearance(preference) }

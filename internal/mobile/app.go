@@ -26,6 +26,12 @@ type App struct {
 	section  *ui.Signal[section]
 	settings *ui.Signal[bool]
 	host     host
+
+	levels wishes[model.StemLevels]
+	pitch  wishes[int8]
+	tempo  wishes[float32]
+	// unmuted holds the levels of the muted stems from before, by stem.
+	unmuted map[string]float32
 }
 
 type host interface {
@@ -42,7 +48,7 @@ type host interface {
 func newApp(store *state.Store, tablet bool, h host) *App {
 	return &App{
 		store: store, tablet: tablet, host: h, library: newSongList(),
-		section: ui.NewSignal(librarySection), settings: ui.NewSignal(false),
+		section: ui.NewSignal(librarySection), settings: ui.NewSignal(false), unmuted: map[string]float32{},
 	}
 }
 
