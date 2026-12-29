@@ -110,17 +110,17 @@ func (a *App) titleRow(l *songList, look *listLook, title func() string) {
 	if look.layout != Phone {
 		size, height = 30, 40
 	}
-	ui.Row().Style(style.Height(height), style.Align(style.Center), style.Gap(8), style.PaddingLeft(look.left+look.start), style.PaddingRight(look.right)).Children(func() {
+	ui.Row().Style(style.Height(height), style.Align(style.Center), style.Gap(8), style.PaddingLeft(look.left), style.PaddingRight(look.right)).Children(func() {
 		ui.Dynamic(func() {
 			_ = a.store.LibraryStatus.Get()
 			_ = a.imp.busy.Get()
 			clickable := l.playlist.Get() == "" && a.imp.manyLibraries() && !a.imp.importing()
 			name := title()
 			if clickable {
-				btn := ui.ButtonBase().Label(a.sentence(a.text("libraryRecovery.switchLibrary"), name)).Style(style.Grow(1), style.MinWidth(0), style.Height(touch), style.Align(style.Center), style.Gap(6), style.Pressed(style.Opacity(0.7))).OnClick(a.imp.openSwitch)
+				btn := ui.ButtonBase().Label(a.sentence(a.text("libraryRecovery.switchLibrary"), name)).Style(style.Grow(1), style.MinWidth(0), style.Height(touch), style.Align(style.Center), style.Justify(style.Start), style.Gap(6), style.Pressed(style.Opacity(0.7))).OnClick(a.imp.openSwitch)
 				btn.Children(func() {
 					ui.Text(name).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.MinWidth(0), style.SingleLine(true))
-					icon(uikit.IconChevronDown, 22, inkColor)
+					icon(uikit.IconChevronDown, 22, inkColor).Style(style.NoShrink(true))
 				})
 				a.imp.switchAt, a.imp.hasSwitch = btn, true
 				return
