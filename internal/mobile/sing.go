@@ -54,8 +54,9 @@ func (a *App) singPage() {
 			a.singBar()
 		}
 		ui.Show(a.idle, func() {
-			ui.Box().Style(style.Grow(1), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
+			ui.Box().Style(style.Grow(1), style.Align(style.Center), style.Justify(style.Center), style.Position(style.Relative)).Children(func() {
 				ui.Text(a.label("phone.nothingPlaying")).Style(style.FontSize(17), style.TextColor(dimColor))
+				a.singToasts(12)
 			})
 		}, a.singBody)
 	})
@@ -77,6 +78,12 @@ func (a *App) singBar() {
 	})
 }
 
+// singToasts lie at the bottom of the lyrics, which end above the controls or
+// the sound panel, or of the page while no song is loaded.
+func (a *App) singToasts(side float32) {
+	a.toasts(func() style.Attr { return style.Of(style.Left(side), style.Right(side), style.Bottom(8)) })
+}
+
 func (a *App) singBody() {
 	safe := ui.Current().SafeArea()
 	sound := ui.NewSignal(false)
@@ -87,6 +94,7 @@ func (a *App) singBody() {
 		a.lyrics(Phone)
 		fade(pageFadeDown, style.Top(0), style.Height(24))
 		fade(pageFadeUp, style.Bottom(0), style.Height(24))
+		a.singToasts(12 + stageMargin - singSide)
 	})
 	// The lyrics end above the sound panel, which lies over the controls.
 	ui.Box().Style(style.NoShrink(true), style.Height(func() float32 {
