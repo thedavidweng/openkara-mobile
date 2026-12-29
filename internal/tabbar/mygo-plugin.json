@@ -1,0 +1,6 @@
+{
+  "mobile": {
+    "id": "tabbar",
+    "ios": {"sources": ["ios/*.swift"], "class": "TabBarPlugin"}
+  }
+}
