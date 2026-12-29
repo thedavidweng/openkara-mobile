@@ -88,11 +88,12 @@ private final class BarHider: UIViewController, UIGestureRecognizerDelegate {
         swipes = []
     }
 
-    /// From the edge only, or the sliders could not be dragged.
     func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
-        guard (navigationController?.viewControllers.count ?? 0) > 1 else { return false }
-        guard let pan = gesture as? UIPanGestureRecognizer, let view = pan.view else { return true }
-        let moved = pan.translation(in: view)
-        return pan.location(in: view).x - moved.x < Self.edge && moved.x > abs(moved.y)
+        (navigationController?.viewControllers.count ?? 0) > 1
+    }
+
+    /// From the edge only, or the sliders could not be dragged.
+    func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        touch.location(in: gesture.view).x < Self.edge
     }
 }
