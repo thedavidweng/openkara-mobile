@@ -11,12 +11,20 @@ import (
 	"github.com/thedavidweng/openkara/internal/ui/state"
 )
 
-func play(store *state.Store, song string) {
-	tapped := time.Now()
-	store.Run("Play song", func(ctx context.Context) error {
-		_, err := store.Services.Audio.Load(ctx, song, 0, true)
+func (a *App) play(song *model.Song) {
+	store, tapped := a.store, time.Now()
+	a.opening.Set(song)
+	store.RunValue("Play song", func(ctx context.Context) (any, error) {
+		_, err := store.Services.Audio.Load(ctx, song.Hash, 0, true)
 		slog.Info("song loaded", "after", time.Since(tapped).Round(time.Millisecond), "err", err)
-		return err
+		return err, nil
+	}, func(result any) {
+		if a.opening.Peek() == song {
+			a.opening.Set(nil)
+		}
+		if err, failed := result.(error); failed {
+			store.ReportError("Play song", err)
+		}
 	})
 }
 

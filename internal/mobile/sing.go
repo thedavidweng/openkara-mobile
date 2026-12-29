@@ -7,6 +7,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/thedavidweng/openkara/internal/model"
 	"github.com/thedavidweng/openkara/internal/ui/stage"
 	"github.com/thedavidweng/openkara/internal/ui/uikit"
 )
@@ -20,15 +21,23 @@ func (a *App) idle() bool {
 	return a.store.CurrentSong.Get() == nil || a.store.Playback.Get().SongID == nil
 }
 
-func (a *App) playingTitle() string {
+// shown is the song that plays, or the one on its way.
+func (a *App) shown() *model.Song {
 	if song := a.playing(); song != nil {
+		return song
+	}
+	return a.opening.Get()
+}
+
+func (a *App) playingTitle() string {
+	if song := a.shown(); song != nil {
 		return a.title(song)
 	}
 	return ""
 }
 
 func (a *App) playingArtist() string {
-	if song := a.playing(); song != nil {
+	if song := a.shown(); song != nil {
 		return a.artist(song)
 	}
 	return ""
@@ -56,10 +65,19 @@ func (a *App) singPage() {
 		}
 		ui.Show(a.idle, func() {
 			ui.Box().Style(style.Grow(1), style.Align(style.Center), style.Justify(style.Center), style.Position(style.Relative)).Children(func() {
-				ui.Text(a.label("phone.nothingPlaying")).Style(style.FontSize(17), style.TextColor(dimColor))
+				a.nothingPlaying()
 				a.singToasts(12)
 			})
 		}, a.singBody)
+	})
+}
+
+// nothingPlaying says so, unless a song is on its way.
+func (a *App) nothingPlaying() {
+	ui.Show(func() bool { return a.opening.Get() == nil }, func() {
+		ui.Text(a.label("phone.nothingPlaying")).Style(style.FontSize(17), style.TextColor(dimColor))
+	}, func() {
+		ui.Spinner().Label(a.label("player.loading")).Style(style.Size(style.Px(28), style.Px(28)), style.TextColor(dimColor))
 	})
 }
 
@@ -70,7 +88,7 @@ func (a *App) singBar() {
 			line := func(text func() string, attrs ...style.Attr) {
 				ui.Text(text).Style(style.Width(style.Fill), style.SingleLine(true), style.TextAlign(style.Center)).Style(attrs...)
 			}
-			ui.Show(func() bool { return !a.idle() }, func() {
+			ui.Show(func() bool { return !a.idle() || a.opening.Get() != nil }, func() {
 				line(a.playingTitle, style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor))
 				line(a.playingArtist, style.FontSize(13), style.TextColor(dimColor))
 			})

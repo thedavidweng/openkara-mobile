@@ -7,8 +7,8 @@ import (
 	"github.com/egoist/mygo"
 )
 
-// Hide hides the navigation bar for as long as the page in front shows. The page
-// still goes back with a swipe from the left edge.
-func Hide(ctx context.Context) error {
-	return mygo.Native("navbar").Call(ctx, "hide", nil, nil)
+// HideNext hides the navigation bar for as long as the page pushed next shows.
+// The page still goes back with a swipe from the left edge.
+func HideNext(ctx context.Context) error {
+	return mygo.Native("navbar").Call(ctx, "hideNext", nil, nil)
 }

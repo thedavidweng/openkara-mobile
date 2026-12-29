@@ -190,7 +190,7 @@ func (a *App) songRow(song *model.Song, look *listLook) {
 				style.Grow(1), style.MinWidth(0), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Start), style.Gap(12),
 				style.PaddingLeft(look.start), style.Pressed(style.Opacity(0.6)),
 			).OnClick(func() {
-				play(a.store, song.Hash)
+				a.play(song)
 				if look.layout == Phone {
 					a.host.openLyrics()
 				}

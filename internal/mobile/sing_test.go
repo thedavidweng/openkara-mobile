@@ -84,6 +84,24 @@ func TestSoundPanelShowsTheStemsOfTheSong(t *testing.T) {
 	}
 }
 
+func TestSingPageNamesTheSongOnItsWay(t *testing.T) {
+	store := newStore(t)
+	list := songs(1)
+	a := newApp(store, false, &fakeHost{})
+	tester := ui.NewTester(a.singPage, 390, 844)
+	defer tester.Close()
+	a.opening.Set(&list[0])
+	tester.Advance(time.Second)
+	if !tester.HasExactText("Song 0") || tester.HasExactText("Nothing is playing") {
+		t.Errorf("while it loads the page shows %q", tester.Texts())
+	}
+	a.opening.Set(nil)
+	tester.Advance(time.Second)
+	if tester.HasExactText("Song 0") || !tester.HasExactText("Nothing is playing") {
+		t.Errorf("after it failed the page shows %q", tester.Texts())
+	}
+}
+
 func TestLyricsMakeRoomForTheSoundPanel(t *testing.T) {
 	_, _, tester := singPageFor(t, model.StemModeFour)
 	next, _ := tester.AccessByRole(ui.RoleButton, "Next")

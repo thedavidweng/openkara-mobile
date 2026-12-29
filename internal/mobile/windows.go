@@ -32,6 +32,8 @@ type windows struct {
 	// chosen is the tab in front, which other windows are pushed over.
 	chosen int
 	lyrics *mygo.Window
+	// opening is set from the tap until the lyrics are pushed.
+	opening bool
 	// playlist is the one open over the library, which the lyrics go over.
 	playlist *mygo.Window
 }
@@ -115,18 +117,25 @@ func (w *windows) push(title string, view func(), hideTabs bool) *mygo.Window {
 }
 
 func (w *windows) openLyrics() {
-	if w.lyrics != nil {
+	if w.lyrics != nil || w.opening {
 		return
 	}
-	w.lyrics = w.push(w.app.store.T("phone.lyrics"), w.app.singPage, true)
-	w.lyrics.OnClosed(func() { w.lyrics = nil })
-	if runtime.GOOS == "ios" {
-		go func() {
-			if err := navbar.Hide(context.Background()); err != nil {
-				slog.Error("hide the bar", "err", err)
-			}
-		}()
+	open := func() {
+		w.opening = false
+		w.lyrics = w.push(w.app.store.T("phone.lyrics"), w.app.singPage, true)
+		w.lyrics.OnClosed(func() { w.lyrics = nil })
 	}
+	if runtime.GOOS != "ios" {
+		open()
+		return
+	}
+	w.opening = true
+	go func() {
+		if err := navbar.HideNext(context.Background()); err != nil {
+			slog.Error("hide the bar", "err", err)
+		}
+		mygo.RunOnMain(open)
+	}()
 }
 
 func (w *windows) closeLyrics() {

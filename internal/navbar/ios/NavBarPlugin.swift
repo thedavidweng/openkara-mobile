@@ -1,23 +1,17 @@
 import UIKit
 
 final class NavBarPlugin: MyGoPlugin {
+    private var waiting: NextPage?
+
     func call(_ method: String, _ args: [String: Any], _ reply: @escaping PluginReply) {
-        guard method == "hide" else {
+        guard method == "hideNext" else {
             return reply(.failure(PluginFailure("NoMethod", method)))
         }
-        guard let stack = navigation(in: PluginHost.window?.rootViewController),
-              stack.viewControllers.count > 1, let page = stack.topViewController else {
-            return reply(.failure(PluginFailure("NoPage", "no page over another on screen")))
+        guard let stack = navigation(in: PluginHost.window?.rootViewController) else {
+            return reply(.failure(PluginFailure("NoStack", "no pages on screen")))
         }
-        if !page.children.contains(where: { $0 is BarHider }) {
-            let hider = BarHider()
-            page.addChild(hider)
-            hider.view.frame = .zero
-            hider.view.isHidden = true
-            page.view.addSubview(hider.view)
-            hider.didMove(toParent: page)
-        }
-        stack.setNavigationBarHidden(true, animated: false)
+        waiting?.stop()
+        waiting = NextPage(stack)
         reply(.success(nil))
     }
 
@@ -31,11 +25,45 @@ final class NavBarPlugin: MyGoPlugin {
     }
 }
 
+/// Stands in for the stack's delegate until a page is pushed, so that the page
+/// comes in without the bar.
+private final class NextPage: NSObject, UINavigationControllerDelegate {
+    private weak var stack: UINavigationController?
+    private weak var usual: UINavigationControllerDelegate?
+    private let depth: Int
+
+    init(_ stack: UINavigationController) {
+        self.stack = stack
+        usual = stack.delegate
+        depth = stack.viewControllers.count
+        super.init()
+        stack.delegate = self
+    }
+
+    func stop() {
+        if let stack, stack.delegate === self { stack.delegate = usual }
+    }
+
+    func navigationController(_ stack: UINavigationController, willShow page: UIViewController, animated: Bool) {
+        if stack.viewControllers.count > depth {
+            let hider = BarHider()
+            page.addChild(hider)
+            hider.view.frame = .zero
+            hider.view.isHidden = true
+            page.view.addSubview(hider.view)
+            hider.didMove(toParent: page)
+            stack.setNavigationBarHidden(true, animated: animated)
+        }
+        stop()
+        usual?.navigationController?(stack, willShow: page, animated: animated)
+    }
+}
+
 /// Lives in a page to hear when it shows: MyGo then shows the bar again, and
 /// UIKit takes no swipe back while the bar is hidden.
 private final class BarHider: UIViewController, UIGestureRecognizerDelegate {
-    private weak var swipe: UIGestureRecognizer?
-    private weak var usual: UIGestureRecognizerDelegate?
+    private static let edge: CGFloat = 32
+    private var swipes: [(swipe: UIGestureRecognizer, usual: UIGestureRecognizerDelegate?)] = []
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -44,19 +72,27 @@ private final class BarHider: UIViewController, UIGestureRecognizerDelegate {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        navigationController?.setNavigationBarHidden(true, animated: false)
-        guard let swipe = navigationController?.interactivePopGestureRecognizer, swipe.delegate !== self else { return }
-        self.swipe = swipe
-        usual = swipe.delegate
-        swipe.delegate = self
+        guard let stack = navigationController else { return }
+        stack.setNavigationBarHidden(true, animated: false)
+        var found = [stack.interactivePopGestureRecognizer]
+        if #available(iOS 26.0, *) { found.append(stack.interactiveContentPopGestureRecognizer) }
+        for swipe in found.compactMap({ $0 }) where swipe.delegate !== self {
+            swipes.append((swipe, swipe.delegate))
+            swipe.delegate = self
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        if let swipe, swipe.delegate === self { swipe.delegate = usual }
+        for (swipe, usual) in swipes where swipe.delegate === self { swipe.delegate = usual }
+        swipes = []
     }
 
+    /// From the edge only, or the sliders could not be dragged.
     func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
-        (navigationController?.viewControllers.count ?? 0) > 1
+        guard (navigationController?.viewControllers.count ?? 0) > 1 else { return false }
+        guard let pan = gesture as? UIPanGestureRecognizer, let view = pan.view else { return true }
+        let moved = pan.translation(in: view)
+        return pan.location(in: view).x - moved.x < Self.edge && moved.x > abs(moved.y)
     }
 }

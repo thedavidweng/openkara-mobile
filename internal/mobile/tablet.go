@@ -194,7 +194,7 @@ func (a *App) lyricsCard(l Layout) {
 	).Children(func() {
 		ui.Show(a.idle, func() {
 			ui.Box().Style(style.Grow(1), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
-				ui.Text(a.label("phone.nothingPlaying")).Style(style.FontSize(17), style.TextColor(dimColor))
+				a.nothingPlaying()
 			})
 		}, func() {
 			sound := ui.NewSignal(false)
