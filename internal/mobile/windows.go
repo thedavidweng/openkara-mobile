@@ -77,6 +77,11 @@ func (w *windows) openTabs() {
 	}
 	tabs.OnSelect(func(i int) { w.chosen = i })
 	if runtime.GOOS != "ios" {
+		mygo.App.OnLocaleChanged(func(string) {
+			for i, title := range titles() {
+				tabs.SetTitle(i, title)
+			}
+		})
 		return
 	}
 	// One goroutine names them in order, or an older language could come last.
