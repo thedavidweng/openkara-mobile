@@ -89,7 +89,9 @@ func (a *App) header(l *songList, look *listLook) {
 			}
 			return a.imp.titleText("")
 		})
-		ui.Show(func() bool { return a.imp.card.Get().kind != cardNone && l.playlist.Get() == "" }, func() { a.importCard(look) })
+		ui.Show(func() bool { return a.imp.card.Get().kind != cardNone && l.playlist.Get() == "" }, func() {
+			ui.Dynamic(func() { a.importCard(look) })
+		})
 		ui.Show(func() bool { return !a.emptyLibrary() }, func() { a.searchField(l, look) })
 		ui.Show(func() bool {
 			if a.emptyLibrary() {

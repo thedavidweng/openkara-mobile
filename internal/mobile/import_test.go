@@ -69,6 +69,35 @@ func TestInterruptedImportCard(t *testing.T) {
 	}
 }
 
+func TestImportCardFollowsFolderProgress(t *testing.T) {
+	store := newStore(t)
+	store.Songs.Set(songs(1))
+	song := store.Songs.Get()[0]
+	duration := uint64(1000)
+	store.Playback.Set(model.PlaybackSnapshot{SongID: &song.Hash, State: model.PlaybackPlaying, IsPlaying: true, DurationMS: &duration, TempoRate: 1})
+	store.CurrentSong.Set(&song)
+	a := newApp(store, false, &fakeHost{})
+	tester := ui.NewTester(a.libraryPage, 390, 844)
+	defer tester.Close()
+	a.imp.busy.Set(true)
+	a.imp.card.Set(cardState{kind: cardPreparing, title: "Checking files…"})
+	tester.Advance(time.Millisecond)
+	if !tester.HasExactText("Checking files…") {
+		t.Fatalf("preparing card shows %q", tester.Texts())
+	}
+	a.imp.progressFolder(50, 100)
+	tester.Advance(time.Millisecond)
+	if tester.HasExactText("Checking files…") || !tester.HasExactText("Importing") {
+		t.Fatalf("progress card stayed on checking: %q", tester.Texts())
+	}
+	a.imp.busy.Set(false)
+	a.imp.card.Set(cardState{kind: cardWaitSwitch, title: "Imported Night Set", second: "1 song", switchID: "lib", canClose: true})
+	tester.Advance(time.Millisecond)
+	if !tester.HasExactText("Imported Night Set") {
+		t.Fatalf("wait card shows %q", tester.Texts())
+	}
+}
+
 func TestImportProgressDoesNotLeaveTheWindow(t *testing.T) {
 	store := newStore(t)
 	a := newApp(store, false, &fakeHost{})
