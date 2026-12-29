@@ -1,6 +1,8 @@
 package mobile
 
 import (
+	"time"
+
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
@@ -117,12 +119,13 @@ func (a *App) romanizationRow() {
 		// Wraps: in some languages it is too long for a tablet's panel.
 		ui.Text(a.label(label)).Style(style.FontSize(16), style.TextColor(inkColor), style.MinWidth(0))
 		ui.Box().Style(
-			style.Width(48), style.Height(28), style.Radius(14), style.Padding(3), style.NoShrink(true), style.Align(style.Start),
-			style.Background(func() style.Color { return pick(on.Get(), inkColor, chosenColor) }),
+			style.Width(48), style.Height(28), style.Radius(14), style.Padding(2), style.NoShrink(true), style.Align(style.Start),
+			style.Background(func() style.Color { return pick(on.Get(), inkColor, grabberColor) }),
 		).Children(func() {
 			ui.Box().Style(
-				style.Size(style.Px(22), style.Px(22)), style.Radius(11), style.Background(func() style.Color { return pick(on.Get(), onInkColor, style.Hex("#ffffff")) }),
+				style.Size(style.Px(24), style.Px(24)), style.Radius(12), style.Background(func() style.Color { return pick(on.Get(), onInkColor, style.Hex("#ffffff")) }),
 				style.MarginLeft(func() float32 { return pick(on.Get(), float32(20), 0) }),
+				ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond}, Position: true}),
 			)
 		})
 	})
