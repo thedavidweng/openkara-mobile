@@ -1,0 +1,13 @@
+{
+  "ink": "#0b0b0d",
+  "sizes": {"iphone": [1320, 2868], "ipad": [2752, 2064]},
+  "shots": [
+    {"raw": "iphone-1-sing",    "device": "iphone", "bg": "#ff6b9d", "zh": ["跟着歌词，", "开口就唱"],         "en": ["Follow the lyrics", "and sing"]},
+    {"raw": "iphone-2-sound",   "device": "iphone", "bg": "#ffb35c", "zh": ["人声大小，", "自己来调"],     "en": ["Set the vocals", "your way"]},
+    {"raw": "iphone-3-romaji",  "device": "iphone", "bg": "#58d68d", "zh": ["不会读？", "照着注音唱"],   "en": ["Can't read it?", "Sound it out"]},
+    {"raw": "iphone-4-library", "device": "iphone", "bg": "#58a6ff", "zh": ["你的歌，", "都在这里"],       "en": ["All your songs,", "ready to sing"]},
+    {"raw": "ipad-1-sing",      "device": "ipad",   "bg": "#ff6b9d", "zh": ["左边选歌，", "右边开唱"],   "en": ["Pick a song.", "Sing beside it."]},
+    {"raw": "ipad-2-sound",     "device": "ipad",   "bg": "#ffb35c", "zh": ["边唱边调，", "不离开歌词"],     "en": ["Adjust the sound", "as you sing"]},
+    {"raw": "ipad-3-romaji",    "device": "ipad",   "bg": "#58d68d", "zh": ["不会读？", "照着注音唱"],   "en": ["Can't read it?", "Sound it out"]}
+  ]
+}
