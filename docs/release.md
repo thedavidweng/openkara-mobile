@@ -22,7 +22,7 @@ Registered on 2026-12-29. For the record, how: in [Certificates, Identifiers & P
 
 Created on 2026-12-29 with the Apple ID 6853734220, the SKU `openkara-mobile` and the primary language English (U.S.). Its first version is called 1.0; make it match the version of the app before you submit. Nothing else is filled in. For the record, how: in [App Store Connect](https://appstoreconnect.apple.com) › Apps › New App, choose iOS, the name, a primary language, the bundle ID from step 2 and any SKU. The upload fails without this record.
 
-Then open TestFlight and create an internal testing group with automatic distribution, so testers get each build once Apple has processed it. Internal testers are users of the App Store Connect team. External testers need Apple's Beta App Review, which you start by hand.
+Still to do: open TestFlight and create an internal testing group with automatic distribution, so testers get each build once Apple has processed it. Internal testers are users of the App Store Connect team. External testers need Apple's Beta App Review, which you start by hand.
 
 ### 4. Certificate and profile
 
