@@ -13,6 +13,7 @@ import (
 	core "github.com/thedavidweng/openkara/internal/app"
 	"github.com/thedavidweng/openkara/internal/config"
 	"github.com/thedavidweng/openkara/internal/desktop"
+	"github.com/thedavidweng/openkara/mobile/internal/importer"
 	"github.com/thedavidweng/openkara/mobile/internal/mobile"
 )
 
@@ -25,7 +26,14 @@ func start(ctx context.Context) (*desktop.App, error) {
 	if err := installSample(root); err != nil {
 		return nil, err
 	}
-	runtime, err := core.NewRuntime(ctx, core.RuntimeOptions{AppDataDir: data, LibraryRoot: root})
+	interrupted, err := importer.Prepare(ctx, data)
+	if err != nil {
+		return nil, err
+	}
+	if interrupted {
+		slog.Info("cleaned up interrupted library import")
+	}
+	runtime, err := core.NewRuntime(ctx, core.RuntimeOptions{AppDataDir: data})
 	if err != nil {
 		return nil, err
 	}
