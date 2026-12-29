@@ -4,15 +4,26 @@ final class NavBarPlugin: MyGoPlugin {
     private var waiting: NextPage?
 
     func call(_ method: String, _ args: [String: Any], _ reply: @escaping PluginReply) {
-        guard method == "hideNext" else {
-            return reply(.failure(PluginFailure("NoMethod", method)))
-        }
         guard let stack = navigation(in: PluginHost.window?.rootViewController) else {
             return reply(.failure(PluginFailure("NoStack", "no pages on screen")))
         }
-        waiting?.stop()
-        waiting = NextPage(stack)
+        switch method {
+        case "hideNext":
+            waiting?.stop()
+            waiting = NextPage(stack)
+        case "settle":
+            settle(stack)
+            stack.transitionCoordinator?.animate(alongsideTransition: nil) { [weak self] _ in self?.settle(stack) }
+        default:
+            return reply(.failure(PluginFailure("NoMethod", method)))
+        }
         reply(.success(nil))
+    }
+
+    private func settle(_ stack: UINavigationController) {
+        guard let page = stack.topViewController?.view else { return }
+        page.setNeedsLayout()
+        page.layoutIfNeeded()
     }
 
     private func navigation(in controller: UIViewController?) -> UINavigationController? {

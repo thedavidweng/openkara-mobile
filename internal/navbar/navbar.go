@@ -12,3 +12,9 @@ import (
 func HideNext(ctx context.Context) error {
 	return mygo.Native("navbar").Call(ctx, "hideNext", nil, nil)
 }
+
+// Settle lays the page in front out again. After a page without tabs closes,
+// UIKit leaves the one under it with room for no tabs.
+func Settle(ctx context.Context) error {
+	return mygo.Native("navbar").Call(ctx, "settle", nil, nil)
+}

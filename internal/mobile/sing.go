@@ -72,7 +72,6 @@ func (a *App) singPage() {
 	})
 }
 
-// nothingPlaying says so, unless a song is on its way.
 func (a *App) nothingPlaying() {
 	ui.Show(func() bool { return a.opening.Get() == nil }, func() {
 		ui.Text(a.label("phone.nothingPlaying")).Style(style.FontSize(17), style.TextColor(dimColor))
