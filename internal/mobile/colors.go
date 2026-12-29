@@ -34,9 +34,7 @@ var (
 	stepperColor = shade("#101012", "#ffffff")
 	grabberColor = shade("#55555c", "#b9bcc4")
 	barShadow    = style.BoxShadow{Y: 4, Blur: 16, Color: style.LightDark(style.RGBA(0, 0, 0, 0.08), style.RGBA(0, 0, 0, 0))}
-	// cardTint turns the background of the shared lyrics into the card's.
-	cardTint  = style.LightDark(style.RGBA(125, 135, 165, 0.10), style.RGBA(255, 255, 255, 0.02))
-	cardColor = shade("#1a1a1d", "#f2f3f6")
+	cardColor    = shade("#1a1a1d", "#f2f3f6")
 )
 
 // The fades are values that styles compare by their address.

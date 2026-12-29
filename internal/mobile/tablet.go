@@ -5,7 +5,6 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	"github.com/thedavidweng/openkara/internal/model"
-	"github.com/thedavidweng/openkara/internal/ui/stage"
 	"github.com/thedavidweng/openkara/internal/ui/uikit"
 )
 
@@ -16,7 +15,7 @@ const controlsHeight = 32
 const narrowTop = 8
 
 // stageMargin is what the shared lyrics leave at their sides.
-const stageMargin = 40
+const stageMargin = 24
 
 // belowBar follows the room a page leaves at the top, below the system's bar.
 func (a *App) belowBar(l Layout) func() float32 {
@@ -206,9 +205,7 @@ func (a *App) lyricsCard(l Layout) {
 				})), sound)
 			})
 			ui.Box().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.MarginLeft(-stageMargin), style.MarginRight(-side), style.Position(style.Relative)).Children(func() {
-				// The shared lyrics say some things once, as they are made.
-				ui.DynamicOn(a.store.Locale.Get, func(string) { stage.PlaybackStage(a.store, nil) })
-				ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Insets(style.Px(0)), style.Background(cardTint))
+				a.lyrics(l)
 				fade(cardFadeDown, style.Top(0), style.Height(24))
 				fade(cardFadeUp, style.Bottom(0), style.Height(24))
 			})

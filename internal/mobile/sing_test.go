@@ -217,3 +217,18 @@ func TestScreenStaysOnWhilePlaying(t *testing.T) {
 		}
 	}
 }
+
+func TestPhoneLyricsKeepOnlyTheirOwnMargin(t *testing.T) {
+	for _, width := range []float32{375, 402} {
+		store := newStore(t)
+		list := songs(1)
+		store.Songs.Set(list)
+		sing(store, &list[0])
+		tester := ui.NewTester(newApp(store, width > 400, &fakeHost{}).singPage, width, 844)
+		tester.Advance(time.Second)
+		if line, ok := tester.Find("First line"); !ok || line.X < stageMargin-1 || line.X > stageMargin+1 {
+			t.Errorf("%v wide the lyrics start at %v", width, line.X)
+		}
+		tester.Close()
+	}
+}

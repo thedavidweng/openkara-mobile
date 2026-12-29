@@ -7,7 +7,6 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"github.com/thedavidweng/openkara/internal/ui/stage"
 	"github.com/thedavidweng/openkara/internal/ui/uikit"
 )
 
@@ -83,10 +82,9 @@ func (a *App) singBody() {
 	sound := ui.NewSignal(false)
 	panel, below := ui.NewSignal(float32(0)), ui.NewSignal(float32(0))
 	ui.Box().Style(
-		style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.MarginX(singSide-stageMargin), style.Position(style.Relative), style.Overflow(style.Clip),
+		style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.Position(style.Relative), style.Overflow(style.Clip),
 	).Children(func() {
-		// The shared lyrics say some things once, as they are made.
-		ui.DynamicOn(a.store.Locale.Get, func(string) { stage.PlaybackStage(a.store, nil) })
+		a.lyrics(Phone)
 		fade(pageFadeDown, style.Top(0), style.Height(24))
 		fade(pageFadeUp, style.Bottom(0), style.Height(24))
 	})
