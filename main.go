@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
-	"github.com/egoist/mygo/ui"
 
 	core "github.com/thedavidweng/openkara/internal/app"
 	"github.com/thedavidweng/openkara/internal/config"
@@ -43,11 +42,7 @@ func main() {
 			os.Exit(1)
 		}
 		app.Store.RefreshLibrary()
-		var library *mygo.Window
-		view := mobile.LibraryView(app.Store, func(title string) {
-			library.Push(mygo.NewWindow(mygo.WindowOptions{Title: title, Hidden: true, Content: ui.View(mobile.SingView(app.Store))}))
-		})
-		library = mygo.NewWindow(mygo.WindowOptions{Title: "Library", Content: ui.View(view)})
+		library := mobile.Open(app.Store)
 		library.OnReadyToShow(func() { slog.Info("ready", "after", time.Since(started).Round(time.Millisecond)) })
 	})
 	if err := mygo.App.Run(); err != nil {

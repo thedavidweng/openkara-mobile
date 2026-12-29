@@ -1,0 +1,428 @@
+{
+  "de": {
+    "mobile": {
+      "tab": {
+        "online": "Online",
+        "room": "Raum"
+      },
+      "search": "Titel oder Interpret",
+      "filter": {
+        "all": "Alle",
+        "vocals": "Gesang regelbar"
+      },
+      "original": "Original",
+      "online": {
+        "title": "Online-Quellen sind noch nicht verfügbar"
+      },
+      "room": {
+        "title": "Räume sind noch nicht verfügbar"
+      },
+      "comingLater": "Kommt in einer späteren Version.",
+      "noResults": "Keine Songs gefunden",
+      "addToQueue": "{{title}} zur Warteschlange hinzufügen",
+      "stemCount_one": "{{count}} Stem",
+      "stemCount_other": "{{count}} Stems"
+    }
+  },
+  "en": {
+    "mobile": {
+      "tab": {
+        "online": "Online",
+        "room": "Room"
+      },
+      "search": "Title or artist",
+      "filter": {
+        "all": "All",
+        "vocals": "Adjustable vocals"
+      },
+      "original": "Original",
+      "online": {
+        "title": "Online sources aren't available yet"
+      },
+      "room": {
+        "title": "Rooms aren't available yet"
+      },
+      "comingLater": "Coming in a later version.",
+      "noResults": "No songs found",
+      "addToQueue": "Add {{title}} to queue",
+      "stemCount_one": "{{count}} stem",
+      "stemCount_other": "{{count}} stems"
+    }
+  },
+  "es": {
+    "mobile": {
+      "tab": {
+        "online": "En línea",
+        "room": "Sala"
+      },
+      "search": "Título o artista",
+      "filter": {
+        "all": "Todas",
+        "vocals": "Voz ajustable"
+      },
+      "original": "Original",
+      "online": {
+        "title": "Las fuentes en línea aún no están disponibles"
+      },
+      "room": {
+        "title": "Las salas aún no están disponibles"
+      },
+      "comingLater": "Llegarán en una versión posterior.",
+      "noResults": "No se encontraron canciones",
+      "addToQueue": "Agregar {{title}} a la cola",
+      "stemCount_one": "{{count}} pista",
+      "stemCount_many": "{{count}} de pistas",
+      "stemCount_other": "{{count}} pistas"
+    }
+  },
+  "fr": {
+    "mobile": {
+      "tab": {
+        "online": "En ligne",
+        "room": "Salle"
+      },
+      "search": "Titre ou artiste",
+      "filter": {
+        "all": "Tout",
+        "vocals": "Voix réglable"
+      },
+      "original": "Original",
+      "online": {
+        "title": "Les sources en ligne ne sont pas encore disponibles"
+      },
+      "room": {
+        "title": "Les salles ne sont pas encore disponibles"
+      },
+      "comingLater": "Disponible dans une prochaine version.",
+      "noResults": "Aucun titre trouvé",
+      "addToQueue": "Ajouter {{title}} à la file",
+      "stemCount_one": "{{count}} piste",
+      "stemCount_many": "{{count}} de pistes",
+      "stemCount_other": "{{count}} pistes"
+    }
+  },
+  "id": {
+    "mobile": {
+      "tab": {
+        "online": "Online",
+        "room": "Ruang"
+      },
+      "search": "Judul atau artis",
+      "filter": {
+        "all": "Semua",
+        "vocals": "Vokal bisa diatur"
+      },
+      "original": "Asli",
+      "online": {
+        "title": "Sumber online belum tersedia"
+      },
+      "room": {
+        "title": "Ruang belum tersedia"
+      },
+      "comingLater": "Akan hadir di versi mendatang.",
+      "noResults": "Lagu tidak ditemukan",
+      "addToQueue": "Tambahkan {{title}} ke antrean",
+      "stemCount_other": "{{count}} stem"
+    }
+  },
+  "it": {
+    "mobile": {
+      "tab": {
+        "online": "Online",
+        "room": "Stanza"
+      },
+      "search": "Titolo o artista",
+      "filter": {
+        "all": "Tutti",
+        "vocals": "Voce regolabile"
+      },
+      "original": "Originale",
+      "online": {
+        "title": "Le fonti online non sono ancora disponibili"
+      },
+      "room": {
+        "title": "Le stanze non sono ancora disponibili"
+      },
+      "comingLater": "In arrivo in una prossima versione.",
+      "noResults": "Nessun brano trovato",
+      "addToQueue": "Aggiungi {{title}} alla coda",
+      "stemCount_one": "{{count}} traccia",
+      "stemCount_many": "{{count}} di tracce",
+      "stemCount_other": "{{count}} tracce"
+    }
+  },
+  "ja": {
+    "mobile": {
+      "tab": {
+        "online": "オンライン",
+        "room": "ルーム"
+      },
+      "search": "曲名またはアーティスト",
+      "filter": {
+        "all": "すべて",
+        "vocals": "ボーカル調整可"
+      },
+      "original": "原曲",
+      "online": {
+        "title": "オンラインソースはまだ利用できません"
+      },
+      "room": {
+        "title": "ルームはまだ利用できません"
+      },
+      "comingLater": "今後のバージョンで追加されます。",
+      "noResults": "曲が見つかりません",
+      "addToQueue": "{{title}} をキューに追加",
+      "stemCount_other": "ステム {{count}} 本"
+    }
+  },
+  "ko": {
+    "mobile": {
+      "tab": {
+        "online": "온라인",
+        "room": "룸"
+      },
+      "search": "제목 또는 아티스트",
+      "filter": {
+        "all": "전체",
+        "vocals": "보컬 조절 가능"
+      },
+      "original": "원곡",
+      "online": {
+        "title": "온라인 소스는 아직 사용할 수 없습니다"
+      },
+      "room": {
+        "title": "룸은 아직 사용할 수 없습니다"
+      },
+      "comingLater": "이후 버전에서 추가될 예정입니다.",
+      "noResults": "곡을 찾을 수 없습니다",
+      "addToQueue": "{{title}}을(를) 대기열에 추가",
+      "stemCount_other": "스템 {{count}}개"
+    }
+  },
+  "nl": {
+    "mobile": {
+      "tab": {
+        "online": "Online",
+        "room": "Kamer"
+      },
+      "search": "Titel of artiest",
+      "filter": {
+        "all": "Alles",
+        "vocals": "Zang aanpasbaar"
+      },
+      "original": "Origineel",
+      "online": {
+        "title": "Onlinebronnen zijn nog niet beschikbaar"
+      },
+      "room": {
+        "title": "Kamers zijn nog niet beschikbaar"
+      },
+      "comingLater": "Komt in een latere versie.",
+      "noResults": "Geen nummers gevonden",
+      "addToQueue": "{{title}} aan wachtrij toevoegen",
+      "stemCount_one": "{{count}} spoor",
+      "stemCount_other": "{{count}} sporen"
+    }
+  },
+  "pl": {
+    "mobile": {
+      "tab": {
+        "online": "Online",
+        "room": "Pokój"
+      },
+      "search": "Tytuł lub wykonawca",
+      "filter": {
+        "all": "Wszystkie",
+        "vocals": "Regulowany wokal"
+      },
+      "original": "Oryginał",
+      "online": {
+        "title": "Źródła online nie są jeszcze dostępne"
+      },
+      "room": {
+        "title": "Pokoje nie są jeszcze dostępne"
+      },
+      "comingLater": "Pojawią się w późniejszej wersji.",
+      "noResults": "Nie znaleziono utworów",
+      "addToQueue": "Dodaj {{title}} do kolejki",
+      "stemCount_one": "{{count}} ścieżka",
+      "stemCount_few": "{{count}} ścieżki",
+      "stemCount_many": "{{count}} ścieżek",
+      "stemCount_other": "{{count}} ścieżki"
+    }
+  },
+  "pt-BR": {
+    "mobile": {
+      "tab": {
+        "online": "Online",
+        "room": "Sala"
+      },
+      "search": "Título ou artista",
+      "filter": {
+        "all": "Todas",
+        "vocals": "Vocal ajustável"
+      },
+      "original": "Original",
+      "online": {
+        "title": "As fontes online ainda não estão disponíveis"
+      },
+      "room": {
+        "title": "As salas ainda não estão disponíveis"
+      },
+      "comingLater": "Chegarão em uma versão futura.",
+      "noResults": "Nenhuma música encontrada",
+      "addToQueue": "Adicionar {{title}} à fila",
+      "stemCount_one": "{{count}} faixa",
+      "stemCount_many": "{{count}} de faixas",
+      "stemCount_other": "{{count}} faixas"
+    }
+  },
+  "ru": {
+    "mobile": {
+      "tab": {
+        "online": "Онлайн",
+        "room": "Комната"
+      },
+      "search": "Название или исполнитель",
+      "filter": {
+        "all": "Все",
+        "vocals": "Вокал регулируется"
+      },
+      "original": "Оригинал",
+      "online": {
+        "title": "Онлайн-источники пока недоступны"
+      },
+      "room": {
+        "title": "Комнаты пока недоступны"
+      },
+      "comingLater": "Появятся в одной из следующих версий.",
+      "noResults": "Песни не найдены",
+      "addToQueue": "Добавить {{title}} в очередь",
+      "stemCount_one": "{{count}} дорожка",
+      "stemCount_few": "{{count}} дорожки",
+      "stemCount_many": "{{count}} дорожек",
+      "stemCount_other": "{{count}} дорожки"
+    }
+  },
+  "th": {
+    "mobile": {
+      "tab": {
+        "online": "ออนไลน์",
+        "room": "ห้อง"
+      },
+      "search": "ชื่อเพลงหรือศิลปิน",
+      "filter": {
+        "all": "ทั้งหมด",
+        "vocals": "ปรับเสียงร้องได้"
+      },
+      "original": "ต้นฉบับ",
+      "online": {
+        "title": "แหล่งออนไลน์ยังไม่พร้อมใช้งาน"
+      },
+      "room": {
+        "title": "ห้องยังไม่พร้อมใช้งาน"
+      },
+      "comingLater": "จะเพิ่มในเวอร์ชันถัดไป",
+      "noResults": "ไม่พบเพลง",
+      "addToQueue": "เพิ่ม {{title}} เข้าคิว",
+      "stemCount_other": "{{count}} สเต็ม"
+    }
+  },
+  "tr": {
+    "mobile": {
+      "tab": {
+        "online": "Çevrimiçi",
+        "room": "Oda"
+      },
+      "search": "Başlık veya sanatçı",
+      "filter": {
+        "all": "Tümü",
+        "vocals": "Vokali ayarlanabilir"
+      },
+      "original": "Orijinal",
+      "online": {
+        "title": "Çevrimiçi kaynaklar henüz kullanılamıyor"
+      },
+      "room": {
+        "title": "Odalar henüz kullanılamıyor"
+      },
+      "comingLater": "Sonraki bir sürümde eklenecek.",
+      "noResults": "Şarkı bulunamadı",
+      "addToQueue": "{{title}} parçasını kuyruğa ekle",
+      "stemCount_one": "{{count}} katman",
+      "stemCount_other": "{{count}} katman"
+    }
+  },
+  "vi": {
+    "mobile": {
+      "tab": {
+        "online": "Trực tuyến",
+        "room": "Phòng"
+      },
+      "search": "Tên bài hoặc nghệ sĩ",
+      "filter": {
+        "all": "Tất cả",
+        "vocals": "Chỉnh được giọng hát"
+      },
+      "original": "Bản gốc",
+      "online": {
+        "title": "Nguồn trực tuyến chưa khả dụng"
+      },
+      "room": {
+        "title": "Phòng chưa khả dụng"
+      },
+      "comingLater": "Sẽ có trong phiên bản sau.",
+      "noResults": "Không tìm thấy bài hát",
+      "addToQueue": "Thêm {{title}} vào hàng chờ",
+      "stemCount_other": "{{count}} bè"
+    }
+  },
+  "zh-CN": {
+    "mobile": {
+      "tab": {
+        "online": "在线",
+        "room": "房间"
+      },
+      "search": "歌名或歌手",
+      "filter": {
+        "all": "全部",
+        "vocals": "可消人声"
+      },
+      "original": "原唱",
+      "online": {
+        "title": "在线来源还没开放"
+      },
+      "room": {
+        "title": "房间还没开放"
+      },
+      "comingLater": "会在后续版本中加入。",
+      "noResults": "没有找到歌曲",
+      "addToQueue": "将 {{title}} 加入队列",
+      "stemCount_other": "{{count}} 条音轨"
+    }
+  },
+  "zh-TW": {
+    "mobile": {
+      "tab": {
+        "online": "線上",
+        "room": "房間"
+      },
+      "search": "歌名或歌手",
+      "filter": {
+        "all": "全部",
+        "vocals": "可消人聲"
+      },
+      "original": "原唱",
+      "online": {
+        "title": "線上來源尚未開放"
+      },
+      "room": {
+        "title": "房間尚未開放"
+      },
+      "comingLater": "會在後續版本中加入。",
+      "noResults": "找不到歌曲",
+      "addToQueue": "將 {{title}} 加入佇列",
+      "stemCount_other": "{{count}} 條音軌"
+    }
+  }
+}
