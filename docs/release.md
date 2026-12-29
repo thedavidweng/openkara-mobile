@@ -120,7 +120,7 @@ Any other branch or tag is refused, and the workflow has no pull request trigger
 
 | Key | Today |
 |---|---|
-| `NSLocalNetworkUsageDescription` | Its text describes song requests from people nearby, which are not built. The key is still there because of the web server above. [Apple says](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy) that listening for TCP connections needs no permission, so iOS should never show the text. Remove it with the server, and restore it with room hosting, [#5](https://github.com/thedavidweng/openkara-mobile/issues/5), if hosting needs it. |
+| `NSLocalNetworkUsageDescription` | Removed: its text described song requests from people nearby, which are not built. The web server above only listens, and [Apple says](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy) that listening for TCP connections needs no permission. Check on a device that no prompt appears. Restore the key with room hosting, [#5](https://github.com/thedavidweng/openkara-mobile/issues/5): `ios.infoPlist: { NSLocalNetworkUsageDescription: "Lets people nearby request songs from their phones." }`. |
 | Microphone, camera, photos, contacts, location | No text, and none needed: no mobile screen asks for them. Openkara has microphone code, so add `NSMicrophoneUsageDescription` before any screen turns it on. |
 
 ### Launch screen
@@ -149,7 +149,7 @@ The product owner decided to declare this as collected data. Use the same answer
 | Used for tracking | No |
 
 - [ ] The new team has read the terms of use of `lrclib.net`, `api.lrc.cx` and `api.amll.dev`, and they allow this use.
-- [ ] The privacy policy, the privacy answers in App Store Connect and `ios/PrivacyInfo.xcprivacy` say the same. **Change all three together, never one alone.** The policy does not exist yet, and App Store Connect needs its URL.
+- [ ] The privacy policy, the privacy answers in App Store Connect and `ios/PrivacyInfo.xcprivacy` say the same. **Change all three together, never one alone.** The mobile text of the policy is on the branch `docs/ios-privacy-support` of openkara, neither merged nor published. App Store Connect needs its URL.
 - [ ] All three are checked again when [#4](https://github.com/thedavidweng/openkara-mobile/issues/4) (import), [#5](https://github.com/thedavidweng/openkara-mobile/issues/5) (rooms) and [#8](https://github.com/thedavidweng/openkara-mobile/issues/8) (online sources) are done.
 
 `ios/PrivacyInfo.xcprivacy` replaces the manifest that MyGo generates from the APIs a build uses, so its API reasons are now kept by hand:
@@ -175,7 +175,7 @@ It has no encryption of its own design. `go-crypto`, listed in `go.mod`, is not 
 
 - [ ] Someone responsible has read [Apple's table](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption). It asks for a French encryption declaration when an app uses standard algorithms that are not part of Apple's system and is distributed in France.
 - [ ] They have also decided whether a [yearly self-classification report](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations) to the US government is due.
-- [ ] If the answer is not `false`, `ios.infoPlist` in `mygo.config.ts` sets `ITSAppUsesNonExemptEncryption`, and `ITSEncryptionExportComplianceCode` once Apple gives a code.
+- [ ] If the answer is not `false`, an `ios.infoPlist` in `mygo.config.ts` sets `ITSAppUsesNonExemptEncryption`, and `ITSEncryptionExportComplianceCode` once Apple gives a code.
 
 ### On a device
 
@@ -203,7 +203,7 @@ Use the TestFlight build, on the slowest supported iPhone and an iPad, with iOS 
 | App Store Connect record, certificate, profile, API key | do not exist, as far as this repository knows |
 | The `testflight` environment and its settings | do not exist |
 | `RELEASE_APP_ID`, `RELEASE_APP_PRIVATE_KEY` | not set. Release Please has always been skipped |
-| Privacy policy | not written |
+| Privacy policy | mobile text written on openkara's branch `docs/ios-privacy-support`; not merged, not published |
 | Export compliance | not decided |
 
 If the first upload is refused over `keychain-access-groups`, look at MyGo's signing first. It copies the profile's entitlements and replaces the wildcard only in `application-identifier` (`cmd/mygo/ios.go`, `signingEntitlements`), so `TEAMID.*` may remain in that group. Whether Apple accepts this is not known.

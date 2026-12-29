@@ -13,9 +13,6 @@ export default {
     provisioningProfile: process.env.OPENKARA_IOS_PROFILE,
     buildNumber: process.env.OPENKARA_IOS_BUILD,
     backgroundModes: ["audio"],
-    infoPlist: {
-      NSLocalNetworkUsageDescription: "Lets people nearby request songs from their phones.",
-    },
   },
   android: {
     adaptiveIcon: { foreground: "resources/icons/icon-android-foreground-1024.png", background: "#000000" },
