@@ -43,11 +43,15 @@ func (a *App) overlays() {
 		bottom += tabsHeight + tabsMargin
 	}
 	shown := func() bool { return a.playing() != nil && safe.Get().Bottom < keyboardFrom }
-	a.underBars(func() float32 { return pick(shown(), bottom+barHeight, bottom-8) })
-	ui.Show(shown, func() { a.nowPlaying(bottom) })
-	a.toasts(func() style.Attr {
-		return style.Of(style.Left(12), style.Right(12), style.Bottom(pick(shown(), bottom+barHeight+8, bottom)))
+	above := func() float32 { return pick(shown(), bottom+barHeight+8, bottom) }
+	toasts := a.toasts(func() style.Attr { return style.Of(style.Left(12), style.Right(12), style.Bottom(above())) })
+	a.underBars(func() float32 {
+		if len(a.store.Toasts.Get()) > 0 {
+			return above() + toasts.Size().Get().Height
+		}
+		return above() - 8
 	})
+	ui.Show(shown, func() { a.nowPlaying(bottom) })
 }
 
 // fade lies over what scrolls under it and leaves it the touches.
@@ -109,8 +113,8 @@ func (a *App) playButton(size, face float32, color style.Color, attrs ...style.A
 
 // toasts shows what the store has to say. The shared toasts are made for the
 // corner of a desktop window.
-func (a *App) toasts(place func() style.Attr) {
-	ui.Column().Style(style.Position(style.Absolute), style.Gap(8), style.ZIndex(10), style.Dynamic(place)).PassThrough(func() bool {
+func (a *App) toasts(place func() style.Attr) ui.Element {
+	return ui.Column().Style(style.Position(style.Absolute), style.Gap(8), style.ZIndex(10), style.Dynamic(place)).PassThrough(func() bool {
 		return len(a.store.Toasts.Get()) == 0
 	}).Children(func() {
 		ui.For(a.store.Toasts.Get, func(toast state.ToastNotification) string { return toast.ID }, func(toast state.ToastNotification) { a.toast(&toast) })

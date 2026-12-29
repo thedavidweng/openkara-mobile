@@ -354,6 +354,57 @@ func TestLyricsLineUpWithTheCover(t *testing.T) {
 	}
 }
 
+func TestSongsStayHiddenBelowAToast(t *testing.T) {
+	for _, tablet := range []bool{false, true} {
+		for _, playing := range []bool{false, true} {
+			t.Run(fmt.Sprintf("tablet=%v playing=%v", tablet, playing), func(t *testing.T) {
+				store := newStore(t)
+				list := songs(100)
+				store.Songs.Set(list)
+				if playing {
+					sing(store, &list[0])
+				}
+				a := newApp(store, tablet, &fakeHost{})
+				tester := ui.NewTester(pick(tablet, a.tabletView, a.libraryPage), 402, 791)
+				defer tester.Close()
+				tester.SetDark(true)
+				tester.Advance(time.Second)
+				// songsAt reports whether songs show from y to y+h, between the corners of the bars.
+				songsAt := func(y, h float32) bool {
+					picture := tester.Image()
+					scale := float32(picture.Rect.Dx()) / 402
+					for row := int(y * scale); row < int((y+h)*scale); row++ {
+						for x := int(40 * scale); x < int(360*scale); x++ {
+							if picture.RGBAAt(x, row) != picture.RGBAAt(int(40*scale), row) {
+								return true
+							}
+						}
+					}
+					return false
+				}
+				store.Toasts.Set([]state.ToastNotification{{ID: "toast", Kind: state.ToastWarning, Title: "Added"}})
+				tester.Advance(time.Second)
+				toast, ok := tester.AccessByRole(ui.RoleAlert, "Added")
+				if !ok {
+					t.Fatal("no toast")
+				}
+				box := toast.Bounds
+				if songsAt(box.Y+box.H+1, 6) {
+					t.Error("songs show below the toast")
+				}
+				if !songsAt(box.Y-80, 60) {
+					t.Error("no songs show above the toast")
+				}
+				store.Toasts.Set(nil)
+				tester.Advance(time.Second)
+				if !songsAt(box.Y-16, box.H) {
+					t.Error("the songs stay hidden once the toast is gone")
+				}
+			})
+		}
+	}
+}
+
 func TestSongsUnderTheFadesTakeTouches(t *testing.T) {
 	store, h := newStore(t), &fakeHost{}
 	store.Songs.Set(songs(100))
