@@ -196,6 +196,54 @@ func TestSearchedPlaylistOpensWithAllItsSongs(t *testing.T) {
 	}
 }
 
+func TestPlaylistThatFailsToLoadCanBeRetried(t *testing.T) {
+	services := newStore(t).Services
+	posted := make(chan func(), 16)
+	store := state.NewStore(services, func(fn func()) { posted <- fn })
+	store.LibraryStatus.Set(state.LibraryStatus{Ready: true})
+	store.Songs.Set(songs(4))
+	store.Playlists.Set([]model.Playlist{{ID: "p", Name: "Friday"}})
+	db, _, err := services.Library.ActiveLibraryDatabase()
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := func(query string) {
+		t.Helper()
+		if _, err := db.ExecContext(t.Context(), query); err != nil {
+			t.Fatal(err)
+		}
+	}
+	a := newApp(store, true, &fakeHost{})
+	tester := ui.NewTester(a.tabletView, 1133, 744)
+	defer tester.Close()
+	// await runs what was posted until the text shows.
+	await := func(text string) {
+		t.Helper()
+		timeout := time.After(5 * time.Second)
+		for !tester.HasExactText(text) {
+			select {
+			case fn := <-posted:
+				fn()
+				tester.Advance(time.Second)
+			case <-timeout:
+				t.Fatalf("%q is missing from %q", text, tester.Texts())
+			}
+		}
+	}
+
+	run("ALTER TABLE playlist_songs RENAME TO broken")
+	click(t, tester, "Friday")
+	await("Couldn't load this list.")
+	click(t, tester, "Retry")
+	if tester.HasExactText("Couldn't load this list.") {
+		t.Error("the error stays while the list is read again")
+	}
+	await("Couldn't load this list.")
+	run("ALTER TABLE broken RENAME TO playlist_songs")
+	click(t, tester, "Retry")
+	await("No songs found")
+}
+
 func TestSongRowsSayTheirStems(t *testing.T) {
 	store := newStore(t)
 	list := songs(3)

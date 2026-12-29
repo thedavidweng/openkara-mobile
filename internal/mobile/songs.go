@@ -27,13 +27,14 @@ type songList struct {
 	playlist *ui.Signal[string]
 	// tracks are the songs of the playlist, nil until they are read.
 	tracks *ui.Signal[[]string]
+	failed *ui.Signal[bool]
 	scroll *ui.ScrollState
 }
 
 func newSongList() *songList {
 	return &songList{
 		query: ui.NewSignal(""), filter: ui.NewSignal(allSongs), playlist: ui.NewSignal(""),
-		tracks: ui.NewSignalFunc[[]string](nil, nil), scroll: ui.NewScrollState(),
+		tracks: ui.NewSignalFunc[[]string](nil, nil), failed: ui.NewSignal(false), scroll: ui.NewScrollState(),
 	}
 }
 
@@ -56,8 +57,17 @@ func (l *songList) readTracks(store *state.Store) {
 	if id == "" || store.Services == nil || store.Services.Library == nil {
 		return
 	}
+	l.failed.Set(false)
 	store.RunValue(store.T("playlist.section"), func(ctx context.Context) (any, error) {
-		return store.Services.Library.PlaylistSongs(ctx, id)
+		tracks, err := store.Services.Library.PlaylistSongs(ctx, id)
+		if err != nil {
+			store.Post(func() {
+				if l.playlist.Peek() == id {
+					l.failed.Set(true)
+				}
+			})
+		}
+		return tracks, err
 	}, func(value any) {
 		tracks, ok := value.([]model.PlaylistTrack)
 		if !ok || l.playlist.Peek() != id {

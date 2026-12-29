@@ -273,6 +273,7 @@ type listStatus int
 const (
 	listLoading listStatus = iota
 	listFailed
+	playlistFailed
 	listEmpty
 	listNoPlaylists
 	listNoResults
@@ -284,7 +285,7 @@ func (l *songList) status(store *state.Store) listStatus {
 	case l.filter.Get() == playlists && l.playlist.Get() == "" && l.query.Get() == "" && library.Ready:
 		return listNoPlaylists
 	case l.playlist.Get() != "" && l.tracks.Get() == nil:
-		return listLoading
+		return pick(l.failed.Get(), playlistFailed, listLoading)
 	case len(store.Songs.Get()) > 0:
 		return listNoResults
 	case library.Error != nil:
@@ -303,13 +304,9 @@ func (a *App) listState(l *songList) {
 			case listLoading:
 				a.lateSpinner()
 			case listFailed:
-				notice(a.label("libraryRecovery.title"))
-				ui.ButtonBase().Label(a.label("common.retry")).Style(
-					style.Height(50), style.PaddingX(28), style.Radius(25), style.Align(style.Center), style.Justify(style.Center),
-					style.Background(inkColor), style.Pressed(style.Opacity(0.7)),
-				).OnClick(a.store.RefreshLibrary).Children(func() {
-					ui.Text(a.label("common.retry")).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(onInkColor))
-				})
+				a.failure("libraryRecovery.title", a.store.RefreshLibrary)
+			case playlistFailed:
+				a.failure("catalog.streaming.loadFailed", func() { l.readTracks(a.store) })
 			case listEmpty:
 				icon(uikit.IconMusic, 44, dimColor)
 				notice(a.label("phone.libraryEmpty"))
@@ -319,6 +316,16 @@ func (a *App) listState(l *songList) {
 				notice(a.label("mobile.noResults"))
 			}
 		})
+	})
+}
+
+func (a *App) failure(key string, retry func()) {
+	notice(a.label(key))
+	ui.ButtonBase().Label(a.label("common.retry")).Style(
+		style.Height(50), style.PaddingX(28), style.Radius(25), style.Align(style.Center), style.Justify(style.Center),
+		style.Background(inkColor), style.Pressed(style.Opacity(0.7)),
+	).OnClick(retry).Children(func() {
+		ui.Text(a.label("common.retry")).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(onInkColor))
 	})
 }
 
