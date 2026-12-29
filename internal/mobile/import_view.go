@@ -44,6 +44,13 @@ func (a *App) importCard(look *listLook) {
 	if card.kind == cardNone {
 		return
 	}
+	if card.kind == cardInterrupted {
+		card.title = a.text("mobile.import.failedTitle")
+		card.second = a.text("mobile.import.interruptedBody")
+	}
+	if card.kind == cardSongs || card.kind == cardFolder {
+		a.imp.announceProgress(card.percent)
+	}
 	pad := look.gap
 	ui.Column().Role(ui.RoleStatus).Label(card.title).Style(
 		style.MarginLeft(look.left), style.MarginRight(look.right), style.MarginBottom(pad),

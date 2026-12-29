@@ -261,7 +261,6 @@ func (m *imports) progressSongs(p importer.SongsProgress) {
 		second: fill(m.app.text("mobile.import.progressSongs"), "{{done}}", strconv.Itoa(p.Done), "{{total}}", strconv.Itoa(p.Total)),
 		done:   int64(p.Done), total: int64(p.Total), percent: pct,
 	})
-	m.announceProgress(pct)
 }
 
 func (m *imports) progressFolder(done, total int64) {
@@ -281,7 +280,6 @@ func (m *imports) progressFolder(done, total int64) {
 		second: fill(m.app.text("mobile.import.progressSize"), "{{done}}", humanize.Bytes(uint64(max(done, 0))), "{{total}}", humanize.Bytes(uint64(max(total, 0)))),
 		done:   done, total: total, percent: pct,
 	})
-	m.announceProgress(pct)
 }
 
 func (m *imports) announceProgress(pct int) {

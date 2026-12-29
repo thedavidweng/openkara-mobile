@@ -8,6 +8,7 @@ import (
 
 	"github.com/thedavidweng/openkara/internal/model"
 	"github.com/thedavidweng/openkara/internal/ui/state"
+	"github.com/thedavidweng/openkara/mobile/internal/importer"
 )
 
 func TestImportButtonAndChoiceSheet(t *testing.T) {
@@ -65,6 +66,17 @@ func TestInterruptedImportCard(t *testing.T) {
 	}
 	if tester.HasExactText("Retry") {
 		t.Fatal("interrupted card offers retry")
+	}
+}
+
+func TestImportProgressDoesNotLeaveTheWindow(t *testing.T) {
+	store := newStore(t)
+	a := newApp(store, false, &fakeHost{})
+	a.imp.busy.Set(true)
+	a.imp.progressFolder(40, 100)
+	a.imp.progressSongs(importer.SongsProgress{Done: 2, Total: 4})
+	if a.imp.card.Peek().kind != cardSongs && a.imp.card.Peek().kind != cardFolder {
+		t.Fatalf("progress card is %v", a.imp.card.Peek().kind)
 	}
 }
 
