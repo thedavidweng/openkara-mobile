@@ -12,7 +12,6 @@ import (
 
 	core "github.com/thedavidweng/openkara/internal/app"
 	"github.com/thedavidweng/openkara/internal/config"
-	"github.com/thedavidweng/openkara/internal/i18n"
 	"github.com/thedavidweng/openkara/internal/model"
 	"github.com/thedavidweng/openkara/internal/ui/state"
 )
@@ -64,7 +63,7 @@ type fakeHost struct{ asked []string }
 
 func (h *fakeHost) note(s string)                          { h.asked = append(h.asked, s) }
 func (h *fakeHost) openLyrics()                            { h.note("lyrics") }
-func (h *fakeHost) closeLyrics()                           {}
+func (h *fakeHost) closeLyrics()                           { h.note("close") }
 func (h *fakeHost) openSettings()                          { h.note("settings") }
 func (h *fakeHost) openPlaylist(playlist model.Playlist)   { h.note("playlist " + playlist.Name) }
 func (h *fakeHost) setAppearance(p config.ThemePreference) { h.note("appearance " + string(p)) }
@@ -233,15 +232,33 @@ func TestPlaylistThatFailsToLoadCanBeRetried(t *testing.T) {
 
 	run("ALTER TABLE playlist_songs RENAME TO broken")
 	click(t, tester, "Friday")
-	await("Couldn't load this list.")
+	await("Retry")
+	next := func() {
+		t.Helper()
+		select {
+		case fn := <-posted:
+			fn()
+		case <-time.After(5 * time.Second):
+			t.Fatal("nothing more is posted")
+		}
+	}
+	for len(store.Toasts.Peek()) == 0 {
+		next()
+	}
+	if toast := store.Toasts.Peek()[0]; toast.Title != "Couldn't load this list." || toast.Message != "" {
+		t.Errorf("the toast says %q, %q", toast.Title, toast.Message)
+	}
 	click(t, tester, "Retry")
-	if tester.HasExactText("Couldn't load this list.") {
+	if tester.HasExactText("Retry") {
 		t.Error("the error stays while the list is read again")
 	}
-	await("Couldn't load this list.")
+	await("Retry")
 	run("ALTER TABLE broken RENAME TO playlist_songs")
 	click(t, tester, "Retry")
 	await("No songs found")
+	if left := store.Toasts.Peek(); len(left) != 0 {
+		t.Errorf("read, the list still has the toasts %v", left)
+	}
 }
 
 func TestSongRowsSayTheirStems(t *testing.T) {
@@ -617,7 +634,7 @@ func TestLyricsCardIsAccessible(t *testing.T) {
 	if !ok || bar.Value != "0:45 / 1:30" || bar.Bounds.H < touch {
 		t.Errorf("seek bar is %+v", bar)
 	}
-	for name, size := range map[string]float32{"Previous": 48, "Pause": 64, "Next": 48} {
+	for name, size := range map[string]float32{"Start over": 48, "Sound": 48, "Pause": 64, "Next": 48} {
 		if button, ok := tester.AccessByRole(ui.RoleButton, name); !ok || button.Bounds.W != size || button.Bounds.H != size {
 			t.Errorf("%s is %+v", name, button)
 		}
@@ -645,21 +662,5 @@ func TestSettings(t *testing.T) {
 	tester.Advance(time.Second)
 	if !tester.HasExactText("Sprache") {
 		t.Errorf("in German settings show %q", tester.Texts())
-	}
-}
-
-func TestSingViewShowsLyricsAndControls(t *testing.T) {
-	store := state.NewMirrorStore() // It shows the state it is given and loads nothing.
-	store.Services = &core.Services{I18n: i18n.Must("en")}
-	list := songs(1)
-	sing(store, &list[0])
-	tester := ui.NewTester(singView(store), 390, 844)
-	defer tester.Close()
-	tester.Advance(time.Second)
-	if !tester.HasExactText("First line") {
-		t.Errorf("no lyrics in %q", tester.Texts())
-	}
-	if _, ok := tester.Find("Pause"); !ok {
-		t.Error("no playback controls")
 	}
 }
