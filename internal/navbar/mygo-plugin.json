@@ -1,0 +1,6 @@
+{
+  "mobile": {
+    "id": "navbar",
+    "ios": {"sources": ["ios/*.swift"], "class": "NavBarPlugin"}
+  }
+}
