@@ -56,7 +56,7 @@ func (a *App) list(l *songList, look *listLook) {
 		case footerRow:
 			ui.Box().Style(style.Height(func() float32 {
 				room := safe.Get().Bottom + 16
-				if look.layout == Phone && a.tablet {
+				if look.layout == Phone {
 					room += tabsHeight + tabsMargin
 				}
 				if look.layout == Phone && a.playing() != nil {
@@ -111,24 +111,21 @@ func (a *App) titleRow(l *songList, look *listLook, title func() string) {
 		size, height = 30, 40
 	}
 	ui.Row().Style(style.Height(height), style.Align(style.Center), style.Gap(8), style.PaddingLeft(look.left+look.start), style.PaddingRight(look.right)).Children(func() {
-		clickable := func() bool {
-			return l.playlist.Get() == "" && a.imp.manyLibraries() && !a.imp.importing()
-		}
-		label := func() string {
-			if clickable() {
-				return a.sentence(a.text("libraryRecovery.switchLibrary"), title())
+		ui.Dynamic(func() {
+			_ = a.store.LibraryStatus.Get()
+			_ = a.imp.busy.Get()
+			clickable := l.playlist.Get() == "" && a.imp.manyLibraries() && !a.imp.importing()
+			name := title()
+			if clickable {
+				btn := ui.ButtonBase().Label(a.sentence(a.text("libraryRecovery.switchLibrary"), name)).Style(style.Grow(1), style.MinWidth(0), style.Height(touch), style.Align(style.Center), style.Gap(6), style.Pressed(style.Opacity(0.7))).OnClick(a.imp.openSwitch)
+				btn.Children(func() {
+					ui.Text(name).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.MinWidth(0), style.SingleLine(true))
+					icon(uikit.IconChevronDown, 22, inkColor)
+				})
+				a.imp.switchAt, a.imp.hasSwitch = btn, true
+				return
 			}
-			return title()
-		}
-		ui.Show(clickable, func() {
-			btn := ui.ButtonBase().Label(label).Style(style.Grow(1), style.MinWidth(0), style.Height(touch), style.Align(style.Center), style.Gap(6), style.Pressed(style.Opacity(0.7))).OnClick(a.imp.openSwitch)
-			btn.Children(func() {
-				ui.Text(title).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.MinWidth(0), style.SingleLine(true))
-				icon(uikit.IconChevronDown, 22, inkColor)
-			})
-			a.imp.switchAt, a.imp.hasSwitch = btn, true
-		}, func() {
-			ui.Text(title).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+			ui.Text(name).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
 		})
 		ui.Show(func() bool { return a.showImport() && l == a.library }, func() { a.importButton() })
 		if look.layout != Phone {
@@ -340,7 +337,7 @@ func (a *App) listState(l *songList) {
 				}
 				icon(uikit.IconMusic, 44, dimColor)
 				notice(a.label("phone.libraryEmpty"))
-				ui.Text(a.label("mobile.import.empty")).Style(style.FontSize(15), style.TextColor(dimColor), style.TextAlign(style.Center), style.Wrap(true), style.MaxWidth(300), style.LineHeight(21), style.MarginTop(-12))
+				ui.Text(a.label("mobile.import.empty")).Style(style.FontSize(15), style.TextColor(dimColor), style.TextAlign(style.Center), style.Wrap(true), style.Width(style.Fill), style.MaxWidth(300), style.FixedLineHeight(21), style.MarginTop(-12))
 				ui.ButtonBase().Label(a.label("catalog.streaming.importTrack")).Style(
 					style.Height(50), style.PaddingX(28), style.Radius(25), style.Align(style.Center), style.Justify(style.Center),
 					style.Background(inkColor), style.Pressed(style.Opacity(0.7)), style.MarginTop(4),

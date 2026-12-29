@@ -1,6 +1,7 @@
 package mobile
 
 import (
+	"errors"
 	"testing"
 	"time"
 
@@ -95,6 +96,31 @@ func TestImportCardFollowsFolderProgress(t *testing.T) {
 	tester.Advance(time.Millisecond)
 	if !tester.HasExactText("Imported Night Set") {
 		t.Fatalf("wait card shows %q", tester.Texts())
+	}
+}
+
+func TestLibrarySwitchWaitsUntilImportUnlocks(t *testing.T) {
+	var session importer.Session
+	started := make(chan struct{})
+	release := make(chan struct{})
+	done := make(chan error, 1)
+	go func() {
+		done <- session.Run(t.TempDir(), false, func() error {
+			close(started)
+			<-release
+			return nil
+		})
+	}()
+	<-started
+	if err := session.Run(t.TempDir(), false, func() error { return nil }); !errors.Is(err, importer.ErrBusy) {
+		t.Fatalf("switch during import: %v", err)
+	}
+	close(release)
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if err := session.Run(t.TempDir(), false, func() error { return nil }); err != nil {
+		t.Fatalf("switch after import: %v", err)
 	}
 }
 

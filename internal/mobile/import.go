@@ -193,15 +193,19 @@ func (m *imports) begin(songs bool) {
 	m.release = m.keep()
 	data := m.dataDir()
 	go func() {
+		var finish func()
 		err := m.session.Run(data, songs, func() error {
 			if songs {
-				m.importSongs(ctx)
+				finish = m.importSongs(ctx)
 				return nil
 			}
-			m.importFolder(ctx)
+			finish = m.importFolder(ctx)
 			return nil
 		})
 		m.post(func() {
+			if finish != nil {
+				finish()
+			}
 			if err == nil || !m.importing() {
 				return
 			}
@@ -225,23 +229,24 @@ func (m *imports) dataDir() string {
 	return ""
 }
 
-func (m *imports) importSongs(ctx context.Context) {
+func (m *imports) importSongs(ctx context.Context) func() {
 	svc := m.app.store.Services.Library
 	result := importer.ImportSongs(ctx, svc, m.songPaths, func(p importer.SongsProgress) {
 		m.post(func() { m.progressSongs(p) })
 	})
 	_ = importer.DiscardPickerCopies(m.songPaths)
-	m.post(func() { m.songsDone(&result) })
+	return func() { m.songsDone(&result) }
 }
 
-func (m *imports) importFolder(ctx context.Context) {
+func (m *imports) importFolder(ctx context.Context) func() {
 	cfg := m.app.store.Services.Config
 	started := false
 	lib, n, err := importer.ImportFolder(ctx, cfg, m.folderPath, func(done, total int64) {
 		started = true
 		m.post(func() { m.progressFolder(done, total) })
 	})
-	m.post(func() { m.folderDone(&lib, n, err, started, ctx.Err() != nil) })
+	canceled := ctx.Err() != nil
+	return func() { m.folderDone(&lib, n, err, started, canceled) }
 }
 
 func (m *imports) progressSongs(p importer.SongsProgress) {
@@ -464,6 +469,9 @@ func (m *imports) toastDone(n int) {
 }
 
 func (m *imports) cancelImport() {
+	if !m.importing() {
+		return
+	}
 	if m.preparing {
 		if m.cancel != nil {
 			m.cancel()

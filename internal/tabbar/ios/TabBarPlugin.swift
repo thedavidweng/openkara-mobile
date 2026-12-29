@@ -2,11 +2,16 @@ import UIKit
 
 final class TabBarPlugin: MyGoPlugin {
     func call(_ method: String, _ args: [String: Any], _ reply: @escaping PluginReply) {
-        guard method == "finish", let titles = args["titles"] as? [String] else {
-            return reply(.failure(PluginFailure("NoMethod", method)))
-        }
         guard let tabs = tabBarController(in: PluginHost.window?.rootViewController) else {
             return reply(.failure(PluginFailure("NoTabs", "no tab bar on screen")))
+        }
+        if method == "sheet", let visible = args["visible"] as? Bool {
+            tabs.tabBar.alpha = visible ? 0 : 1
+            tabs.tabBar.isUserInteractionEnabled = !visible
+            return reply(.success(nil))
+        }
+        guard method == "finish", let titles = args["titles"] as? [String] else {
+            return reply(.failure(PluginFailure("NoMethod", method)))
         }
         tabs.tabBar.tintColor = UIColor { $0.userInterfaceStyle == .dark ? .white : .black }
         for (tab, title) in zip(tabs.viewControllers ?? [], titles) {

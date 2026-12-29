@@ -38,10 +38,7 @@ func slides() style.Attr {
 
 func (a *App) overlays() {
 	safe := ui.Current().SafeArea()
-	bottom := float32(8)
-	if a.tablet {
-		bottom += tabsHeight + tabsMargin
-	}
+	bottom := float32(8 + tabsHeight + tabsMargin)
 	shown := func() bool { return a.playing() != nil && safe.Get().Bottom < keyboardFrom }
 	above := func() float32 { return pick(shown(), bottom+barHeight+8, bottom) }
 	toasts := a.toasts(func() style.Attr { return style.Of(style.Left(12), style.Right(12), style.Bottom(above())) })

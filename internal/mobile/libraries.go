@@ -6,12 +6,14 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/dustin/go-humanize"
 
 	"github.com/thedavidweng/openkara/internal/cache"
 	"github.com/thedavidweng/openkara/internal/model"
 	"github.com/thedavidweng/openkara/internal/ui/state"
+	"github.com/thedavidweng/openkara/mobile/internal/importer"
 )
 
 func (m *imports) switchNow() {
@@ -24,9 +26,16 @@ func (m *imports) switchTo(id, toast, detail string) {
 		return
 	}
 	go func() {
-		err := m.session.Run(m.dataDir(), false, func() error {
-			return m.stopAndSelect(id)
-		})
+		var err error
+		for range 50 {
+			err = m.session.Run(m.dataDir(), false, func() error {
+				return m.stopAndSelect(id)
+			})
+			if !errors.Is(err, importer.ErrBusy) {
+				break
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
 		m.post(func() {
 			if err != nil {
 				return

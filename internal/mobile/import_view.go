@@ -150,6 +150,7 @@ func (a *App) sheets() {
 			panel.Label(a.label("libraryRecovery.switchLibrary")).Style(
 				style.Width(340), style.MaxHeight(480), style.Overflow(style.Scroll), style.Radius(24), style.Padding(16), style.Background(pageColor),
 			)
+			ui.Text(a.label("libraryRecovery.switchLibrary")).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(style.FontSize(17), style.FontWeight(style.Bold), style.TextColor(inkColor), style.MarginBottom(12))
 			a.switchBody()
 		}, ui.Placement{Side: ui.SideBottom, Align: style.Start, Offset: 8, EdgeMargin: 12})
 	})
@@ -211,10 +212,6 @@ func (a *App) choiceOption(mark uikit.IconName, title, hint string, click func()
 }
 
 func (a *App) switchBody() {
-	ui.Text(a.label("libraryRecovery.switchLibrary")).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(
-		style.FontSize(func() float32 { return pick(a.tablet && a.imp.layout.Get() != Phone, float32(17), 22) }),
-		style.FontWeight(style.Bold), style.TextColor(inkColor), style.MarginBottom(12),
-	)
 	libs := a.imp.ordered()
 	ui.Column().Style(style.Width(style.Fill), style.Radius(16), style.Background(optionColor), style.Overflow(style.Clip)).Children(func() {
 		for i := range libs {
