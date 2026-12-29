@@ -30,8 +30,8 @@ type windows struct {
 	app  *App
 	tabs []*mygo.Window
 	// chosen is the tab in front, which other windows are pushed over.
-	chosen int
-	lyrics *mygo.Window
+	chosen  int
+	lyrics  *mygo.Window
 	opening bool
 	// playlist is the one open over the library, which the lyrics go over.
 	playlist *mygo.Window
