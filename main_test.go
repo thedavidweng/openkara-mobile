@@ -17,7 +17,7 @@ func TestSampleSongsPlayWithStems(t *testing.T) {
 	if err := installSample(root); err != nil {
 		t.Fatal(err)
 	}
-	factory, _ := audio.NewHeadlessPlayerFactory()
+	factory, _ := audio.NewHeadlessPlayerFactory() // The second result lists the players, not an error.
 	runtime, err := core.NewRuntime(t.Context(), core.RuntimeOptions{AppDataDir: data, LibraryRoot: root, PlayerFactory: factory})
 	if err != nil {
 		t.Fatal(err)

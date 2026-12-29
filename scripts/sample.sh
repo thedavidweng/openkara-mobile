@@ -12,7 +12,7 @@ mkdir sample
 cp -R "$from" sample/library
 
 # The library is silent, so one song gets four test tones, which tell whether every stem is heard.
-if ! command -v ffmpeg >/dev/null; then
+if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
   echo "Sample library copied. It is silent: install ffmpeg and run this again to hear One Last Kiss."
   exit 0
 fi
