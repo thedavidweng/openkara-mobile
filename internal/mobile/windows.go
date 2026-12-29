@@ -7,6 +7,7 @@ import (
 	"runtime"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/plugins/backgroundaudio"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/thedavidweng/openkara/internal/config"
@@ -36,6 +37,7 @@ type windows struct {
 func Open(store *state.Store) *mygo.Window {
 	w := &windows{}
 	followSystem(store)
+	backgroundaudio.OnEvent(answerSystem(store, store.TogglePlayback))
 	tablet := mygo.Screen.PrimaryDisplay().Label == "iPad"
 	w.app = newApp(store, tablet, w)
 	store.CoverArtBackdrop.Set(!tablet) // It would hide the card's color.

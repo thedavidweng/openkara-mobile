@@ -8,7 +8,6 @@ export default {
     darkIcon: "resources/icons/icon-ios-dark-1024.png",
     tintedIcon: "resources/icons/icon-ios-tinted-1024.png",
     minimumSystemVersion: "17.0",
-    backgroundModes: ["audio"],
     infoPlist: {
       NSLocalNetworkUsageDescription: "Lets people nearby request songs from their phones.",
     },
