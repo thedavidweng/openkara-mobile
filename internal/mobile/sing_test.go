@@ -98,6 +98,29 @@ func TestLyricsMakeRoomForTheSoundPanel(t *testing.T) {
 	}
 }
 
+func TestSingPageShowsErrors(t *testing.T) {
+	store, _, tester := singPageFor(t, model.StemModeFour)
+	store.Notify(state.ToastError, "It broke", "")
+	tester.Advance(time.Second)
+	shownAbove := func(what string, top float32) {
+		t.Helper()
+		toast, ok := tester.AccessByRole(ui.RoleAlert, "It broke")
+		if b := toast.Bounds; !ok || b.X != 12 || b.W != 390-24 || b.Y+b.H > top {
+			t.Errorf("the error is at %v, want it above %s at %v", b, what, top)
+		}
+	}
+	bar, _ := tester.AccessByRole(ui.RoleSlider, "Seek bar")
+	shownAbove("the controls", bar.Bounds.Y)
+	click(t, tester, "Sound")
+	if _, ok := tester.Find("It broke"); !ok {
+		t.Error("the error goes away as the sound panel opens")
+	}
+	click(t, tester, "Done")
+	store.Playback.Set(model.PlaybackSnapshot{})
+	tester.Advance(time.Second)
+	shownAbove("the end of the page", 844)
+}
+
 func TestMuteBringsTheLevelBack(t *testing.T) {
 	store, _, tester := singPageFor(t, model.StemModeTwo)
 	click(t, tester, "Sound")
