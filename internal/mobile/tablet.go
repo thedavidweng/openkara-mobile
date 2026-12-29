@@ -6,6 +6,7 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
+	"github.com/thedavidweng/openkara/internal/model"
 	"github.com/thedavidweng/openkara/internal/ui/stage"
 	"github.com/thedavidweng/openkara/internal/ui/uikit"
 )
@@ -170,7 +171,7 @@ func (a *App) sidebarItem(l Layout, key string, face func(color style.Attr), cho
 
 func (a *App) sidebarPlaylists() {
 	ui.Text(a.label("playlist.section")).Role(ui.RoleHeading).Style(style.FontSize(13), style.FontWeight(style.Semibold), style.TextColor(dimColor), style.Padding(20, 14, 4, 14))
-	for _, playlist := range a.store.Playlists.Get() {
+	ui.For(a.store.Playlists.Get, func(playlist model.Playlist) string { return playlist.ID }, func(playlist model.Playlist) {
 		chosen := func() bool { return a.section.Get() == librarySection && a.library.playlist.Get() == playlist.ID }
 		ui.ButtonBase().Label(playlist.Name).AccessSelected(chosen).Style(
 			style.Width(style.Fill), style.Height(touch), style.NoShrink(true), style.Radius(12), style.PaddingX(14), style.Align(style.Center), style.Justify(style.Start),
@@ -181,7 +182,7 @@ func (a *App) sidebarPlaylists() {
 		}).Children(func() {
 			ui.Text(playlist.Name).Style(style.FontSize(15), style.SingleLine(true), style.MinWidth(0), style.TextColor(func() style.Color { return pick(chosen(), inkColor, sideColor) }))
 		})
-	}
+	})
 }
 
 func (a *App) lyricsCard(l Layout) {

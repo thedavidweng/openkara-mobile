@@ -527,6 +527,20 @@ func TestTabletSidebarAndState(t *testing.T) {
 	}
 }
 
+func TestSidebarFollowsThePlaylists(t *testing.T) {
+	store := newStore(t)
+	store.Playlists.Set([]model.Playlist{{ID: "a", Name: "Friday"}, {ID: "b", Name: "Duets"}})
+	tester := ui.NewTester(newApp(store, true, &fakeHost{}).tabletView, 1133, 744)
+	defer tester.Close()
+	store.Playlists.Set([]model.Playlist{{ID: "a", Name: "Saturday"}, {ID: "c", Name: "Ballads"}})
+	tester.Advance(time.Second)
+	for name, want := range map[string]bool{"Friday": false, "Duets": false, "Saturday": true, "Ballads": true} {
+		if tester.HasExactText(name) != want {
+			t.Errorf("%s shows: %v", name, !want)
+		}
+	}
+}
+
 func TestLyricsCardIsAccessible(t *testing.T) {
 	store := newStore(t)
 	list := songs(1)
