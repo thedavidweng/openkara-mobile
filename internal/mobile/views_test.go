@@ -175,6 +175,27 @@ func TestPlaylistKeepsItsOrder(t *testing.T) {
 	}
 }
 
+func TestSearchedPlaylistOpensWithAllItsSongs(t *testing.T) {
+	store := newStore(t)
+	store.Songs.Set(songs(4))
+	store.Playlists.Set([]model.Playlist{{ID: "p", Name: "Friday"}})
+	a := newApp(store, true, &fakeHost{})
+	tester := ui.NewTester(a.tabletView, 800, 900)
+	defer tester.Close()
+	click(t, tester, "Playlists")
+	if err := tester.Focus("Search library"); err != nil {
+		t.Fatal(err)
+	}
+	tester.Type("fri")
+	tester.Advance(time.Second)
+	click(t, tester, "Friday")
+	a.library.tracks.Set([]string{"hash-3"})
+	tester.Advance(time.Second)
+	if got := titles(tester); !slices.Equal(got, []string{"Song 3"}) {
+		t.Errorf("the playlist lists %q, shows %q", got, tester.Texts())
+	}
+}
+
 func TestSongRowsSayTheirStems(t *testing.T) {
 	store := newStore(t)
 	list := songs(3)

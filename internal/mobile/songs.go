@@ -45,6 +45,7 @@ func (l *songList) show(f filter) {
 
 func (l *songList) showPlaylist(store *state.Store, id string) {
 	l.show(playlists)
+	l.query.Set("") // It searched the playlists' names.
 	l.tracks.Set(nil)
 	l.playlist.Set(id)
 	l.readTracks(store)
