@@ -6,7 +6,7 @@ It is at an early stage: it lists the songs of a library, plays them and shows t
 
 ## Run it
 
-You need [mise](https://mise.jdx.dev), and a Mac with Xcode for iOS. Clone `openkara` next to this repository to get the sample library, whose audio is silent.
+You need [mise](https://mise.jdx.dev), and a Mac with Xcode for iOS. Clone `openkara` next to this repository to get the sample library. Its audio is silent. With ffmpeg installed, One Last Kiss plays a test tone for each stem.
 
 ```sh
 mise trust
