@@ -77,6 +77,7 @@ type imports struct {
 	retrySongs bool
 	lastTick   time.Time
 	lastPct    int
+	announced  int
 	release    func()
 }
 
@@ -185,7 +186,7 @@ func (m *imports) begin(songs bool) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	m.cancel, m.preparing, m.askingStop = cancel, true, false
-	m.lastTick, m.lastPct = time.Time{}, -1
+	m.lastTick, m.lastPct, m.announced = time.Time{}, -1, -1
 	m.busy.Set(true)
 	m.card.Set(cardState{kind: cardPreparing, title: m.app.text("mobile.import.preparing")})
 	m.app.library.scroll.ScrollTo(0, 0)
@@ -201,9 +202,18 @@ func (m *imports) begin(songs bool) {
 			return nil
 		})
 		m.post(func() {
-			if errors.Is(err, importer.ErrBusy) {
-				m.finishBusy()
+			if err == nil || !m.importing() {
+				return
 			}
+			m.finishBusy()
+			if errors.Is(err, importer.ErrBusy) {
+				m.card.Set(cardState{})
+				return
+			}
+			m.card.Set(cardState{
+				kind: cardFailed, title: m.app.text("mobile.import.failedTitle"),
+				second: m.app.text("mobile.import.failedBody"), canRetry: true, canClose: true,
+			})
 		})
 	}()
 }
@@ -251,6 +261,7 @@ func (m *imports) progressSongs(p importer.SongsProgress) {
 		second: fill(m.app.text("mobile.import.progressSongs"), "{{done}}", strconv.Itoa(p.Done), "{{total}}", strconv.Itoa(p.Total)),
 		done:   int64(p.Done), total: int64(p.Total), percent: pct,
 	})
+	m.announceProgress(pct)
 }
 
 func (m *imports) progressFolder(done, total int64) {
@@ -270,6 +281,16 @@ func (m *imports) progressFolder(done, total int64) {
 		second: fill(m.app.text("mobile.import.progressSize"), "{{done}}", humanize.Bytes(uint64(max(done, 0))), "{{total}}", humanize.Bytes(uint64(max(total, 0)))),
 		done:   done, total: total, percent: pct,
 	})
+	m.announceProgress(pct)
+}
+
+func (m *imports) announceProgress(pct int) {
+	step := pct / 25 * 25
+	if step <= m.announced || step == 0 {
+		return
+	}
+	m.announced = step
+	ui.Current().Announce(fill(m.app.text("mobile.import.progressA11y"), "{{percent}}", strconv.Itoa(step)))
 }
 
 func (m *imports) allowTick(pct int, done int64) bool {

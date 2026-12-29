@@ -20,14 +20,14 @@ func (a *App) importButton() ui.Element {
 	}, style.Background(fieldColor), style.Disabled(style.Opacity(0.35)))
 	button.Disabled(busy).OnClick(a.imp.openChoice)
 	a.imp.anchor = button
-	if a.tablet && a.imp.layout.Get() != Phone {
+	ui.Show(func() bool { return a.tablet && a.imp.layout.Get() != Phone }, func() {
 		ui.PopoverBase(button, a.imp.choice, func(panel ui.Element) {
 			panel.Label(a.label("catalog.streaming.importTrack")).Style(
 				style.Width(340), style.Radius(24), style.Padding(16), style.Background(pageColor),
 			)
 			a.choiceBody(false)
 		}, ui.Placement{Side: ui.SideBottom, Align: style.End, Offset: 8, EdgeMargin: 12})
-	}
+	})
 	return button
 }
 
@@ -127,56 +127,52 @@ func (a *App) importBar(card *cardState) {
 	)
 }
 
-func (a *App) sheets() {
-	wide := a.tablet && a.imp.layout.Get() != Phone
-	ui.Show(func() bool { return a.imp.choice.Get() && !wide }, func() {
-		a.bottomSheet(a.label("catalog.streaming.importTrack"), a.imp.closeChoice, func() { a.choiceBody(true) })
-	})
-	ui.Show(a.imp.switcher.Get, func() {
-		if wide {
-			return
-		}
-		a.bottomSheet(a.label("libraryRecovery.switchLibrary"), func() { a.imp.switcher.Set(false) }, a.switchBody)
-	})
-	if wide {
-		ui.Show(a.imp.switcher.Get, func() {
-			if !a.imp.hasSwitch {
-				return
-			}
-			ui.PopoverBase(a.imp.switchAt, a.imp.switcher, func(panel ui.Element) {
-				panel.Label(a.label("libraryRecovery.switchLibrary")).Style(
-					style.Width(340), style.MaxHeight(480), style.Overflow(style.Scroll), style.Radius(24), style.Padding(16), style.Background(pageColor),
-				)
-				a.switchBody()
-			}, ui.Placement{Side: ui.SideBottom, Align: style.Start, Offset: 8, EdgeMargin: 12})
-		})
-	}
+func (a *App) phoneSheet() bool {
+	return !a.tablet || a.imp.layout.Get() == Phone
 }
 
-func (a *App) bottomSheet(title func() string, hide, body func()) {
+func (a *App) sheets() {
+	ui.Show(func() bool { return a.imp.choice.Get() && a.phoneSheet() }, func() {
+		a.bottomSheet(a.imp.choice, a.label("catalog.streaming.importTrack"), func() { a.choiceBody(true) })
+	})
+	ui.Show(func() bool { return a.imp.switcher.Get() && a.phoneSheet() }, func() {
+		a.bottomSheet(a.imp.switcher, a.label("libraryRecovery.switchLibrary"), a.switchBody)
+	})
+	ui.Show(func() bool { return a.imp.switcher.Get() && !a.phoneSheet() && a.imp.hasSwitch }, func() {
+		ui.PopoverBase(a.imp.switchAt, a.imp.switcher, func(panel ui.Element) {
+			panel.Label(a.label("libraryRecovery.switchLibrary")).Style(
+				style.Width(340), style.MaxHeight(480), style.Overflow(style.Scroll), style.Radius(24), style.Padding(16), style.Background(pageColor),
+			)
+			a.switchBody()
+		}, ui.Placement{Side: ui.SideBottom, Align: style.Start, Offset: 8, EdgeMargin: 12})
+	})
+}
+
+func (a *App) bottomSheet(open *ui.Signal[bool], title func() string, body func()) {
 	safe := ui.Current().SafeArea()
-	ui.Overlay(func() {
-		ui.Box().Style(
-			style.Position(style.Absolute), style.Insets(style.Px(0)), style.Background(style.RGBA(0, 0, 0, 0.4)),
-		).OnClick(hide)
-		ui.Column().Style(
-			style.Position(style.Absolute), style.Left(20), style.Right(20), style.Bottom(0),
-			style.Radius(32), style.Background(pageColor), style.Padding(12, 16, 20, 16),
+	ui.DialogBase(open, func(back, panel ui.Element) {
+		back.Style(
+			style.Justify(style.End), style.Align(style.Center),
+			style.PaddingLeft(20), style.PaddingRight(20),
+			style.Background(style.RGBA(0, 0, 0, 0.4)),
+		)
+		panel.Style(
+			style.Width(style.Fill), style.Radius(32), style.Background(pageColor),
+			style.Padding(12, 16, 20, 16),
 			style.PaddingBottom(func() float32 { return 20 + safe.Get().Bottom }),
 			style.MaxHeight(func() float32 { return ui.Current().Size().Get().Height - safe.Get().Top - 44 }),
 			slides(),
-		).Children(func() {
-			ui.Box().Style(style.Width(38), style.Height(5), style.Radius(2.5), style.Background(chosenColor), style.AlignSelf(style.Center), style.MarginBottom(12))
-			ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(8)).Children(func() {
-				ui.Text(title).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(
-					style.Grow(1), style.MinWidth(0), style.FontSize(22), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true),
-				)
-				ui.ButtonBase().Label(a.label("common.close")).Style(style.Height(touch), style.PaddingX(8), style.Align(style.Center)).OnClick(hide).Children(func() {
-					ui.Text(a.label("common.close")).Style(style.FontSize(16), style.TextColor(inkColor))
-				})
+		)
+		ui.Box().Style(style.Width(38), style.Height(5), style.Radius(2.5), style.Background(chosenColor), style.AlignSelf(style.Center), style.MarginBottom(12))
+		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(8)).Children(func() {
+			ui.Text(title).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(
+				style.Grow(1), style.MinWidth(0), style.FontSize(22), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true),
+			)
+			ui.ButtonBase().Label(a.label("common.close")).Style(style.Height(touch), style.PaddingX(8), style.Align(style.Center)).OnClick(func() { open.Set(false) }).Children(func() {
+				ui.Text(a.label("common.close")).Style(style.FontSize(16), style.TextColor(inkColor))
 			})
-			body()
 		})
+		body()
 	})
 }
 
