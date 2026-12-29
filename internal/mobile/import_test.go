@@ -22,6 +22,14 @@ func TestImportButtonAndChoiceSheet(t *testing.T) {
 	if !tester.HasExactText("Audio files") || !tester.HasExactText("Library from your computer") {
 		t.Fatalf("choice sheet shows %q", tester.Texts())
 	}
+	audio, ok := tester.Find("Audio files")
+	if !ok || audio.H > 180 || audio.Y < 400 {
+		t.Fatalf("audio option frame %+v", audio)
+	}
+	library, ok := tester.Find("Library from your computer")
+	if !ok || library.H > 180 || library.Y+library.H > 844 {
+		t.Fatalf("library option frame %+v", library)
+	}
 	click(t, tester, "Close")
 	if tester.HasExactText("Audio files") {
 		t.Fatal("choice sheet stays open")

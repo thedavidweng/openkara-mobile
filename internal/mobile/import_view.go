@@ -150,35 +150,31 @@ func (a *App) sheets() {
 
 func (a *App) bottomSheet(open *ui.Signal[bool], title func() string, body func()) {
 	safe := ui.Current().SafeArea()
-	close := func() { open.Set(false) }
-	ui.Overlay(func() {
-		ui.Box().Style(
-			style.Position(style.Absolute), style.Insets(style.Px(0)), style.Background(style.RGBA(0, 0, 0, 0.4)),
-		).OnClick(close)
-		ui.Column().Style(
-			style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(0), style.Bottom(0),
-			style.Justify(style.End), style.PaddingLeft(20), style.PaddingRight(20),
-		).Children(func() {
-			ui.Column().Style(
-				style.Width(style.Fill), style.Height(style.Fit), style.Radius(32), style.Background(pageColor),
-				style.Padding(12, 16, 20, 16),
-				style.PaddingBottom(func() float32 { return 20 + safe.Get().Bottom }),
-				style.MaxHeight(func() float32 { return ui.Current().Size().Get().Height - safe.Get().Top - 44 }),
-				style.Overflow(style.Scroll),
-				slides(),
-			).Children(func() {
-				ui.Box().Style(style.Width(38), style.Height(5), style.Radius(2.5), style.Background(chosenColor), style.AlignSelf(style.Center), style.MarginBottom(12))
-				ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(8)).Children(func() {
-					ui.Text(title).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(
-						style.Grow(1), style.MinWidth(0), style.FontSize(22), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true),
-					)
-					ui.ButtonBase().Label(a.label("common.close")).Style(style.Height(touch), style.PaddingX(8), style.Align(style.Center)).OnClick(close).Children(func() {
-						ui.Text(a.label("common.close")).Style(style.FontSize(16), style.TextColor(inkColor))
-					})
-				})
-				body()
+	hide := func() { open.Set(false) }
+	ui.DialogBase(open, func(back, panel ui.Element) {
+		back.Style(
+			style.Justify(style.End), style.Align(style.Center),
+			style.PaddingLeft(20), style.PaddingRight(20),
+			style.Background(style.RGBA(0, 0, 0, 0.4)),
+		)
+		panel.Style(
+			style.Width(style.Fill), style.Radius(32), style.Background(pageColor),
+			style.Padding(12, 16, 20, 16),
+			style.PaddingBottom(func() float32 { return 20 + safe.Get().Bottom }),
+			style.MaxHeight(func() float32 { return ui.Current().Size().Get().Height - safe.Get().Top - 44 }),
+			style.Overflow(style.Scroll),
+			slides(),
+		)
+		ui.Box().Style(style.Width(38), style.Height(5), style.Radius(2.5), style.Background(chosenColor), style.AlignSelf(style.Center), style.MarginBottom(12))
+		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(8)).Children(func() {
+			ui.Text(title).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(
+				style.Grow(1), style.MinWidth(0), style.FontSize(22), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true),
+			)
+			ui.ButtonBase().Label(a.label("common.close")).Style(style.Height(touch), style.PaddingX(8), style.Align(style.Center)).OnClick(hide).Children(func() {
+				ui.Text(a.label("common.close")).Style(style.FontSize(16), style.TextColor(inkColor))
 			})
 		})
+		body()
 	})
 }
 
@@ -196,13 +192,13 @@ func (a *App) choiceBody(sheet bool) {
 
 func (a *App) choiceOption(mark uikit.IconName, title, hint string, click func()) {
 	ui.ButtonBase().Label(a.label(title)).Style(
-		style.Width(style.Fill), style.Height(style.Fit), style.MinHeight(touch), style.Radius(16), style.Background(optionColor),
+		style.Width(style.Fill), style.MinHeight(touch), style.Radius(16), style.Background(optionColor),
 		style.Padding(16), style.Gap(14), style.Align(style.Center), style.Pressed(style.Opacity(0.7)),
 	).OnClick(click).Children(func() {
 		icon(mark, 24, inkColor)
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
 			ui.Text(a.label(title)).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
-			ui.Text(a.label(hint)).Style(style.FontSize(13), style.TextColor(dimColor), style.LineHeight(18), style.Wrap(true))
+			ui.Text(a.label(hint)).Style(style.FontSize(13), style.TextColor(dimColor), style.FixedLineHeight(18), style.Wrap(true))
 		})
 	})
 }
