@@ -43,10 +43,26 @@ func (a *App) overlays() {
 		bottom += tabsHeight + tabsMargin
 	}
 	shown := func() bool { return a.playing() != nil && safe.Get().Bottom < keyboardFrom }
+	a.underBars(func() float32 { return pick(shown(), bottom+barHeight, bottom-8) })
 	ui.Show(shown, func() { a.nowPlaying(bottom) })
 	a.toasts(func() style.Attr {
 		return style.Of(style.Left(12), style.Right(12), style.Bottom(pick(shown(), bottom+barHeight+8, bottom)))
 	})
+}
+
+// fade lies over what scrolls under it and leaves it the touches.
+func fade(gradient ui.Gradient, place ...style.Attr) {
+	ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Left(0), style.Right(0), ui.GradientFill(gradient)).Style(place...)
+}
+
+// underBars hides the songs behind the bars, which reach up to top.
+func (a *App) underBars(top func() float32) {
+	safe := ui.Current().SafeArea()
+	ui.Box().PassThrough(true).Style(
+		style.Position(style.Absolute), style.Left(0), style.Right(0), style.Background(pageColor),
+		style.Height(func() float32 { return top() + safe.Get().Bottom }), style.Bottom(func() style.Length { return style.Offset(-safe.Get().Bottom) }),
+	)
+	fade(pageFadeUp, style.Height(16), style.Bottom(top))
 }
 
 func (a *App) nowPlaying(bottom float32) {

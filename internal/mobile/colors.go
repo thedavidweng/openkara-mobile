@@ -9,6 +9,11 @@ func shade(dark, light string) style.Color {
 	return style.LightDark(style.Hex(light), style.Hex(dark))
 }
 
+// shadeOut is a clear shade, for a gradient to end in without turning gray.
+func shadeOut(darkR, darkG, darkB, lightR, lightG, lightB uint8) style.Color {
+	return style.LightDark(style.RGBA(lightR, lightG, lightB, 0), style.RGBA(darkR, darkG, darkB, 0))
+}
+
 // The screens stress things by turning black and white around. They are darker
 // than the desktop app, so they have colors of their own.
 var (
@@ -29,6 +34,13 @@ var (
 	// cardTint turns the background of the shared lyrics into the card's.
 	cardTint  = style.LightDark(style.RGBA(125, 135, 165, 0.10), style.RGBA(255, 255, 255, 0.02))
 	cardColor = shade("#1a1a1d", "#f2f3f6")
+)
+
+// The fades are values that styles compare by their address.
+var (
+	pageFadeUp   ui.Gradient = ui.LinearGradient{From: pageColor, To: shadeOut(11, 11, 13, 255, 255, 255)}
+	cardFadeUp   ui.Gradient = ui.LinearGradient{From: cardColor, To: shadeOut(26, 26, 29, 242, 243, 246)}
+	cardFadeDown ui.Gradient = ui.LinearGradient{From: cardColor, To: shadeOut(26, 26, 29, 242, 243, 246), Angle: 180}
 )
 
 const pageBackground = "light-dark(#ffffff, #0b0b0d)"

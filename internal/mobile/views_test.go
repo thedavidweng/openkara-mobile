@@ -284,26 +284,86 @@ func TestTabletKeepsItsPlaceBetweenLayouts(t *testing.T) {
 	}
 	tester.Scroll(ui.Point{X: 400, Y: 400}, 0, 100*66+20)
 	tester.Advance(time.Second)
-	// first returns the song at the top of the list.
-	first := func() string {
+	// first returns the song at the top of a list that starts at under.
+	first := func(under float32) string {
 		best, top := "", float32(1e9)
 		for _, title := range titles(tester) {
-			if r, ok := tester.Find(title); ok && r.Y+r.H > 0 && r.Y < top {
+			if r, ok := tester.Find(title); ok && r.Y+r.H > under && r.Y < top {
 				best, top = title, r.Y
 			}
 		}
 		return best
 	}
-	want := first()
+	want := first(0)
 	if want == "" || want == "Song 0" {
 		t.Fatalf("scrolled to %q", want)
 	}
 	for _, size := range [][2]float32{{744, 1133}, {402, 1133}, {744, 1133}, {1133, 744}} {
 		tester.Resize(size[0], size[1])
 		tester.Advance(time.Second)
-		if got := first(); got != want {
+		if got := first(pick(size[0] < compactFrom, float32(56), 0)); got != want {
 			t.Errorf("%v wide starts with %q, want %q", size[0], got, want)
 		}
+	}
+}
+
+func TestTabletKeepsClearOfTheWindowControls(t *testing.T) {
+	store := newStore(t)
+	list := songs(300)
+	store.Songs.Set(list)
+	sing(store, &list[0])
+	a := newApp(store, true, &fakeHost{})
+	tester := ui.NewTester(a.tabletView, 1133, 744)
+	defer tester.Close()
+	tops := func(width, height float32) (title, tab float32) {
+		tester.Resize(width, height)
+		tester.Advance(time.Second)
+		heading, _ := tester.AccessByRole(ui.RoleHeading, "Library")
+		button, ok := tester.AccessByRole(ui.RoleButton, "Library")
+		if !ok {
+			button.Bounds.Y = 0
+		}
+		return heading.Bounds.Y, button.Bounds.Y
+	}
+	title, tab := tops(1133, 744)
+	for _, width := range []float32{1100, 740} {
+		if smallTitle, smallTab := tops(width, 700); smallTitle != title || smallTab != tab+controlsHeight {
+			t.Errorf("%v wide the title is at %v and the sidebar at %v, full screen at %v and %v", width, smallTitle, smallTab, title, tab)
+		}
+	}
+	if narrow, _ := tops(402, 700); narrow < title+controlsHeight-4 {
+		t.Errorf("in a narrow window the title is at %v", narrow)
+	}
+}
+
+func TestLyricsLineUpWithTheCover(t *testing.T) {
+	store := newStore(t)
+	list := songs(1)
+	store.Songs.Set(list)
+	sing(store, &list[0])
+	tester := ui.NewTester(newApp(store, true, &fakeHost{}).tabletView, 1133, 744)
+	defer tester.Close()
+	for _, width := range []float32{1133, 744} {
+		tester.Resize(width, 744)
+		tester.Advance(time.Second)
+		_, _, lyrics := LayoutFor(true, width).Columns(width)
+		cover := width - lyrics + pick(width >= wideFrom, float32(28), 20)
+		if line, ok := tester.Find("First line"); !ok || line.X < cover-1 || line.X > cover+1 {
+			t.Errorf("%v wide the lyrics start at %v, the cover at %v", width, line.X, cover)
+		}
+	}
+}
+
+func TestSongsUnderTheFadesTakeTouches(t *testing.T) {
+	store, h := newStore(t), &fakeHost{}
+	store.Songs.Set(songs(100))
+	tester := ui.NewTester(newApp(store, false, h).libraryPage, 402, 791)
+	defer tester.Close()
+	tester.Advance(time.Second)
+	tester.ClickAt(ui.Point{X: 200, Y: 780})
+	tester.Advance(time.Second)
+	if !slices.Contains(h.asked, "lyrics") {
+		t.Error("a song under the fade does not open")
 	}
 }
 

@@ -14,18 +14,34 @@ import (
 // not fill the screen, which its safe area leaves out.
 const controlsHeight = 32
 
+const narrowTop = 8
+
+// stageMargin is what the shared lyrics leave at their sides.
+const stageMargin = 40
+
 // belowBar follows the room a page leaves at the top, below the system's bar.
-func (a *App) belowBar() func() float32 {
-	safe, size := ui.Current().SafeArea(), ui.Current().Size()
+func (a *App) belowBar(l Layout) func() float32 {
+	safe := ui.Current().SafeArea()
 	return func() float32 {
-		if !a.tablet {
+		switch {
+		case !a.tablet:
 			return 3
+		case l == Phone:
+			return narrowTop // The rest stays above the list as it scrolls.
+		default:
+			return max(32-safe.Get().Top, narrowTop)
 		}
-		room, now := max(32-safe.Get().Top, 8), size.Get()
-		if width, height := a.host.screen(); min(now.Width, now.Height) < min(width, height) || max(now.Width, now.Height) < max(width, height) {
-			room += controlsHeight
-		}
-		return room
+	}
+}
+
+// belowControls follows the room the controls of the window take, if it has any.
+func (a *App) belowControls() func() float32 {
+	size := ui.Current().Size()
+	return func() float32 {
+		now := size.Get()
+		width, height := a.host.screen()
+		fills := min(now.Width, now.Height) >= min(width, height) && max(now.Width, now.Height) >= max(width, height)
+		return pick(fills, float32(0), controlsHeight)
 	}
 }
 
@@ -53,13 +69,18 @@ func (a *App) tabletView() {
 // narrow is a phone's page with tabs of its own: a system bar cannot come and
 // go with the width of the window.
 func (a *App) narrow() {
-	ui.DynamicOn(a.section.Get, func(s section) {
-		if s == librarySection {
-			look := lookOf(Phone)
-			a.list(a.library, &look)
-			return
-		}
-		a.coming(s, Phone)
+	top, controls := a.belowBar(Wide), a.belowControls()
+	ui.Box().Style(
+		style.Position(style.Absolute), style.Left(0), style.Right(0), style.Top(func() float32 { return top() + controls() - narrowTop }), style.Bottom(0), style.Overflow(style.Clip),
+	).Children(func() {
+		ui.DynamicOn(a.section.Get, func(s section) {
+			if s == librarySection {
+				look := lookOf(Phone)
+				a.list(a.library, &look)
+				return
+			}
+			a.coming(s, Phone)
+		})
 	})
 	a.overlays()
 	keyboard := ui.Current().SafeArea()
@@ -110,10 +131,11 @@ func (a *App) columns(l Layout, widths func() (sidebar, list, lyrics float32)) {
 
 func (a *App) sidebar(l Layout) {
 	safe := ui.Current().SafeArea()
+	top, controls := a.belowBar(l), a.belowControls()
 	library := a.library
 	ui.Column().Style(
 		style.Width(style.Fill), style.Height(style.Fill), style.PaddingX(12), style.Gap(4),
-		style.PaddingTop(a.belowBar()), style.PaddingBottom(func() float32 { return max(20-safe.Get().Bottom, 0) }),
+		style.PaddingTop(func() float32 { return top() + controls() }), style.PaddingBottom(func() float32 { return max(20-safe.Get().Bottom, 0) }),
 	).Children(func() {
 		for _, s := range []section{librarySection, onlineSection, roomSection} {
 			a.sidebarItem(l, sectionKey(s), func(color style.Attr) { sectionFace(s, 21, sideColor).Style(color) }, func() bool {
@@ -191,11 +213,12 @@ func (a *App) lyricsCard(l Layout) {
 					return a.artist(song())
 				})
 			})
-			// The shared lyrics have margins of their own.
-			ui.Box().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.MarginX(-side), style.Position(style.Relative)).Children(func() {
+			ui.Box().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.MarginLeft(-stageMargin), style.MarginRight(-side), style.Position(style.Relative)).Children(func() {
 				// The shared lyrics say some things once, as they are made.
 				ui.DynamicOn(a.store.Locale.Get, func(string) { stage.PlaybackStage(a.store, nil) })
 				ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Insets(style.Px(0)), style.Background(cardTint))
+				fade(cardFadeDown, style.Top(0), style.Height(24))
+				fade(cardFadeUp, style.Bottom(0), style.Height(24))
 			})
 			a.seekBar()
 			ui.Row().Role(ui.RoleGroup).Label(a.label("a11y.playbackControls")).Style(style.Align(style.Center), style.Justify(style.Center), style.Gap(28), style.NoShrink(true)).Children(func() {

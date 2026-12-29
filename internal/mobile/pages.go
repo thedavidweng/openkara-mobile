@@ -53,7 +53,7 @@ func sectionKey(s section) string {
 
 func (a *App) coming(s section, layout Layout) {
 	look := lookOf(layout)
-	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.PaddingTop(a.belowBar())).Children(func() {
+	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.PaddingTop(a.belowBar(layout))).Children(func() {
 		size := pick(layout == Phone, float32(34), 30)
 		ui.Row().Style(style.Height(touch), style.Align(style.Center), style.PaddingLeft(look.left+look.start)).Children(func() {
 			ui.Text(a.label(sectionKey(s))).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor))

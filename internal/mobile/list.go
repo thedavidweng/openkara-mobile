@@ -77,7 +77,7 @@ func (a *App) header(l *songList, look *listLook) {
 		ui.Box().Style(style.Height(8))
 		return
 	}
-	ui.Column().Style(style.Width(style.Fill), style.Gap(look.gap), style.PaddingTop(a.belowBar()), style.PaddingBottom(look.gap)).Children(func() {
+	ui.Column().Style(style.Width(style.Fill), style.Gap(look.gap), style.PaddingTop(a.belowBar(look.layout)), style.PaddingBottom(look.gap)).Children(func() {
 		a.titleRow(look, func() string {
 			if id := l.playlist.Get(); id != "" {
 				for _, p := range a.store.Playlists.Get() {
