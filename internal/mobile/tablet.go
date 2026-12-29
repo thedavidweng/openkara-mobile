@@ -194,7 +194,8 @@ func (a *App) lyricsCard(l Layout) {
 		style.MarginRight(16), style.MarginTop(func() float32 { return 16 - safe.Get().Top }), style.MarginBottom(func() float32 { return 16 - safe.Get().Bottom }),
 		style.Padding(24, side, 22, side), style.Gap(12),
 	).Children(func() {
-		ui.Show(func() bool { return a.playing() == nil }, func() {
+		// Between songs the two differ: the card stays, with a finger on it.
+		ui.Show(func() bool { return a.store.CurrentSong.Get() == nil || a.store.Playback.Get().SongID == nil }, func() {
 			ui.Box().Style(style.Grow(1), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 				ui.Text(a.label("phone.nothingPlaying")).Style(style.FontSize(17), style.TextColor(dimColor))
 			})
@@ -247,11 +248,20 @@ func (a *App) seekBar() {
 		}
 		return 0
 	}
-	ui.Effect(func() {
-		if now := float64(store.PlaybackPositionMS.Get()); !held.Get() {
+	song := func() string {
+		if id := store.Playback.Get().SongID; id != nil {
+			return *id
+		}
+		return ""
+	}
+	from := "" // the song the finger went down on
+	seeking := func() bool { return held.Get() && song() == from }
+	follow := func() {
+		if now := float64(store.PlaybackPositionMS.Get()); !seeking() {
 			at.Set(now)
 		}
-	})
+	}
+	ui.Effect(follow)
 	seek := func() { store.Seek(uint64(max(at.Peek(), 0))) }
 	digits := func(ms func() float64) {
 		ui.Text(func() string { return clock(ms()) }).AccessHidden(true).Style(style.FontSize(13), style.FontFeatures("tnum"), style.TextColor(dimColor), style.SingleLine(true), style.NoShrink(true))
@@ -262,16 +272,21 @@ func (a *App) seekBar() {
 		bar.Label(a.label("a11y.seekBar")).Value(func() string { return clock(at.Get()) + " / " + clock(length()) }).
 			Style(style.Grow(1), style.MinWidth(0), style.Height(touch)).
 			OnChange(func() {
-				if !held.Peek() {
+				if held.Get() {
+					follow()
+				} else {
 					seek()
 				}
 			}).
 			OnPointer(func(ev ui.PointerEvent) {
 				switch ev.Kind {
 				case ui.PointerPress:
+					from = song()
 					held.Set(true)
 				case ui.PointerRelease:
-					seek()
+					if seeking() {
+						seek()
+					}
 					held.Set(false)
 				case ui.PointerCancel:
 					held.Set(false)

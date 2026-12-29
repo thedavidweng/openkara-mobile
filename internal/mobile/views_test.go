@@ -541,6 +541,69 @@ func TestSidebarFollowsThePlaylists(t *testing.T) {
 	}
 }
 
+func TestSeekingEndsWithTheSong(t *testing.T) {
+	services := newStore(t).Services
+	posted := make(chan func(), 16)
+	store := state.NewStore(services, func(fn func()) { posted <- fn })
+	store.LibraryStatus.Set(state.LibraryStatus{Ready: true})
+	list := songs(2)
+	store.Songs.Set(list)
+	sing(store, &list[0])
+	tester := ui.NewTester(newApp(store, true, &fakeHost{}).tabletView, 1133, 744)
+	defer tester.Close()
+	tester.Advance(time.Second)
+	expect := func(when, want string) {
+		t.Helper()
+		tester.Advance(time.Second)
+		if bar, _ := tester.AccessByRole(ui.RoleSlider, "Seek bar"); bar.Value != want {
+			t.Errorf("%s the seek bar is at %q, not %q", when, bar.Value, want)
+		}
+	}
+	// No song is loaded, so that every seek fails and says so in a toast.
+	seeks := func(wait time.Duration) int {
+		for timeout := time.After(wait); ; {
+			select {
+			case fn := <-posted:
+				fn()
+				if n := len(store.Toasts.Peek()); n > 0 {
+					return n
+				}
+			case <-timeout:
+				return 0
+			}
+		}
+	}
+	bar, _ := tester.AccessByRole(ui.RoleSlider, "Seek bar")
+	at := func(part float32) ui.Point {
+		return ui.Point{X: bar.Bounds.X + bar.Bounds.W*part, Y: bar.Bounds.Y + bar.Bounds.H/2}
+	}
+
+	tester.FingerDown(at(0.25))
+	tester.FingerMove(at(0.5))
+	tester.FingerMove(at(0.75))
+	store.PlaybackPositionMS.Set(2000)
+	expect("held", "1:07 / 1:30")
+	next := store.Playback.Peek()
+	short := uint64(30000)
+	next.SongID, next.DurationMS, next.PositionMS = &list[1].Hash, &short, 1000
+	store.ApplyPlaybackSnapshot(next)
+	expect("in the next song", "0:01 / 0:30")
+	tester.FingerMove(at(0.5))
+	expect("moved in the next song", "0:01 / 0:30")
+	tester.FingerUp(at(0.5))
+	expect("let go in the next song", "0:01 / 0:30")
+	if seeks(300*time.Millisecond) != 0 {
+		t.Error("letting go moved the next song")
+	}
+
+	tester.FingerDown(at(0.25))
+	tester.FingerMove(at(0.5))
+	tester.FingerUp(at(0.5))
+	if seeks(5*time.Second) == 0 {
+		t.Error("letting go did not move the song")
+	}
+}
+
 func TestLyricsCardIsAccessible(t *testing.T) {
 	store := newStore(t)
 	list := songs(1)
