@@ -49,6 +49,7 @@ func (a *App) settingsBody() {
 			})
 		})
 		group("settings.language.label", a.languageRow)
+		group("phone.lyrics", a.romanizationRow)
 		group("settings.about.label", func() {
 			a.factRow("settings.about.version", a.host.version())
 			a.factRow("settings.about.license", license)
@@ -102,6 +103,28 @@ func (a *App) languageRow() {
 				ui.Show(func() bool { return chosen.Get() == locale.Code }, func() { icon(uikit.IconCheck, 18, inkColor) })
 			})
 		}
+	})
+}
+
+func (a *App) romanizationRow() {
+	const label = "mobile.showPronunciation"
+	on := a.store.LyricsRomanization
+	ui.SwitchBase(on).Label(a.label(label)).Style(settingsRow(), style.PaddingY(8), style.Pressed(style.Opacity(0.6))).OnChange(func() {
+		shown := on.Peek()
+		a.store.SaveConfig(a.store.T(label), func(c *config.AppConfig) { c.LyricsRomanizationEnabled = &shown })
+		a.store.MaybeGenerateRomanization()
+	}).Children(func() {
+		// Wraps: in some languages it is too long for a tablet's panel.
+		ui.Text(a.label(label)).Style(style.FontSize(16), style.TextColor(inkColor), style.MinWidth(0))
+		ui.Box().Style(
+			style.Width(48), style.Height(28), style.Radius(14), style.Padding(3), style.NoShrink(true), style.Align(style.Start),
+			style.Background(func() style.Color { return pick(on.Get(), inkColor, chosenColor) }),
+		).Children(func() {
+			ui.Box().Style(
+				style.Size(style.Px(22), style.Px(22)), style.Radius(11), style.Background(func() style.Color { return pick(on.Get(), onInkColor, style.Hex("#ffffff")) }),
+				style.MarginLeft(func() float32 { return pick(on.Get(), float32(20), 0) }),
+			)
+		})
 	})
 }
 

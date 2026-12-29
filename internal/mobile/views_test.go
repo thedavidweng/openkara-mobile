@@ -652,6 +652,12 @@ func TestSettings(t *testing.T) {
 	if store.ThemePreference.Peek() != config.ThemeLight {
 		t.Error("the appearance is not kept")
 	}
+	for _, shown := range []bool{false, true} {
+		click(t, tester, "Show pronunciation")
+		if store.LyricsRomanization.Peek() != shown {
+			t.Errorf("romanization is shown: %v, want %v", !shown, shown)
+		}
+	}
 	click(t, tester, "Language")
 	click(t, tester, "Deutsch")
 	if want := []string{"appearance light", "language de"}; !slices.Equal(h.asked, want) {

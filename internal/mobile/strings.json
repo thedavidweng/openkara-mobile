@@ -25,7 +25,8 @@
       "sound": "Klang",
       "key": "Tonart",
       "muted": "Aus",
-      "startOver": "Von vorn beginnen"
+      "startOver": "Von vorn beginnen",
+      "showPronunciation": "Aussprache anzeigen"
     }
   },
   "en": {
@@ -54,7 +55,8 @@
       "sound": "Sound",
       "key": "Key",
       "muted": "Muted",
-      "startOver": "Start over"
+      "startOver": "Start over",
+      "showPronunciation": "Show pronunciation"
     }
   },
   "es": {
@@ -84,7 +86,8 @@
       "sound": "Sonido",
       "key": "Tono",
       "muted": "Mudo",
-      "startOver": "Empezar de nuevo"
+      "startOver": "Empezar de nuevo",
+      "showPronunciation": "Mostrar pronunciación"
     }
   },
   "fr": {
@@ -114,7 +117,8 @@
       "sound": "Son",
       "key": "Tonalité",
       "muted": "Muet",
-      "startOver": "Reprendre au début"
+      "startOver": "Reprendre au début",
+      "showPronunciation": "Afficher la prononciation"
     }
   },
   "id": {
@@ -142,7 +146,8 @@
       "sound": "Suara",
       "key": "Nada",
       "muted": "Bisu",
-      "startOver": "Ulangi dari awal"
+      "startOver": "Ulangi dari awal",
+      "showPronunciation": "Tampilkan pelafalan"
     }
   },
   "it": {
@@ -172,7 +177,8 @@
       "sound": "Audio",
       "key": "Tonalità",
       "muted": "Muto",
-      "startOver": "Ricomincia"
+      "startOver": "Ricomincia",
+      "showPronunciation": "Mostra pronuncia"
     }
   },
   "ja": {
@@ -200,7 +206,8 @@
       "sound": "サウンド",
       "key": "キー",
       "muted": "消音",
-      "startOver": "最初から歌う"
+      "startOver": "最初から歌う",
+      "showPronunciation": "読み方を表示"
     }
   },
   "ko": {
@@ -228,7 +235,8 @@
       "sound": "음향",
       "key": "키",
       "muted": "음소거",
-      "startOver": "처음부터 다시 부르기"
+      "startOver": "처음부터 다시 부르기",
+      "showPronunciation": "발음 표시"
     }
   },
   "nl": {
@@ -257,7 +265,8 @@
       "sound": "Geluid",
       "key": "Toonsoort",
       "muted": "Stil",
-      "startOver": "Opnieuw beginnen"
+      "startOver": "Opnieuw beginnen",
+      "showPronunciation": "Uitspraak tonen"
     }
   },
   "pl": {
@@ -288,7 +297,8 @@
       "sound": "Dźwięk",
       "key": "Tonacja",
       "muted": "Cisza",
-      "startOver": "Zacznij od początku"
+      "startOver": "Zacznij od początku",
+      "showPronunciation": "Pokaż wymowę"
     }
   },
   "pt-BR": {
@@ -318,7 +328,8 @@
       "sound": "Som",
       "key": "Tom",
       "muted": "Mudo",
-      "startOver": "Recomeçar"
+      "startOver": "Recomeçar",
+      "showPronunciation": "Mostrar pronúncia"
     }
   },
   "ru": {
@@ -349,7 +360,8 @@
       "sound": "Звук",
       "key": "Тональность",
       "muted": "Выкл.",
-      "startOver": "Начать сначала"
+      "startOver": "Начать сначала",
+      "showPronunciation": "Показывать произношение"
     }
   },
   "th": {
@@ -377,7 +389,8 @@
       "sound": "เสียง",
       "key": "คีย์",
       "muted": "เงียบ",
-      "startOver": "เริ่มใหม่ตั้งแต่ต้น"
+      "startOver": "เริ่มใหม่ตั้งแต่ต้น",
+      "showPronunciation": "แสดงคำอ่าน"
     }
   },
   "tr": {
@@ -406,7 +419,8 @@
       "sound": "Ses",
       "key": "Ton",
       "muted": "Sessiz",
-      "startOver": "Baştan başla"
+      "startOver": "Baştan başla",
+      "showPronunciation": "Okunuşu göster"
     }
   },
   "vi": {
@@ -434,7 +448,8 @@
       "sound": "Âm thanh",
       "key": "Tông",
       "muted": "Tắt",
-      "startOver": "Hát lại từ đầu"
+      "startOver": "Hát lại từ đầu",
+      "showPronunciation": "Hiện phiên âm"
     }
   },
   "zh-CN": {
@@ -462,7 +477,8 @@
       "sound": "声音",
       "key": "升降调",
       "muted": "静音",
-      "startOver": "从头唱"
+      "startOver": "从头唱",
+      "showPronunciation": "显示注音"
     }
   },
   "zh-TW": {
@@ -490,7 +506,8 @@
       "sound": "聲音",
       "key": "升降調",
       "muted": "靜音",
-      "startOver": "從頭唱"
+      "startOver": "從頭唱",
+      "showPronunciation": "顯示羅馬拼音"
     }
   }
 }
