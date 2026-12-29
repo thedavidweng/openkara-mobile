@@ -8,6 +8,10 @@ export default {
     darkIcon: "resources/icons/icon-ios-dark-1024.png",
     tintedIcon: "resources/icons/icon-ios-tinted-1024.png",
     minimumSystemVersion: "17.0",
+    // Set by the TestFlight workflow. Unset, MyGo picks an installed profile and builds with the version as the number.
+    team: process.env.OPENKARA_IOS_TEAM,
+    provisioningProfile: process.env.OPENKARA_IOS_PROFILE,
+    buildNumber: process.env.OPENKARA_IOS_BUILD,
     backgroundModes: ["audio"],
     infoPlist: {
       NSLocalNetworkUsageDescription: "Lets people nearby request songs from their phones.",
