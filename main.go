@@ -17,40 +17,40 @@ import (
 	"github.com/thedavidweng/openkara/mobile/internal/mobile"
 )
 
-func start(ctx context.Context) (*desktop.App, error) {
+func start(ctx context.Context) (*desktop.App, bool, error) {
 	data, err := config.AppDataDir()
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	root := filepath.Join(data, "library")
 	if err := installSample(root); err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	interrupted, err := importer.Prepare(ctx, data)
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
 	if interrupted {
 		slog.Info("cleaned up interrupted library import")
 	}
 	runtime, err := core.NewRuntime(ctx, core.RuntimeOptions{AppDataDir: data})
 	if err != nil {
-		return nil, err
+		return nil, false, err
 	}
-	return desktop.NewApp(runtime, mygo.RunOnMain), nil
+	return desktop.NewApp(runtime, mygo.RunOnMain), interrupted, nil
 }
 
 func main() {
 	started := time.Now()
 	mygo.App.SetName("OpenKara")
 	mygo.App.WhenReady(func() {
-		app, err := start(context.Background())
+		app, interrupted, err := start(context.Background())
 		if err != nil {
 			slog.Error("start", "err", err)
 			os.Exit(1)
 		}
 		app.Store.RefreshLibrary()
-		library := mobile.Open(app.Store)
+		library := mobile.Open(app.Store, interrupted)
 		library.OnReadyToShow(func() { slog.Info("ready", "after", time.Since(started).Round(time.Millisecond)) })
 	})
 	if err := mygo.App.Run(); err != nil {

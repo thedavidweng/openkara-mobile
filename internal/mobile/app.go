@@ -26,6 +26,7 @@ type App struct {
 	section  *ui.Signal[section]
 	settings *ui.Signal[bool]
 	host     host
+	imp      *imports
 }
 
 type host interface {
@@ -40,10 +41,12 @@ type host interface {
 }
 
 func newApp(store *state.Store, tablet bool, h host) *App {
-	return &App{
+	a := &App{
 		store: store, tablet: tablet, host: h, library: newSongList(),
 		section: ui.NewSignal(librarySection), settings: ui.NewSignal(false),
 	}
+	a.imp = newImports(a)
+	return a
 }
 
 func text(value *string, fallback string) string {

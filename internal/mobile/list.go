@@ -77,8 +77,9 @@ func (a *App) header(l *songList, look *listLook) {
 		ui.Box().Style(style.Height(8))
 		return
 	}
+	a.imp.layout.Set(look.layout)
 	ui.Column().Style(style.Width(style.Fill), style.Gap(look.gap), style.PaddingTop(a.belowBar(look.layout)), style.PaddingBottom(look.gap)).Children(func() {
-		a.titleRow(look, func() string {
+		a.titleRow(l, look, func() string {
 			if id := l.playlist.Get(); id != "" {
 				for _, p := range a.store.Playlists.Get() {
 					if p.ID == id {
@@ -86,11 +87,12 @@ func (a *App) header(l *songList, look *listLook) {
 					}
 				}
 			}
-			return a.text("sidebar.library")
+			return a.imp.titleText("")
 		})
-		a.searchField(l, look)
+		ui.Show(func() bool { return a.imp.card.Get().kind != cardNone && l.playlist.Get() == "" }, func() { a.importCard(look) })
+		ui.Show(func() bool { return !a.emptyLibrary() }, func() { a.searchField(l, look) })
 		ui.Show(func() bool {
-			if len(a.store.Songs.Get()) == 0 && len(a.store.Playlists.Get()) == 0 {
+			if a.emptyLibrary() {
 				return false
 			}
 			// The sidebar has the filters, but for what was chosen before the
@@ -101,13 +103,32 @@ func (a *App) header(l *songList, look *listLook) {
 	})
 }
 
-func (a *App) titleRow(look *listLook, title func() string) {
+func (a *App) titleRow(l *songList, look *listLook, title func() string) {
 	size, height := float32(34), float32(touch)
 	if look.layout != Phone {
 		size, height = 30, 40
 	}
-	ui.Row().Style(style.Height(height), style.Align(style.Center), style.Gap(12), style.PaddingLeft(look.left+look.start), style.PaddingRight(look.right)).Children(func() {
-		ui.Text(title).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+	ui.Row().Style(style.Height(height), style.Align(style.Center), style.Gap(8), style.PaddingLeft(look.left+look.start), style.PaddingRight(look.right)).Children(func() {
+		clickable := func() bool {
+			return l.playlist.Get() == "" && a.imp.manyLibraries() && !a.imp.importing()
+		}
+		label := func() string {
+			if clickable() {
+				return a.sentence(a.text("libraryRecovery.switchLibrary"), title())
+			}
+			return title()
+		}
+		ui.Show(clickable, func() {
+			btn := ui.ButtonBase().Label(label).Style(style.Grow(1), style.MinWidth(0), style.Height(touch), style.Align(style.Center), style.Gap(6), style.Pressed(style.Opacity(0.7))).OnClick(a.imp.openSwitch)
+			btn.Children(func() {
+				ui.Text(title).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.MinWidth(0), style.SingleLine(true))
+				icon(uikit.IconChevronDown, 22, inkColor)
+			})
+			a.imp.switchAt, a.imp.hasSwitch = btn, true
+		}, func() {
+			ui.Text(title).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+		})
+		ui.Show(func() bool { return a.showImport() && l == a.library }, func() { a.importButton() })
 		if look.layout != Phone {
 			return
 		}
@@ -190,6 +211,10 @@ func (a *App) songRow(song *model.Song, look *listLook) {
 				style.Grow(1), style.MinWidth(0), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Start), style.Gap(12),
 				style.PaddingLeft(look.start), style.Pressed(style.Opacity(0.6)),
 			).OnClick(func() {
+				if format := playbackBlock(song); format != "" {
+					a.store.Notify(state.ToastWarning, fill(a.text("mobile.unsupportedPlaybackFormat"), "{{format}}", format), "")
+					return
+				}
 				play(a.store, song.Hash)
 				if look.layout == Phone {
 					a.host.openLyrics()
@@ -308,8 +333,18 @@ func (a *App) listState(l *songList) {
 			case playlistFailed:
 				a.failure("catalog.streaming.loadFailed", func() { l.readTracks(a.store) })
 			case listEmpty:
+				if a.imp.card.Get().kind != cardNone {
+					return
+				}
 				icon(uikit.IconMusic, 44, dimColor)
 				notice(a.label("phone.libraryEmpty"))
+				ui.Text(a.label("mobile.import.empty")).Style(style.FontSize(15), style.TextColor(dimColor), style.TextAlign(style.Center), style.Wrap(true), style.MaxWidth(300), style.LineHeight(21), style.MarginTop(-12))
+				ui.ButtonBase().Label(a.label("catalog.streaming.importTrack")).Style(
+					style.Height(50), style.PaddingX(28), style.Radius(25), style.Align(style.Center), style.Justify(style.Center),
+					style.Background(inkColor), style.Pressed(style.Opacity(0.7)), style.MarginTop(4),
+				).Disabled(a.imp.importing).OnClick(a.imp.openChoice).Children(func() {
+					ui.Text(a.label("catalog.streaming.importTrack")).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(onInkColor))
+				})
 			case listNoPlaylists:
 				notice(a.label("catalog.streaming.playlistsEmpty"))
 			case listNoResults:

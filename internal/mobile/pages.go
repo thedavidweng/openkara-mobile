@@ -16,6 +16,7 @@ func (a *App) page(content func()) {
 	ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Position(style.Relative), style.Background(pageColor)).Children(func() {
 		content()
 		a.overlays()
+		a.sheets()
 	})
 }
 

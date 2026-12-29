@@ -33,11 +33,15 @@ type windows struct {
 	lyrics *mygo.Window
 }
 
-func Open(store *state.Store) *mygo.Window {
+func Open(store *state.Store, interrupted bool) *mygo.Window {
 	w := &windows{}
 	followSystem(store)
 	tablet := mygo.Screen.PrimaryDisplay().Label == "iPad"
 	w.app = newApp(store, tablet, w)
+	w.app.imp.attach()
+	if interrupted {
+		w.app.imp.showInterrupted()
+	}
 	store.CoverArtBackdrop.Set(!tablet) // It would hide the card's color.
 	if tablet {
 		w.tabs = []*mygo.Window{window(w.app.tabletView, &mygo.WindowOptions{Title: "OpenKara"})}

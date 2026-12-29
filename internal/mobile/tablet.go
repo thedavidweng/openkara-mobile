@@ -58,12 +58,14 @@ func (a *App) tabletView() {
 	})
 	ui.Box().Style(style.Width(style.Fill), style.Height(style.Fill), style.Position(style.Relative)).Children(func() {
 		ui.DynamicOn(layout.Get, func(l Layout) {
+			a.imp.layout.Set(l)
 			if l == Phone {
 				a.narrow()
 				return
 			}
 			a.columns(l, func() (sidebar, list, lyrics float32) { return l.Columns(size.Get().Width) })
 		})
+		a.sheets()
 	})
 }
 
