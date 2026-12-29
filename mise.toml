@@ -1,0 +1,48 @@
+[tools]
+go = "1.27"
+gofumpt = "0.12"
+golangci-lint = "2"
+hk = "2"
+"github:jdx/arbitre" = "3"
+zizmor = "1"
+
+[hooks]
+postinstall = "hk install --mise"
+
+[tasks.fmt]
+run = "gofumpt -extra -w ."
+
+[tasks.build]
+run = "go build ./..."
+
+[tasks.test]
+run = "go test -coverpkg=./... -coverprofile=coverage.out ./..."
+
+[tasks.lint]
+run = "golangci-lint run"
+
+[tasks.lint-workflows]
+run = """
+arbitre --profile default .github/workflows/*.yml
+zizmor --no-online-audits .github/workflows
+"""
+
+[tasks.conventions]
+run = "bash scripts/check-conventions.sh ."
+
+[tasks.gate]
+run = ["mise run fmt", "mise run build ::: test ::: lint ::: lint-workflows ::: conventions"]
+
+[tasks.sample]
+description = "Copy the sample library for builds with songs"
+run = "bash scripts/sample.sh"
+
+[tasks."dev:ios"]
+description = "Run with the sample library in the simulator, or on a device: mise run dev:ios -device <udid>"
+depends = ["sample"]
+env = { GOFLAGS = "-tags=sample" }
+run = "go tool mygo dev -platform ios"
+
+[tasks."build:simulator"]
+description = "Build the app for the iOS simulator (needs macOS and Xcode)"
+run = "go tool mygo build -platform ios/simulator"
