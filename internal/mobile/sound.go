@@ -159,7 +159,7 @@ func (a *App) stemRow(s *stem) {
 
 		small := ui.NewSignal(false)
 		label := ui.Text(name).AccessHidden(true).Style(
-			style.Width(68), style.NoShrink(true), style.SingleLine(true), style.FontWeight(style.Semibold), style.TextColor(inkColor),
+			style.Width(80), style.NoShrink(true), style.SingleLine(true), style.FontWeight(style.Semibold), style.TextColor(inkColor),
 			style.FontSize(func() float32 { return pick(small.Get(), float32(13), 16) }),
 		)
 		latch(label, small)
