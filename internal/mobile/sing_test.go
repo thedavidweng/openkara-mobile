@@ -100,7 +100,7 @@ func TestLyricsMakeRoomForTheSoundPanel(t *testing.T) {
 
 func TestSingPageShowsErrors(t *testing.T) {
 	store, _, tester := singPageFor(t, model.StemModeFour)
-	store.Notify(state.ToastError, "It broke", "")
+	store.Toasts.Set([]state.ToastNotification{{ID: "1", Kind: state.ToastError, Title: "It broke"}})
 	tester.Advance(time.Second)
 	shownAbove := func(what string, top float32) {
 		t.Helper()
@@ -202,7 +202,10 @@ func TestTabletSoundPopover(t *testing.T) {
 	defer tester.Close()
 	tester.Advance(time.Second)
 	for _, open := range []bool{true, false} {
-		click(t, tester, "Sound")
+		// The open panel is called Sound too.
+		button, _ := tester.AccessByRole(ui.RoleButton, "Sound")
+		tester.ClickAt(button.Bounds.Center())
+		tester.Advance(time.Second)
 		if button, ok := tester.AccessByRole(ui.RoleButton, "Sound"); !ok || button.Expanded != open {
 			t.Errorf("the button is %+v", button)
 		}
