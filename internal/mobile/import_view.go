@@ -157,10 +157,11 @@ func (a *App) bottomSheet(open *ui.Signal[bool], title func() string, body func(
 			style.Background(style.RGBA(0, 0, 0, 0.4)),
 		)
 		panel.Style(
-			style.Width(style.Fill), style.Radius(32), style.Background(pageColor),
+			style.Width(style.Fill), style.Height(style.Fit), style.Radius(32), style.Background(pageColor),
 			style.Padding(12, 16, 20, 16),
 			style.PaddingBottom(func() float32 { return 20 + safe.Get().Bottom }),
 			style.MaxHeight(func() float32 { return ui.Current().Size().Get().Height - safe.Get().Top - 44 }),
+			style.Overflow(style.Scroll),
 			slides(),
 		)
 		ui.Box().Style(style.Width(38), style.Height(5), style.Radius(2.5), style.Background(chosenColor), style.AlignSelf(style.Center), style.MarginBottom(12))
@@ -182,7 +183,7 @@ func (a *App) choiceBody(sheet bool) {
 			style.FontSize(17), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.MarginBottom(10),
 		)
 	}
-	ui.Column().Style(style.Width(style.Fill), style.Gap(10), style.MarginTop(pick(sheet, float32(12), 0))).Children(func() {
+	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fit), style.Gap(10), style.MarginTop(pick(sheet, float32(12), 0))).Children(func() {
 		a.choiceOption(uikit.IconMusic, "mobile.import.songs", "mobile.import.songsHint", a.imp.chooseSongs)
 		a.choiceOption(uikit.IconFolder, "mobile.import.library", "mobile.import.libraryHint", a.imp.chooseFolder)
 	})
@@ -190,7 +191,7 @@ func (a *App) choiceBody(sheet bool) {
 
 func (a *App) choiceOption(mark uikit.IconName, title, hint string, click func()) {
 	ui.ButtonBase().Label(a.label(title)).Style(
-		style.Width(style.Fill), style.MinHeight(touch), style.Radius(16), style.Background(optionColor),
+		style.Width(style.Fill), style.Height(style.Fit), style.MinHeight(touch), style.Radius(16), style.Background(optionColor),
 		style.Padding(16), style.Gap(14), style.Align(style.Center), style.Pressed(style.Opacity(0.7)),
 	).OnClick(click).Children(func() {
 		icon(mark, 24, inkColor)
