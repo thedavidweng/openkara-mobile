@@ -10,17 +10,17 @@ File references below are to this repository, to `thedavidweng/openkara` v0.33.0
 
 ### 1. Decide
 
-- The Apple Developer team. It needs a paid membership, and its Account Holder must have accepted the current agreements.
-- The app name on the App Store. It must be free there. The name under the icon is `name` in `mygo.config.ts`, now `OpenKara`; `main.go` and `internal/mobile/windows.go` name it too.
-- The bundle ID stays `com.openkara.mobile`. If another team has already registered it, this team cannot: check first.
+- The Apple Developer team is set: the App Store Connect record exists in one (step 3). Apple transfers an app to another team only after a version has been on the App Store, so the first release comes from this team, and whoever releases it needs access to it.
+- The app name on the App Store is `OpenKara`, reserved by the record. The name under the icon is `name` in `mygo.config.ts`, now `OpenKara`; `main.go` and `internal/mobile/windows.go` name it too.
+- The bundle ID stays `com.openkara.mobile`. It is registered.
 
-### 2. Bundle ID
+### 2. Bundle ID (done)
 
-In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources) › Identifiers, register an App ID with the explicit bundle ID `com.openkara.mobile`. The app needs no capabilities today.
+Registered on 2026-12-29. For the record, how: in [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources) › Identifiers, register an App ID with the explicit bundle ID `com.openkara.mobile`. The app needs no capabilities today.
 
-### 3. App Store Connect record
+### 3. App Store Connect record (done)
 
-In [App Store Connect](https://appstoreconnect.apple.com) › Apps › New App, choose iOS, the name, a primary language, the bundle ID from step 2 and any SKU. The upload fails without this record.
+Created on 2026-12-29 with the Apple ID 6853734220, the SKU `openkara-mobile` and the primary language English (U.S.). Its first version is called 1.0; make it match the version of the app before you submit. Nothing else is filled in. For the record, how: in [App Store Connect](https://appstoreconnect.apple.com) › Apps › New App, choose iOS, the name, a primary language, the bundle ID from step 2 and any SKU. The upload fails without this record.
 
 Then open TestFlight and create an internal testing group with automatic distribution, so testers get each build once Apple has processed it. Internal testers are users of the App Store Connect team. External testers need Apple's Beta App Review, which you start by hand.
 
@@ -200,7 +200,8 @@ Use the TestFlight build, on the slowest supported iPhone and an iPad, with iOS 
 | A signed device build of this app | never made. CI builds for the simulator only |
 | `mygo publish -platform ios` | never run for this app |
 | `ios/PrivacyInfo.xcprivacy` | parses as a property list. Never in a build, never seen by Apple. Its API list comes from reading source |
-| App Store Connect record, certificate, profile, API key | do not exist, as far as this repository knows |
+| Bundle ID and App Store Connect record | exist since 2026-12-29 (Apple ID 6853734220). No build, listing text, price or questionnaire |
+| Distribution certificate, profile and API key for this workflow | not made |
 | The `testflight` environment and its settings | do not exist |
 | `RELEASE_APP_ID`, `RELEASE_APP_PRIVATE_KEY` | not set. Release Please has always been skipped |
 | Privacy policy | mobile text written on openkara's branch `docs/ios-privacy-support`; not merged, not published |
