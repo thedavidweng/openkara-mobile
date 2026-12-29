@@ -2,6 +2,8 @@
 
 The mobile edition of [OpenKara](https://github.com/thedavidweng/openkara), a karaoke app. iOS and iPadOS come first. Android follows from the same code.
 
+The handover notes for the team taking over are in [docs/handover](docs/handover/README.md) (in Chinese).
+
 It is at an early stage: it lists the songs and playlists of a library, finds songs, plays them and shows their lyrics. A phone has tabs, a tablet shows the list beside the lyrics. There is no release yet. Planned work is in the [issues](https://github.com/thedavidweng/openkara-mobile/issues).
 
 ## Run it
