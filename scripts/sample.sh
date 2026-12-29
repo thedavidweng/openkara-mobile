@@ -12,13 +12,16 @@ mkdir sample
 cp -R "$from" sample/library
 
 # The library is silent, so one song gets four test tones, which tell whether every stem is heard.
-if ! command -v ffmpeg >/dev/null; then
+if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
   echo "Sample library copied. It is silent: install ffmpeg and run this again to hear One Last Kiss."
   exit 0
 fi
 stems="sample/library/stems/497e71c2f63afd026ce1fb70b4d309471f06bdea1e65bc2be9a898dd0e55ff45"
+# Playback ignores stems whose length differs from the song, and reads the format from the content.
+# FLAC keeps the exact length, and every ffmpeg can write it.
+seconds="$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$stems/drums.ogg")"
 tone() {
-  ffmpeg -nostdin -v error -y -f lavfi -i "aevalsrc=$2:s=44100:d=60" -ac 2 -c:a libvorbis -q:a 2 "$stems/$1.ogg"
+  ffmpeg -nostdin -v error -y -f lavfi -i "aevalsrc=$2:s=44100:d=$seconds" -ac 2 -f flac "$stems/$1.ogg"
 }
 tone drums '0.5*sin(2*PI*70*t)*exp(-12*mod(t\,0.5))'
 tone bass '0.25*sin(2*PI*110*t)'

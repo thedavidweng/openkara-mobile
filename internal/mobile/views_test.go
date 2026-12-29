@@ -9,6 +9,7 @@ import (
 	"github.com/egoist/mygo/ui"
 
 	core "github.com/thedavidweng/openkara/internal/app"
+	"github.com/thedavidweng/openkara/internal/i18n"
 	"github.com/thedavidweng/openkara/internal/model"
 	"github.com/thedavidweng/openkara/internal/ui/state"
 )
@@ -21,7 +22,8 @@ func newStore(t *testing.T) *state.Store {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = runtime.Close() })
-	return state.NewStore(runtime.Services, func(fn func()) { fn() })
+	// Background results are dropped: the tests set the state themselves.
+	return state.NewStore(runtime.Services, func(func()) {})
 }
 
 func songs(n int) []model.Song {
@@ -58,7 +60,8 @@ func TestLibraryViewListsSongsAndOpensTheOneTapped(t *testing.T) {
 }
 
 func TestSingViewShowsLyricsAndControls(t *testing.T) {
-	store := newStore(t)
+	store := state.NewMirrorStore() // It shows the state it is given and loads nothing.
+	store.Services = &core.Services{I18n: i18n.Must("en")}
 	song, duration := "hash-0", uint64(90000)
 	store.Playback.Set(model.PlaybackSnapshot{SongID: &song, State: model.PlaybackPlaying, IsPlaying: true, DurationMS: &duration, TempoRate: 1})
 	store.Lyrics.Set(&model.LyricsDocument{SongID: song, Timing: model.LyricsTimingLine, Lines: []model.LyricLine{{Text: "A line of lyrics"}}})
