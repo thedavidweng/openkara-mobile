@@ -68,6 +68,8 @@ func (a *App) phoneLyricsButton(p *singPanels) {
 	})
 }
 
+const lyricPopoverWidth = 360
+
 func (a *App) lyricsPopover(open, sound *ui.Signal[bool], follow func()) {
 	button := iconButton(a.label("a11y.lyricsControls"), 48, func() {
 		uikit.SvgIcon(phoneLyricsIcon, 24).Style(style.TextColor(inkColor))
@@ -82,7 +84,7 @@ func (a *App) lyricsPopover(open, sound *ui.Signal[bool], follow func()) {
 	window := ui.Current().Size()
 	ui.PopoverBase(button, open, func(panel ui.Element) {
 		panel.Label(a.label("phone.lyrics")).Style(
-			style.Width(360), style.MaxHeight(func() float32 { return max(280, window.Get().Height*0.7) }),
+			style.Width(lyricPopoverWidth), style.MaxHeight(func() float32 { return max(280, window.Get().Height*0.7) }),
 			style.Overflow(style.Scroll), style.Padding(20), style.Gap(18), style.Radius(24),
 			style.Background(panelColor), style.BorderWidth(1), style.BorderColor(barEdge),
 			style.Shadow(style.BoxShadow{Y: 8, Blur: 32, Color: style.RGBA(0, 0, 0, 0.25)}),

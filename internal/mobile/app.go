@@ -28,6 +28,8 @@ type App struct {
 	host     host
 	// opening is the song being loaded after a tap.
 	opening *ui.Signal[*model.Song]
+	// lyricsAside is set while the landscape lyrics panel is open, so the list can make room.
+	lyricsAside *ui.Signal[bool]
 
 	levels wishes[model.StemLevels]
 	pitch  wishes[int8]
@@ -50,7 +52,7 @@ type host interface {
 func newApp(store *state.Store, tablet bool, h host) *App {
 	return &App{
 		store: store, tablet: tablet, host: h, library: newSongList(),
-		section: ui.NewSignal(librarySection), settings: ui.NewSignal(false), opening: ui.NewSignal[*model.Song](nil), unmuted: map[string]float32{},
+		section: ui.NewSignal(librarySection), settings: ui.NewSignal(false), opening: ui.NewSignal[*model.Song](nil), lyricsAside: ui.NewSignal(false), unmuted: map[string]float32{},
 	}
 }
 

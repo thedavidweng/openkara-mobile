@@ -107,7 +107,13 @@ func (a *App) narrow() {
 func (a *App) columns(l Layout, widths func() (sidebar, list, lyrics float32)) {
 	safe := ui.Current().SafeArea()
 	sidebar := func() float32 { w, _, _ := widths(); return w }
-	middle := func() float32 { _, w, _ := widths(); return w }
+	middle := func() float32 {
+		_, w, _ := widths()
+		if a.lyricsAside.Get() {
+			return max(240, w-200)
+		}
+		return w
+	}
 	// The sidebar's color goes on under the system's bars.
 	ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Width(sidebar), style.Background(sidebarColor),
 		style.Top(func() style.Length { return style.Offset(-safe.Get().Top) }), style.Bottom(func() style.Length { return style.Offset(-safe.Get().Bottom) }))
@@ -184,7 +190,11 @@ func (a *App) sidebarPlaylists() {
 }
 
 func (a *App) lyricsCard(l Layout) {
-	safe := ui.Current().SafeArea()
+	window, safe := ui.Current().Size(), ui.Current().SafeArea()
+	landscape := func() bool {
+		size, insets := window.Get(), safe.Get()
+		return size.Width-insets.Left-insets.Right > size.Height-insets.Top-insets.Bottom
+	}
 	side := pick(l == Wide, float32(28), 20)
 	// The card reaches into the system's bars at the edges, its content does not.
 	ui.Column().Style(
@@ -205,6 +215,7 @@ func (a *App) lyricsCard(l Layout) {
 					lyricsOpen.Set(false)
 				}
 			})
+			ui.Watch(func() bool { return lyricsOpen.Get() && landscape() }, func(on, _ bool) { a.lyricsAside.Set(on) })
 			ui.Row().Style(style.Align(style.Center), style.Gap(12), style.NoShrink(true)).Children(func() {
 				a.cover(a.playing, 48, 12)
 				names(a.playingTitle, a.playingArtist)
@@ -217,9 +228,15 @@ func (a *App) lyricsCard(l Layout) {
 					})), sound)
 				})
 			})
-			ui.Box().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.MarginLeft(-stageMargin), style.MarginRight(-side), style.Position(style.Relative)).Children(func() {
+			ui.Box().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.MarginLeft(-stageMargin), style.MarginRight(func() float32 {
+				// The panel hangs from the lyrics button. Keep a long line on its left.
+				if lyricsOpen.Get() && landscape() {
+					return lyricPopoverWidth + 60
+				}
+				return -side
+			}), style.Position(style.Relative)).Children(func() {
 				// The shared lyrics say some things once, as they are made.
-				ui.DynamicOn(a.store.Locale.Get, func(string) { stage.MobilePlaybackStage(a.store, nil, follow) })
+				ui.DynamicOn(a.store.Locale.Get, func(string) { stage.MobilePlaybackStage(a.store, landscape, follow) })
 				ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Insets(style.Px(0)), style.Background(cardTint))
 				fade(cardFadeDown, style.Top(0), style.Height(24))
 				fade(cardFadeUp, style.Bottom(0), style.Height(24))
