@@ -30,6 +30,9 @@ var (
 	dimColor     = shade("#a0a0a7", "#5f636b")
 	iconColor    = shade("#b4b4bb", "#5f636b")
 	sideColor    = shade("#c4c4ca", "#45484f")
+	panelColor   = shade("#1d1d20", "#f6f7f9")
+	stepperColor = shade("#101012", "#ffffff")
+	grabberColor = shade("#55555c", "#b9bcc4")
 	barShadow    = style.BoxShadow{Y: 4, Blur: 16, Color: style.LightDark(style.RGBA(0, 0, 0, 0.08), style.RGBA(0, 0, 0, 0))}
 	// cardTint turns the background of the shared lyrics into the card's.
 	cardTint  = style.LightDark(style.RGBA(125, 135, 165, 0.10), style.RGBA(255, 255, 255, 0.02))
@@ -39,6 +42,7 @@ var (
 // The fades are values that styles compare by their address.
 var (
 	pageFadeUp   ui.Gradient = ui.LinearGradient{From: pageColor, To: shadeOut(11, 11, 13, 255, 255, 255)}
+	pageFadeDown ui.Gradient = ui.LinearGradient{From: pageColor, To: shadeOut(11, 11, 13, 255, 255, 255), Angle: 180}
 	cardFadeUp   ui.Gradient = ui.LinearGradient{From: cardColor, To: shadeOut(26, 26, 29, 242, 243, 246)}
 	cardFadeDown ui.Gradient = ui.LinearGradient{From: cardColor, To: shadeOut(26, 26, 29, 242, 243, 246), Angle: 180}
 )
