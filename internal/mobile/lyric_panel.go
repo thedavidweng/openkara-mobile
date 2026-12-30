@@ -68,6 +68,31 @@ func (a *App) phoneLyricsButton(p *singPanels) {
 	})
 }
 
+func (a *App) lyricsPopover(open, sound *ui.Signal[bool], follow func()) {
+	button := iconButton(a.label("a11y.lyricsControls"), 48, func() {
+		uikit.SvgIcon(phoneLyricsIcon, 24).Style(style.TextColor(inkColor))
+	}, style.Background(func() style.Color { return pick(open.Get(), chosenColor, style.Transparent) }))
+	button.Expanded(open).OnClick(func() {
+		opening := !open.Peek()
+		if opening {
+			sound.Set(false)
+		}
+		open.Set(opening)
+	})
+	window := ui.Current().Size()
+	ui.PopoverBase(button, open, func(panel ui.Element) {
+		panel.Label(a.label("phone.lyrics")).Style(
+			style.Width(360), style.MaxHeight(func() float32 { return max(280, window.Get().Height*0.7) }),
+			style.Overflow(style.Scroll), style.Padding(20), style.Gap(18), style.Radius(24),
+			style.Background(panelColor), style.BorderWidth(1), style.BorderColor(barEdge),
+			style.Shadow(style.BoxShadow{Y: 8, Blur: 32, Color: style.RGBA(0, 0, 0, 0.25)}),
+		)
+		ui.Text(a.label("phone.lyrics")).Role(ui.RoleHeading).TabStop(false).FocusRing(false).AutoFocus(ui.FocusOptions{NoRing: true}).
+			Style(style.FontSize(22), style.FontWeight(style.Bold), style.TextColor(inkColor), style.SingleLine(true))
+		ui.Show(a.phoneLyricsAvailable, func() { a.lyricControls(follow) })
+	}, ui.Placement{Side: ui.SideBottom, Align: style.End, Offset: 8, EdgeMargin: 16})
+}
+
 func (a *App) phoneLyricsPanel(p *singPanels, follow func()) {
 	window, safe := ui.Current().Size(), ui.Current().SafeArea()
 	// Recreate just the dialog on rotation; playback and the request signal survive.

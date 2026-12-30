@@ -198,16 +198,28 @@ func (a *App) lyricsCard(l Layout) {
 			})
 		}, func() {
 			sound := ui.NewSignal(false)
+			lyricsOpen := ui.NewSignal(false)
+			follow := ui.NewSignal(0)
+			ui.Watch(sound.Get, func(on, was bool) {
+				if on && !was {
+					lyricsOpen.Set(false)
+				}
+			})
 			ui.Row().Style(style.Align(style.Center), style.Gap(12), style.NoShrink(true)).Children(func() {
 				a.cover(a.playing, 48, 12)
 				names(a.playingTitle, a.playingArtist)
-				a.soundPopover(a.soundButton(48, style.MarginRight(-12), style.Background(func() style.Color {
-					return pick(sound.Get(), chosenColor, style.Transparent)
-				})), sound)
+				ui.Row().Style(style.Align(style.Center), style.Gap(4), style.NoShrink(true), style.MarginRight(-12)).Children(func() {
+					ui.Show(a.phoneLyricsAvailable, func() {
+						a.lyricsPopover(lyricsOpen, sound, func() { follow.Set(follow.Peek() + 1) })
+					})
+					a.soundPopover(a.soundButton(48, style.Background(func() style.Color {
+						return pick(sound.Get(), chosenColor, style.Transparent)
+					})), sound)
+				})
 			})
 			ui.Box().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.MarginLeft(-stageMargin), style.MarginRight(-side), style.Position(style.Relative)).Children(func() {
 				// The shared lyrics say some things once, as they are made.
-				ui.DynamicOn(a.store.Locale.Get, func(string) { stage.PlaybackStage(a.store, nil) })
+				ui.DynamicOn(a.store.Locale.Get, func(string) { stage.MobilePlaybackStage(a.store, nil, follow) })
 				ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Insets(style.Px(0)), style.Background(cardTint))
 				fade(cardFadeDown, style.Top(0), style.Height(24))
 				fade(cardFadeUp, style.Bottom(0), style.Height(24))

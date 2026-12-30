@@ -233,6 +233,38 @@ func TestTabletSoundPopover(t *testing.T) {
 	}
 }
 
+func TestTabletLyricsPopover(t *testing.T) {
+	store := newStore(t)
+	list := songs(1)
+	store.Songs.Set(list)
+	sing(store, &list[0])
+	tester := ui.NewTester(newApp(store, true, &fakeHost{}).tabletView, 1133, 744)
+	defer tester.Close()
+	tester.Advance(time.Second)
+	if _, ok := tester.AccessByRole(ui.RoleButton, "Increase lyrics size"); ok {
+		t.Fatal("floating controls are still exposed")
+	}
+	lyrics, ok := tester.AccessByRole(ui.RoleButton, "Lyrics controls")
+	sound, soundOK := tester.AccessByRole(ui.RoleButton, "Sound")
+	if !ok || !soundOK || lyrics.Bounds.X+lyrics.Bounds.W > sound.Bounds.X+1 {
+		t.Fatalf("lyrics button should sit left of sound: %+v sound %+v", lyrics, sound)
+	}
+	tester.ClickAt(lyrics.Bounds.Center())
+	tester.Advance(time.Second)
+	heading, ok := tester.AccessByRole(ui.RoleHeading, "Lyrics")
+	if !ok || heading.Bounds.Y < lyrics.Bounds.Y+lyrics.Bounds.H {
+		t.Fatalf("panel should open below the button: heading %+v button %+v", heading, lyrics)
+	}
+	if !tester.HasExactText("Size") {
+		t.Fatalf("size controls missing from %q", tester.Texts())
+	}
+	store.Lyrics.Set(nil)
+	tester.Advance(time.Second)
+	if _, ok := tester.AccessByRole(ui.RoleButton, "Lyrics controls"); ok {
+		t.Error("lyrics controls remain without lyrics")
+	}
+}
+
 func TestScreenStaysOnWhilePlaying(t *testing.T) {
 	store, front := newStore(t), ui.NewSignal(true)
 	taken, released := 0, 0
