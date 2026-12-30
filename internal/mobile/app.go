@@ -27,6 +27,7 @@ type App struct {
 	settings *ui.Signal[bool]
 	host     host
 	imp      *imports
+	drive    *driveUI
 	// opening is the song being loaded after a tap.
 	opening *ui.Signal[*model.Song]
 	// lyricsAside is set while the landscape lyrics panel is open, so the list can make room.
@@ -56,6 +57,7 @@ func newApp(store *state.Store, tablet bool, h host) *App {
 		section: ui.NewSignal(librarySection), settings: ui.NewSignal(false), opening: ui.NewSignal[*model.Song](nil), lyricsAside: ui.NewSignal(false), unmuted: map[string]float32{},
 	}
 	a.imp = newImports(a)
+	a.drive = newDrive(a)
 	return a
 }
 

@@ -89,6 +89,9 @@ func (a *App) header(l *songList, look *listLook) {
 			}
 			return a.imp.titleText("")
 		})
+		ui.Show(a.drive.active, func() {
+			ui.Text(a.label("mobile.drive.readonly")).Style(style.PaddingLeft(look.left+look.start), style.FontSize(14), style.TextColor(dimColor))
+		})
 		ui.Show(func() bool { return a.imp.card.Get().kind != cardNone && l.playlist.Get() == "" }, func() {
 			ui.Dynamic(func() { a.importCard(look) })
 		})
@@ -114,7 +117,7 @@ func (a *App) titleRow(l *songList, look *listLook, title func() string) {
 		ui.Dynamic(func() {
 			_ = a.store.LibraryStatus.Get()
 			_ = a.imp.busy.Get()
-			clickable := l.playlist.Get() == "" && a.imp.manyLibraries() && !a.imp.importing()
+			clickable := l.playlist.Get() == "" && a.imp.manyLibraries() && !a.imp.importing() && !a.store.LibraryStatus.Get().Loading
 			name := title()
 			if clickable {
 				btn := ui.ButtonBase().Label(a.sentence(a.text("libraryRecovery.switchLibrary"), name)).Style(style.Grow(1), style.MinWidth(0), style.Height(touch), style.Align(style.Center), style.Justify(style.Start), style.Gap(6), style.Pressed(style.Opacity(0.7))).OnClick(a.imp.openSwitch)
@@ -210,7 +213,7 @@ func (a *App) songRow(song *model.Song, look *listLook) {
 				style.Grow(1), style.MinWidth(0), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Start), style.Gap(12),
 				style.PaddingLeft(look.start), style.Pressed(style.Opacity(0.6)),
 			).OnClick(func() {
-				if a.play(song) && look.layout == Phone {
+				if a.play(song, look.layout == Phone) && look.layout == Phone {
 					a.host.openLyrics()
 				}
 			}).Children(func() {
@@ -327,6 +330,10 @@ func (a *App) listState(l *songList) {
 			case playlistFailed:
 				a.failure("catalog.streaming.loadFailed", func() { l.readTracks(a.store) })
 			case listEmpty:
+				if a.drive.active() {
+					notice(a.label("mobile.drive.emptyLibrary"))
+					return
+				}
 				if a.imp.card.Get().kind != cardNone {
 					return
 				}

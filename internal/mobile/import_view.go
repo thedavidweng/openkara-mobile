@@ -32,7 +32,7 @@ func (a *App) importButton() ui.Element {
 }
 
 func (a *App) showImport() bool {
-	return a.library.playlist.Get() == ""
+	return a.library.playlist.Get() == "" && !a.drive.active()
 }
 
 func (a *App) emptyLibrary() bool {
@@ -139,6 +139,7 @@ func (a *App) phoneSheet() bool {
 }
 
 func (a *App) sheets() {
+	a.drive.sheet()
 	ui.Show(func() bool { return a.imp.choice.Get() && a.phoneSheet() }, func() {
 		a.bottomSheet(a.imp.choice, a.label("catalog.streaming.importTrack"), func() { a.choiceBody(true) })
 	})
@@ -195,6 +196,7 @@ func (a *App) choiceBody(sheet bool) {
 	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fit), style.Gap(10), style.MarginTop(pick(sheet, float32(12), 0))).Children(func() {
 		a.choiceOption(uikit.IconMusic, "mobile.import.songs", "mobile.import.songsHint", a.imp.chooseSongs)
 		a.choiceOption(uikit.IconFolder, "mobile.import.library", "mobile.import.libraryHint", a.imp.chooseFolder)
+		a.choiceOption(uikit.IconGlobe, "mobile.drive.connect", "mobile.drive.hint", a.drive.start)
 	})
 }
 
@@ -218,12 +220,16 @@ func (a *App) switchBody() {
 			a.libraryRow(&libs[i], i > 0)
 		}
 	})
+	a.drive.controls()
 }
 
 func (a *App) libraryRow(lib *model.RegisteredLibrary, line bool) {
 	active := lib.ID == a.imp.activeID()
 	name := a.imp.libName(lib)
-	second := a.plural("mobile.import.songCount_", a.imp.songCount(lib))
+	second := a.drive.text("readonly")
+	if lib.ID != driveID {
+		second = a.plural("mobile.import.songCount_", a.imp.songCount(lib))
+	}
 	if active {
 		second += " · " + a.text("settings.library.active")
 	}
@@ -244,7 +250,7 @@ func (a *App) libraryRow(lib *model.RegisteredLibrary, line bool) {
 				ui.Text(second).Style(style.FontSize(13), style.TextColor(dimColor), style.SingleLine(true))
 			})
 		})
-		if filepath.Base(lib.RootPath) == "library" {
+		if lib.ID == driveID || filepath.Base(lib.RootPath) == "library" {
 			ui.Box().Style(style.Width(touch))
 			return
 		}

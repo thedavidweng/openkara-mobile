@@ -43,6 +43,7 @@ func Open(store *state.Store, interrupted bool) *mygo.Window {
 	tablet := mygo.Screen.PrimaryDisplay().Label == "iPad"
 	w.app = newApp(store, tablet, w)
 	w.app.imp.attach()
+	w.app.drive.restore()
 	if interrupted {
 		w.app.imp.showInterrupted()
 	}
@@ -77,7 +78,7 @@ func (w *windows) openTabs() {
 					}
 				}
 			}()
-			ui.Effect(func() { visible <- a.imp.choice.Get() || a.imp.switcher.Get() })
+			ui.Effect(func() { visible <- a.imp.choice.Get() || a.imp.switcher.Get() || a.drive.panel.Get() })
 			ui.OnCleanup(func() { visible <- false; close(visible) })
 		}
 		a.libraryPage()

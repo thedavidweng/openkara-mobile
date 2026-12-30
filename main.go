@@ -26,6 +26,9 @@ func start(ctx context.Context) (*desktop.App, bool, error) {
 	if err := installSample(root); err != nil {
 		return nil, false, err
 	}
+	if err := mobile.ClearDriveCache(data); err != nil {
+		return nil, false, err
+	}
 	interrupted, err := importer.Prepare(ctx, data)
 	if err != nil {
 		return nil, false, err
