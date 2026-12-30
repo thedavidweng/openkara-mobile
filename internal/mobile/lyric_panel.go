@@ -103,8 +103,13 @@ func (a *App) phoneLyricsPanel(p *singPanels, follow func()) {
 				ui.Text(a.label("phone.lyrics")).Role(ui.RoleHeading).TabStop(false).FocusRing(false).AutoFocus(ui.FocusOptions{NoRing: true}).
 					Style(style.FontSize(22), style.FontWeight(style.Bold), style.TextColor(inkColor), style.SingleLine(true), style.MinWidth(0))
 			})
-			ui.ScrollView().Style(style.MinHeight(0), style.Width(style.Fill)).Children(func() {
-				ui.Show(a.phoneLyricsAvailable, func() { a.lyricControls(follow) })
+			ui.Box().Style(style.Grow(1), style.MinHeight(0), style.Width(style.Fill), style.Position(style.Relative)).Children(func() {
+				ui.ScrollView().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {
+					ui.Box().Style(style.Height(44))
+					ui.Show(a.phoneLyricsAvailable, func() { a.lyricControls(follow) })
+					ui.Box().Style(style.Height(36))
+				})
+				ui.Box().Style(style.Position(style.Absolute), style.Top(0), style.Left(0), style.Right(0), style.Height(44), style.Background(panelColor), style.ZIndex(3))
 			})
 		})
 	})

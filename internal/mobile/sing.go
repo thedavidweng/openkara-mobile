@@ -213,7 +213,7 @@ func bottomSheet(panel ui.Element, open *ui.Signal[bool], height *ui.Signal[floa
 }
 
 func (a *App) panelHeading(open *ui.Signal[bool], title func()) {
-	ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Justify(style.SpaceBetween), style.Gap(12), style.NoShrink(true)).Children(func() {
+	ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Justify(style.SpaceBetween), style.Gap(12), style.NoShrink(true), style.Background(panelColor), style.PaddingBottom(12), style.ZIndex(2)).Children(func() {
 		title()
 		ui.ButtonBase().Label(a.label("phone.done")).Style(
 			style.Height(touch), style.PaddingX(18), style.Radius(touch/2), style.Background(chosenColor), style.Pressed(style.Opacity(0.7)),
