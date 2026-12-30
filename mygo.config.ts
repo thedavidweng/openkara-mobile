@@ -1,3 +1,10 @@
+// Public iOS OAuth client registered for com.openkara.mobile.
+const driveClient = process.env.OPENKARA_GOOGLE_IOS_CLIENT_ID?.trim()
+const driveConfig = driveClient && /^[0-9]+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(driveClient) ? {
+  OpenKaraDriveClientID: driveClient,
+  CFBundleURLTypes: [{ CFBundleURLSchemes: [driveClient.split(".").reverse().join(".")] }],
+} : {}
+
 export default {
   name: "OpenKara",
   identifier: "com.openkara.mobile",
@@ -10,6 +17,7 @@ export default {
     minimumSystemVersion: "17.0",
     backgroundModes: ["audio"],
     infoPlist: {
+      ...driveConfig,
       NSLocalNetworkUsageDescription: "Lets people nearby request songs from their phones.",
     },
   },

@@ -1,0 +1,10 @@
+{
+  "mobile": {
+    "id": "driveauth",
+    "ios": {
+      "sources": ["ios/*.swift"],
+      "frameworks": ["AuthenticationServices", "Security"],
+      "class": "DriveAuthPlugin"
+    }
+  }
+}
