@@ -34,12 +34,17 @@ const (
 	lyricSideEdge  = 48
 )
 
+func (p *singPanels) edge() float32 {
+	// The island sits past the 48 pt the drawing used. Keep the panel clear of it.
+	return max(lyricSideEdge, p.right()+12)
+}
+
 func (p *singPanels) inset() float32 {
 	if !p.lyrics.Get() || !p.landscape() {
 		return 0
 	}
 	// The dialog spans the window, but the song page is inside the safe area.
-	return lyricSideWidth + lyricSideEdge + 14 - p.right()
+	return lyricSideWidth + p.edge() + 14 - p.right()
 }
 
 func (p *singPanels) openLyrics() {
@@ -64,15 +69,27 @@ func (a *App) phoneLyricsButton(p *singPanels) {
 }
 
 func (a *App) phoneLyricsPanel(p *singPanels, follow func()) {
-	window := ui.Current().Size()
+	window, safe := ui.Current().Size(), ui.Current().SafeArea()
 	// Recreate just the dialog on rotation; playback and the request signal survive.
 	ui.DynamicOn(p.landscape, func(wide bool) {
 		ui.DialogBase(p.lyrics, func(backdrop, panel ui.Element) {
 			panel.Label(a.label("phone.lyrics"))
 			if wide {
-				backdrop.Style(style.Align(style.End), style.Justify(style.Center), style.PaddingRight(lyricSideEdge))
+				backdrop.Style(
+					style.Align(style.End), style.Justify(style.Center),
+					style.PaddingRight(p.edge),
+					style.PaddingTop(func() float32 { return max(float32(12), safe.Get().Top) }),
+					style.PaddingBottom(func() float32 { return max(float32(12), safe.Get().Bottom) }),
+				)
 				panel.Style(
-					style.Width(lyricSideWidth), style.Height(func() float32 { return window.Get().Height - 24 }),
+					style.Width(func() float32 {
+						room := window.Get().Width - p.edge() - 24
+						return min(lyricSideWidth, max(280, room))
+					}),
+					style.Height(func() float32 {
+						insets := safe.Get()
+						return window.Get().Height - max(float32(12), insets.Top) - max(float32(12), insets.Bottom)
+					}),
 					style.PaddingX(20), style.PaddingY(12), style.Gap(8), style.Radius(24),
 					style.Background(panelColor), style.BorderWidth(1), style.BorderColor(barEdge),
 					style.Shadow(style.BoxShadow{Y: 8, Blur: 32, Color: style.RGBA(0, 0, 0, 0.25)}),
