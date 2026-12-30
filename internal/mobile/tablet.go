@@ -1,8 +1,6 @@
 package mobile
 
 import (
-	"fmt"
-
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
@@ -111,7 +109,13 @@ func (a *App) narrow() {
 func (a *App) columns(l Layout, widths func() (sidebar, list, lyrics float32)) {
 	safe := ui.Current().SafeArea()
 	sidebar := func() float32 { w, _, _ := widths(); return w }
-	middle := func() float32 { _, w, _ := widths(); return w }
+	middle := func() float32 {
+		_, w, _ := widths()
+		if a.lyricsAside.Get() {
+			return max(240, w-200)
+		}
+		return w
+	}
 	// The sidebar's color goes on under the system's bars.
 	ui.Box().Style(style.Position(style.Absolute), style.Left(0), style.Width(sidebar), style.Background(sidebarColor),
 		style.Top(func() style.Length { return style.Offset(-safe.Get().Top) }), style.Bottom(func() style.Length { return style.Offset(-safe.Get().Bottom) }))
@@ -188,7 +192,11 @@ func (a *App) sidebarPlaylists() {
 }
 
 func (a *App) lyricsCard(l Layout) {
-	safe := ui.Current().SafeArea()
+	window, safe := ui.Current().Size(), ui.Current().SafeArea()
+	landscape := func() bool {
+		size, insets := window.Get(), safe.Get()
+		return size.Width-insets.Left-insets.Right > size.Height-insets.Top-insets.Bottom
+	}
 	side := pick(l == Wide, float32(28), 20)
 	// The card reaches into the system's bars at the edges, its content does not.
 	ui.Column().Style(
@@ -196,120 +204,51 @@ func (a *App) lyricsCard(l Layout) {
 		style.MarginRight(16), style.MarginTop(func() float32 { return 16 - safe.Get().Top }), style.MarginBottom(func() float32 { return 16 - safe.Get().Bottom }),
 		style.Padding(24, side, 22, side), style.Gap(12),
 	).Children(func() {
-		// Between songs the two differ: the card stays, with a finger on it.
-		ui.Show(func() bool { return a.store.CurrentSong.Get() == nil || a.store.Playback.Get().SongID == nil }, func() {
+		ui.Show(a.idle, func() {
 			ui.Box().Style(style.Grow(1), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
-				ui.Text(a.label("phone.nothingPlaying")).Style(style.FontSize(17), style.TextColor(dimColor))
+				a.nothingPlaying()
 			})
 		}, func() {
-			song := a.playing
+			sound := ui.NewSignal(false)
+			lyricsOpen := ui.NewSignal(false)
+			follow := ui.NewSignal(0)
+			ui.Watch(sound.Get, func(on, was bool) {
+				if on && !was {
+					lyricsOpen.Set(false)
+				}
+			})
+			ui.Watch(func() bool { return lyricsOpen.Get() && landscape() }, func(on, _ bool) { a.lyricsAside.Set(on) })
 			ui.Row().Style(style.Align(style.Center), style.Gap(12), style.NoShrink(true)).Children(func() {
-				a.cover(song, 48, 12)
-				names(func() string {
-					if song() == nil {
-						return ""
-					}
-					return a.title(song())
-				}, func() string {
-					if song() == nil {
-						return ""
-					}
-					return a.artist(song())
+				a.cover(a.playing, 48, 12)
+				names(a.playingTitle, a.playingArtist)
+				ui.Row().Style(style.Align(style.Center), style.Gap(4), style.NoShrink(true), style.MarginRight(-12)).Children(func() {
+					ui.Show(a.phoneLyricsAvailable, func() {
+						a.lyricsPopover(lyricsOpen, sound, func() { follow.Set(follow.Peek() + 1) })
+					})
+					a.soundPopover(a.soundButton(48, style.Background(func() style.Color {
+						return pick(sound.Get(), chosenColor, style.Transparent)
+					})), sound)
 				})
 			})
-			ui.Box().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.MarginLeft(-stageMargin), style.MarginRight(-side), style.Position(style.Relative)).Children(func() {
+			ui.Box().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.MarginLeft(-stageMargin), style.MarginRight(func() float32 {
+				// The panel hangs from the lyrics button. Keep a long line on its left.
+				if lyricsOpen.Get() && landscape() {
+					return lyricPopoverWidth + 60
+				}
+				return -side
+			}), style.Position(style.Relative)).Children(func() {
 				// The shared lyrics say some things once, as they are made.
-				ui.DynamicOn(a.store.Locale.Get, func(string) { stage.PlaybackStage(a.store, nil) })
+				ui.DynamicOn(a.store.Locale.Get, func(string) { stage.MobilePlaybackStage(a.store, landscape, follow) })
 				ui.Box().PassThrough(true).Style(style.Position(style.Absolute), style.Insets(style.Px(0)), style.Background(cardTint))
 				fade(cardFadeDown, style.Top(0), style.Height(24))
 				fade(cardFadeUp, style.Bottom(0), style.Height(24))
 			})
-			a.seekBar()
+			a.seekBar(false)
 			ui.Row().Role(ui.RoleGroup).Label(a.label("a11y.playbackControls")).Style(style.Align(style.Center), style.Justify(style.Center), style.Gap(28), style.NoShrink(true)).Children(func() {
-				iconButton(a.label("player.previous"), 48, func() { icon(uikit.IconPrevious, 28, inkColor) }).OnClick(func() { a.store.ChangeTrack(true) })
+				a.startOverButton(48)
 				a.playButton(64, 28, onInkColor, style.Background(inkColor))
-				iconButton(a.label("player.next"), 48, func() { icon(uikit.IconNext, 28, inkColor) }).OnClick(func() { a.store.ChangeTrack(false) })
+				a.nextButton(48)
 			})
 		})
-	})
-}
-
-func clock(ms float64) string {
-	seconds := int(ms) / 1000
-	return fmt.Sprintf("%d:%02d", seconds/60, seconds%60)
-}
-
-// seekBar shows how far the song is, over the whole width. It moves the song
-// once the finger lets go.
-func (a *App) seekBar() {
-	store := a.store
-	at, held := ui.NewSignal(0.0), ui.NewSignal(false)
-	length := func() float64 {
-		if ms := store.Playback.Get().DurationMS; ms != nil {
-			return float64(*ms)
-		}
-		return 0
-	}
-	song := func() string {
-		if id := store.Playback.Get().SongID; id != nil {
-			return *id
-		}
-		return ""
-	}
-	from := "" // the song the finger went down on
-	seeking := func() bool { return held.Get() && song() == from }
-	follow := func() {
-		if now := float64(store.PlaybackPositionMS.Get()); !seeking() {
-			at.Set(now)
-		}
-	}
-	ui.Effect(follow)
-	seek := func() { store.Seek(uint64(max(at.Peek(), 0))) }
-	digits := func(ms func() float64) {
-		ui.Text(func() string { return clock(ms()) }).AccessHidden(true).Style(style.FontSize(13), style.FontFeatures("tnum"), style.TextColor(dimColor), style.SingleLine(true), style.NoShrink(true))
-	}
-	ui.Row().Style(style.Align(style.Center), style.Gap(12), style.NoShrink(true)).Children(func() {
-		digits(at.Get)
-		bar := ui.SliderBase(at, 0, length)
-		bar.Label(a.label("a11y.seekBar")).Value(func() string { return clock(at.Get()) + " / " + clock(length()) }).
-			Style(style.Grow(1), style.MinWidth(0), style.Height(touch)).
-			OnChange(func() {
-				if held.Get() {
-					follow()
-				} else {
-					seek()
-				}
-			}).
-			OnPointer(func(ev ui.PointerEvent) {
-				switch ev.Kind {
-				case ui.PointerPress:
-					from = song()
-					held.Set(true)
-				case ui.PointerRelease:
-					if seeking() {
-						seek()
-					}
-					held.Set(false)
-				case ui.PointerCancel:
-					held.Set(false)
-				}
-			})
-		bar.Draw(func(p *ui.Painter, r ui.Rect) {
-			const thick, knob = 6, 14
-			done := float32(0)
-			if total := length(); total > 0 {
-				done = float32(min(max(at.Peek()/total, 0), 1)) * r.W
-			}
-			y := r.Y + r.H/2
-			p.Fill(ui.Rect{X: r.X, Y: y - thick/2, W: r.W, H: thick}, chosenColor, thick/2)
-			p.Fill(ui.Rect{X: r.X, Y: y - thick/2, W: done, H: thick}, inkColor, thick/2)
-			p.Fill(ui.Rect{X: r.X + min(max(done-knob/2, 0), r.W-knob), Y: y - knob/2, W: knob, H: knob}, inkColor, knob/2)
-		})
-		ui.Effect(func() {
-			at.Get()
-			length()
-			bar.Repaint()
-		})
-		digits(length)
 	})
 }

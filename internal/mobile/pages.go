@@ -4,8 +4,6 @@ import (
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
-	"github.com/thedavidweng/openkara/internal/ui/stage"
-	"github.com/thedavidweng/openkara/internal/ui/state"
 	"github.com/thedavidweng/openkara/internal/ui/uikit"
 )
 
@@ -70,17 +68,4 @@ func (a *App) coming(s section, layout Layout) {
 			ui.Text(a.label("mobile.comingLater")).Style(style.FontSize(15), style.TextColor(dimColor), style.TextAlign(style.Center), style.Wrap(true))
 		})
 	})
-}
-
-func singView(store *state.Store) func() {
-	return func() {
-		theme := uikit.AdaptiveTheme()
-		ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(theme.Surface)).Children(func() {
-			stage.PlaybackStage(store, nil)
-			ui.Column().Style(style.Width(style.Fill), style.Padding(12, 20, 20, 20), style.Gap(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
-				stage.SeekBar(store)
-				stage.PlayControls(store)
-			})
-		})
-	}
 }

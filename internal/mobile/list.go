@@ -210,12 +210,7 @@ func (a *App) songRow(song *model.Song, look *listLook) {
 				style.Grow(1), style.MinWidth(0), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Start), style.Gap(12),
 				style.PaddingLeft(look.start), style.Pressed(style.Opacity(0.6)),
 			).OnClick(func() {
-				if format := playbackBlock(song); format != "" {
-					a.store.Notify(state.ToastWarning, fill(a.text("mobile.unsupportedPlaybackFormat"), "{{format}}", format), "")
-					return
-				}
-				play(a.store, song.Hash)
-				if look.layout == Phone {
+				if a.play(song) && look.layout == Phone {
 					a.host.openLyrics()
 				}
 			}).Children(func() {

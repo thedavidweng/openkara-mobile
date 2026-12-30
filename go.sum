@@ -57,8 +57,8 @@ github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
-github.com/thedavidweng/openkara v0.33.0 h1:ZDjBgprsHzLfyuJDC+YqRso3/aA/upQ2yGXlACjO69Y=
-github.com/thedavidweng/openkara v0.33.0/go.mod h1:IVXm319RgeAh0saWzVPnrqmIKtXc0z8SGUg4y+EpnwY=
+github.com/thedavidweng/openkara v0.33.1-0.20261229234618-d0b02cfe8360 h1:W/3npPbfxLGM6+kyPqhh0+9TwxOxzuVv780q3z37zZQ=
+github.com/thedavidweng/openkara v0.33.1-0.20261229234618-d0b02cfe8360/go.mod h1:IVXm319RgeAh0saWzVPnrqmIKtXc0z8SGUg4y+EpnwY=
 github.com/tphakala/go-aac v0.7.1 h1:/aspCjUIl+7i+Xs6K43Xm7P+yucn3V6WSvEbdzOyebU=
 github.com/tphakala/go-aac v0.7.1/go.mod h1:5BL5jIIhw7Q1R6Tl7mUOHSoEQeKG7EUVNAGYRIQ7xbg=
 github.com/tphakala/go-mp3 v0.4.0 h1:HkmzzKnAbE1HHHXCnt+oz8i3qgvv/lLSXdfaSgBKye4=

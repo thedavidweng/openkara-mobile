@@ -75,7 +75,16 @@
         "deleteActive": "Die Wiedergabe stoppt, die Warteschlange wird geleert und OpenKara wechselt zu „{{name}}“.",
         "deleteFailed": "Die Bibliothek konnte nicht gelöscht werden. Versuchen Sie es erneut."
       },
-      "unsupportedPlaybackFormat": "OpenKara kann auf diesem Gerät keine Songs im Format {{format}} abspielen."
+      "unsupportedPlaybackFormat": "OpenKara kann auf diesem Gerät keine Songs im Format {{format}} abspielen.",
+      "sound": "Klang",
+      "key": "Tonart",
+      "muted": "Aus",
+      "startOver": "Von vorn beginnen",
+      "showPronunciation": "Aussprache anzeigen",
+      "done": "Fertig",
+      "lyricsAlignment": "Ausrichtung",
+      "lyricsAlignLeft": "Linksbündig",
+      "lyricsAlignCenter": "Zentriert"
     }
   },
   "en": {
@@ -154,7 +163,16 @@
         "deleteActive": "Playback will stop, the queue will be cleared, and OpenKara will switch to “{{name}}”.",
         "deleteFailed": "Couldn't delete this library. Try again."
       },
-      "unsupportedPlaybackFormat": "OpenKara can’t play {{format}} songs on this device."
+      "unsupportedPlaybackFormat": "OpenKara can’t play {{format}} songs on this device.",
+      "sound": "Sound",
+      "key": "Key",
+      "muted": "Muted",
+      "startOver": "Start over",
+      "showPronunciation": "Show pronunciation",
+      "done": "Done",
+      "lyricsAlignment": "Alignment",
+      "lyricsAlignLeft": "Left aligned",
+      "lyricsAlignCenter": "Centered"
     }
   },
   "es": {
@@ -238,7 +256,16 @@
         "deleteActive": "Se detendrá la reproducción, se vaciará la cola y OpenKara cambiará a «{{name}}».",
         "deleteFailed": "No se pudo eliminar esta biblioteca. Inténtalo de nuevo."
       },
-      "unsupportedPlaybackFormat": "OpenKara no puede reproducir canciones en formato {{format}} en este dispositivo."
+      "unsupportedPlaybackFormat": "OpenKara no puede reproducir canciones en formato {{format}} en este dispositivo.",
+      "sound": "Sonido",
+      "key": "Tono",
+      "muted": "Mudo",
+      "startOver": "Empezar de nuevo",
+      "showPronunciation": "Mostrar pronunciación",
+      "done": "Listo",
+      "lyricsAlignment": "Alineación",
+      "lyricsAlignLeft": "Izquierda",
+      "lyricsAlignCenter": "Centro"
     }
   },
   "fr": {
@@ -322,7 +349,16 @@
         "deleteActive": "La lecture s’arrêtera, la file d’attente sera vidée et OpenKara passera à « {{name}} ».",
         "deleteFailed": "Impossible de supprimer cette bibliothèque. Réessayez."
       },
-      "unsupportedPlaybackFormat": "OpenKara ne peut pas lire les chansons au format {{format}} sur cet appareil."
+      "unsupportedPlaybackFormat": "OpenKara ne peut pas lire les chansons au format {{format}} sur cet appareil.",
+      "sound": "Son",
+      "key": "Tonalité",
+      "muted": "Muet",
+      "startOver": "Reprendre au début",
+      "showPronunciation": "Afficher la prononciation",
+      "done": "Terminé",
+      "lyricsAlignment": "Alignement",
+      "lyricsAlignLeft": "Gauche",
+      "lyricsAlignCenter": "Centré"
     }
   },
   "id": {
@@ -396,7 +432,16 @@
         "deleteActive": "Pemutaran akan berhenti, antrean dikosongkan, dan OpenKara beralih ke “{{name}}”.",
         "deleteFailed": "Pustaka ini tidak bisa dihapus. Coba lagi."
       },
-      "unsupportedPlaybackFormat": "OpenKara tidak bisa memutar lagu berformat {{format}} di perangkat ini."
+      "unsupportedPlaybackFormat": "OpenKara tidak bisa memutar lagu berformat {{format}} di perangkat ini.",
+      "sound": "Suara",
+      "key": "Nada",
+      "muted": "Bisu",
+      "startOver": "Ulangi dari awal",
+      "showPronunciation": "Tampilkan pelafalan",
+      "done": "Selesai",
+      "lyricsAlignment": "Perataan",
+      "lyricsAlignLeft": "Rata kiri",
+      "lyricsAlignCenter": "Rata tengah"
     }
   },
   "it": {
@@ -480,7 +525,16 @@
         "deleteActive": "La riproduzione si fermerà, la coda verrà svuotata e OpenKara passerà a «{{name}}».",
         "deleteFailed": "Impossibile eliminare questa libreria. Riprova."
       },
-      "unsupportedPlaybackFormat": "OpenKara non può riprodurre brani in formato {{format}} su questo dispositivo."
+      "unsupportedPlaybackFormat": "OpenKara non può riprodurre brani in formato {{format}} su questo dispositivo.",
+      "sound": "Audio",
+      "key": "Tonalità",
+      "muted": "Muto",
+      "startOver": "Ricomincia",
+      "showPronunciation": "Mostra pronuncia",
+      "done": "Fine",
+      "lyricsAlignment": "Allineamento",
+      "lyricsAlignLeft": "A sinistra",
+      "lyricsAlignCenter": "Centrato"
     }
   },
   "ja": {
@@ -554,7 +608,16 @@
         "deleteActive": "再生が止まり、キューが空になり、「{{name}}」に切り替わります。",
         "deleteFailed": "ライブラリを削除できませんでした。もう一度お試しください。"
       },
-      "unsupportedPlaybackFormat": "このデバイスの OpenKara では {{format}} 形式の曲を再生できません。"
+      "unsupportedPlaybackFormat": "このデバイスの OpenKara では {{format}} 形式の曲を再生できません。",
+      "sound": "サウンド",
+      "key": "キー",
+      "muted": "消音",
+      "startOver": "最初から歌う",
+      "showPronunciation": "読み方を表示",
+      "done": "完了",
+      "lyricsAlignment": "揃え",
+      "lyricsAlignLeft": "左揃え",
+      "lyricsAlignCenter": "中央揃え"
     }
   },
   "ko": {
@@ -628,7 +691,16 @@
         "deleteActive": "재생이 멈추고 대기열이 비워지며 “{{name}}” 라이브러리로 전환돼요.",
         "deleteFailed": "라이브러리를 삭제하지 못했어요. 다시 시도하세요."
       },
-      "unsupportedPlaybackFormat": "이 기기의 OpenKara에서는 {{format}} 형식의 곡을 재생할 수 없어요."
+      "unsupportedPlaybackFormat": "이 기기의 OpenKara에서는 {{format}} 형식의 곡을 재생할 수 없어요.",
+      "sound": "음향",
+      "key": "키",
+      "muted": "음소거",
+      "startOver": "처음부터 다시 부르기",
+      "showPronunciation": "발음 표시",
+      "done": "완료",
+      "lyricsAlignment": "정렬",
+      "lyricsAlignLeft": "왼쪽 정렬",
+      "lyricsAlignCenter": "가운데 정렬"
     }
   },
   "nl": {
@@ -707,7 +779,16 @@
         "deleteActive": "Het afspelen stopt, de wachtrij wordt leeggemaakt en OpenKara wisselt naar “{{name}}”.",
         "deleteFailed": "Kan deze bibliotheek niet verwijderen. Probeer het opnieuw."
       },
-      "unsupportedPlaybackFormat": "OpenKara kan op dit apparaat geen nummers in {{format}}-formaat afspelen."
+      "unsupportedPlaybackFormat": "OpenKara kan op dit apparaat geen nummers in {{format}}-formaat afspelen.",
+      "sound": "Geluid",
+      "key": "Toonsoort",
+      "muted": "Stil",
+      "startOver": "Opnieuw beginnen",
+      "showPronunciation": "Uitspraak tonen",
+      "done": "Gereed",
+      "lyricsAlignment": "Uitlijning",
+      "lyricsAlignLeft": "Links",
+      "lyricsAlignCenter": "Midden"
     }
   },
   "pl": {
@@ -796,7 +877,16 @@
         "deleteActive": "Odtwarzanie zostanie zatrzymane, kolejka wyczyszczona, a OpenKara przełączy się na „{{name}}”.",
         "deleteFailed": "Nie udało się usunąć tej biblioteki. Spróbuj ponownie."
       },
-      "unsupportedPlaybackFormat": "OpenKara nie może odtwarzać utworów w formacie {{format}} na tym urządzeniu."
+      "unsupportedPlaybackFormat": "OpenKara nie może odtwarzać utworów w formacie {{format}} na tym urządzeniu.",
+      "sound": "Dźwięk",
+      "key": "Tonacja",
+      "muted": "Cisza",
+      "startOver": "Zacznij od początku",
+      "showPronunciation": "Pokaż wymowę",
+      "done": "Gotowe",
+      "lyricsAlignment": "Wyrównanie",
+      "lyricsAlignLeft": "Do lewej",
+      "lyricsAlignCenter": "Wyśrodkowany"
     }
   },
   "pt-BR": {
@@ -880,7 +970,16 @@
         "deleteActive": "A reprodução vai parar, a fila será esvaziada e o OpenKara vai mudar para “{{name}}”.",
         "deleteFailed": "Não foi possível excluir esta biblioteca. Tente novamente."
       },
-      "unsupportedPlaybackFormat": "O OpenKara não pode reproduzir músicas em {{format}} neste dispositivo."
+      "unsupportedPlaybackFormat": "O OpenKara não pode reproduzir músicas em {{format}} neste dispositivo.",
+      "sound": "Som",
+      "key": "Tom",
+      "muted": "Mudo",
+      "startOver": "Recomeçar",
+      "showPronunciation": "Mostrar pronúncia",
+      "done": "Concluído",
+      "lyricsAlignment": "Alinhamento",
+      "lyricsAlignLeft": "À esquerda",
+      "lyricsAlignCenter": "Centralizado"
     }
   },
   "ru": {
@@ -969,7 +1068,16 @@
         "deleteActive": "Воспроизведение остановится, очередь очистится, и откроется библиотека «{{name}}».",
         "deleteFailed": "Не удалось удалить библиотеку. Повторите попытку."
       },
-      "unsupportedPlaybackFormat": "На этом устройстве OpenKara не может воспроизводить песни в формате {{format}}."
+      "unsupportedPlaybackFormat": "На этом устройстве OpenKara не может воспроизводить песни в формате {{format}}.",
+      "sound": "Звук",
+      "key": "Тональность",
+      "muted": "Выкл.",
+      "startOver": "Начать сначала",
+      "showPronunciation": "Показывать произношение",
+      "done": "Готово",
+      "lyricsAlignment": "Выравнивание",
+      "lyricsAlignLeft": "Слева",
+      "lyricsAlignCenter": "По центру"
     }
   },
   "th": {
@@ -1043,7 +1151,16 @@
         "deleteActive": "การเล่นจะหยุด คิวจะถูกล้าง และ OpenKara จะสลับไปที่ “{{name}}”",
         "deleteFailed": "ลบคลังเพลงนี้ไม่ได้ ลองอีกครั้ง"
       },
-      "unsupportedPlaybackFormat": "OpenKara เล่นเพลงรูปแบบ {{format}} บนอุปกรณ์นี้ไม่ได้"
+      "unsupportedPlaybackFormat": "OpenKara เล่นเพลงรูปแบบ {{format}} บนอุปกรณ์นี้ไม่ได้",
+      "sound": "เสียง",
+      "key": "คีย์",
+      "muted": "เงียบ",
+      "startOver": "เริ่มใหม่ตั้งแต่ต้น",
+      "showPronunciation": "แสดงคำอ่าน",
+      "done": "เสร็จสิ้น",
+      "lyricsAlignment": "การจัดแนว",
+      "lyricsAlignLeft": "ชิดซ้าย",
+      "lyricsAlignCenter": "กึ่งกลาง"
     }
   },
   "tr": {
@@ -1122,7 +1239,16 @@
         "deleteActive": "Çalma durur, kuyruk temizlenir ve OpenKara “{{name}}” kitaplığına geçer.",
         "deleteFailed": "Bu kitaplık silinemedi. Yeniden deneyin."
       },
-      "unsupportedPlaybackFormat": "OpenKara bu aygıtta {{format}} biçimindeki şarkıları çalamıyor."
+      "unsupportedPlaybackFormat": "OpenKara bu aygıtta {{format}} biçimindeki şarkıları çalamıyor.",
+      "sound": "Ses",
+      "key": "Ton",
+      "muted": "Sessiz",
+      "startOver": "Baştan başla",
+      "showPronunciation": "Okunuşu göster",
+      "done": "Bitti",
+      "lyricsAlignment": "Hizalama",
+      "lyricsAlignLeft": "Sola",
+      "lyricsAlignCenter": "Ortada"
     }
   },
   "vi": {
@@ -1196,7 +1322,16 @@
         "deleteActive": "Nhạc sẽ dừng, hàng chờ sẽ bị xóa và OpenKara sẽ chuyển sang “{{name}}”.",
         "deleteFailed": "Không xóa được thư viện này. Hãy thử lại."
       },
-      "unsupportedPlaybackFormat": "OpenKara không thể phát bài hát định dạng {{format}} trên thiết bị này."
+      "unsupportedPlaybackFormat": "OpenKara không thể phát bài hát định dạng {{format}} trên thiết bị này.",
+      "sound": "Âm thanh",
+      "key": "Tông",
+      "muted": "Tắt",
+      "startOver": "Hát lại từ đầu",
+      "showPronunciation": "Hiện phiên âm",
+      "done": "Xong",
+      "lyricsAlignment": "Căn lề",
+      "lyricsAlignLeft": "Căn trái",
+      "lyricsAlignCenter": "Căn giữa"
     }
   },
   "zh-CN": {
@@ -1270,7 +1405,16 @@
         "deleteActive": "播放会停止，队列会清空，并切换到“{{name}}”。",
         "deleteFailed": "没能删除这个曲库，请再试一次。"
       },
-      "unsupportedPlaybackFormat": "这台设备上的 OpenKara 无法播放 {{format}} 格式的歌。"
+      "unsupportedPlaybackFormat": "这台设备上的 OpenKara 无法播放 {{format}} 格式的歌。",
+      "sound": "声音",
+      "key": "升降调",
+      "muted": "静音",
+      "startOver": "从头唱",
+      "showPronunciation": "显示注音",
+      "done": "完成",
+      "lyricsAlignment": "对齐",
+      "lyricsAlignLeft": "左对齐",
+      "lyricsAlignCenter": "居中"
     }
   },
   "zh-TW": {
@@ -1344,7 +1488,16 @@
         "deleteActive": "播放會停止，佇列會清空，並切換到「{{name}}」。",
         "deleteFailed": "無法刪除這個曲庫，請再試一次。"
       },
-      "unsupportedPlaybackFormat": "這台裝置上的 OpenKara 無法播放 {{format}} 格式的歌。"
+      "unsupportedPlaybackFormat": "這台裝置上的 OpenKara 無法播放 {{format}} 格式的歌。",
+      "sound": "聲音",
+      "key": "升降調",
+      "muted": "靜音",
+      "startOver": "從頭唱",
+      "showPronunciation": "顯示羅馬拼音",
+      "done": "完成",
+      "lyricsAlignment": "對齊",
+      "lyricsAlignLeft": "靠左對齊",
+      "lyricsAlignCenter": "置中"
     }
   }
 }

@@ -7,7 +7,7 @@ tool github.com/egoist/mygo/cmd/mygo
 require (
 	github.com/dustin/go-humanize v1.1.0
 	github.com/egoist/mygo v1.0.0-beta.15
-	github.com/thedavidweng/openkara v0.33.0
+	github.com/thedavidweng/openkara v0.33.1-0.20261229234618-d0b02cfe8360
 )
 
 require (

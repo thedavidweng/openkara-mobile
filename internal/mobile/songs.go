@@ -2,6 +2,7 @@ package mobile
 
 import (
 	"context"
+	"log/slog"
 	"strings"
 
 	"github.com/egoist/mygo/style"
@@ -28,6 +29,7 @@ type songList struct {
 	// tracks are the songs of the playlist, nil until they are read.
 	tracks *ui.Signal[[]string]
 	failed *ui.Signal[bool]
+	toast  string
 	scroll *ui.ScrollState
 }
 
@@ -52,30 +54,43 @@ func (l *songList) showPlaylist(store *state.Store, id string) {
 	l.readTracks(store)
 }
 
+func (l *songList) dismiss(store *state.Store) {
+	if l.toast != "" {
+		store.DismissToast(l.toast)
+		l.toast = ""
+	}
+}
+
+type reading struct {
+	tracks []model.PlaylistTrack
+	err    error
+}
+
 func (l *songList) readTracks(store *state.Store) {
 	id := l.playlist.Peek()
 	if id == "" || store.Services == nil || store.Services.Library == nil {
 		return
 	}
 	l.failed.Set(false)
+	l.dismiss(store)
 	store.RunValue(store.T("playlist.section"), func(ctx context.Context) (any, error) {
 		tracks, err := store.Services.Library.PlaylistSongs(ctx, id)
-		if err != nil {
-			store.Post(func() {
-				if l.playlist.Peek() == id {
-					l.failed.Set(true)
-				}
-			})
-		}
-		return tracks, err
+		return reading{tracks, err}, nil // The store would show the error as it is.
 	}, func(value any) {
-		tracks, ok := value.([]model.PlaylistTrack)
+		read, ok := value.(reading)
 		if !ok || l.playlist.Peek() != id {
 			return
 		}
-		hashes := make([]string, len(tracks))
-		for i := range tracks {
-			hashes[i] = tracks[i].SongHash
+		if read.err != nil {
+			slog.Error("read a playlist", "err", read.err)
+			l.failed.Set(true)
+			l.dismiss(store)
+			l.toast = store.Notify(state.ToastError, store.T("catalog.streaming.loadFailed"), "")
+			return
+		}
+		hashes := make([]string, len(read.tracks))
+		for i := range read.tracks {
+			hashes[i] = read.tracks[i].SongHash
 		}
 		l.tracks.Set(hashes)
 	})
