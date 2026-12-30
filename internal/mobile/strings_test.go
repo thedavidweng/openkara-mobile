@@ -13,10 +13,27 @@ import (
 
 const stemKey = "mobile.stemCount_"
 
+var pluralKeys = []string{
+	stemKey,
+	"mobile.import.done_",
+	"mobile.import.songCount_",
+	"mobile.import.skipped_",
+	"mobile.import.duplicates_",
+}
+
+func pluralKey(key string) string {
+	for _, prefix := range pluralKeys {
+		if strings.HasPrefix(key, prefix) {
+			return prefix
+		}
+	}
+	return ""
+}
+
 func plain(texts map[string]string) []string {
 	var keys []string
 	for key, text := range texts {
-		if text != "" && !strings.HasPrefix(key, stemKey) {
+		if text != "" && pluralKey(key) == "" {
 			keys = append(keys, key)
 		}
 	}
@@ -38,20 +55,25 @@ func TestEveryLanguageHasEveryText(t *testing.T) {
 		if !strings.Contains(texts["mobile.addToQueue"], "{{title}}") {
 			t.Errorf("%s adds no title: %q", locale.Code, texts["mobile.addToQueue"])
 		}
-		var forms []string
-		for _, category := range mygoi18n.PluralCategories(locale.Code) {
-			forms = append(forms, stemKey+category.String())
+		if !strings.Contains(texts["mobile.unsupportedPlaybackFormat"], "{{format}}") {
+			t.Errorf("%s playback format has no {{format}}: %q", locale.Code, texts["mobile.unsupportedPlaybackFormat"])
 		}
-		slices.Sort(forms)
-		var have []string
-		for key := range maps.Keys(texts) {
-			if strings.HasPrefix(key, stemKey) {
-				have = append(have, key)
+		for _, prefix := range pluralKeys {
+			var forms []string
+			for _, category := range mygoi18n.PluralCategories(locale.Code) {
+				forms = append(forms, prefix+category.String())
 			}
-		}
-		slices.Sort(have)
-		if !slices.Equal(have, forms) {
-			t.Errorf("%s has the plurals %v, want %v", locale.Code, have, forms)
+			slices.Sort(forms)
+			var have []string
+			for key := range maps.Keys(texts) {
+				if strings.HasPrefix(key, prefix) {
+					have = append(have, key)
+				}
+			}
+			slices.Sort(have)
+			if !slices.Equal(have, forms) {
+				t.Errorf("%s has the plurals %v, want %v", locale.Code, have, forms)
+			}
 		}
 	}
 }

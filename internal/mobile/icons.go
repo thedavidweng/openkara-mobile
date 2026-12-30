@@ -14,6 +14,7 @@ func drawing(body string) *ui.SVG {
 var (
 	peopleIcon = drawing(`<circle cx="9" cy="8" r="4"/><path d="M2 20.500v-1.500a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1.500"/><path d="M16.500 4.300a4 4 0 0 1 0 7.400"/><path d="M19 14.500a5 5 0 0 1 3 4.500v1.500"/>`)
 	gearIcon   = drawing(`<circle cx="12" cy="12" r="3.500"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>`)
+	importIcon = drawing(`<path d="M12 3.5v11M7.500 10l4.500 4.500 4.500-4.500M4 15v3a2.500 2.500 0 0 0 2.500 2.500h11a2.500 2.500 0 0 0 2.500-2.500v-3"/>`)
 )
 
 func icon(name uikit.IconName, size float32, color style.Color) ui.Element {

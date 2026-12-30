@@ -46,11 +46,14 @@ func message(locale, key string) string {
 
 // stemCount says how many stems a song has, in the plural form of locale.
 func stemCount(locale string, count int) string {
+	return plural(locale, "mobile.stemCount_", count)
+}
+
+func plural(locale, key string, count int) string {
 	n, err := i18n.NewOperands(count)
 	if err != nil {
 		return ""
 	}
-	const key = "mobile.stemCount_"
 	if _, ok := messages[locale]; !ok {
 		locale = "en"
 	}
@@ -85,3 +88,10 @@ func (a *App) sentence(parts ...string) string {
 }
 
 func replaceTitle(text, title string) string { return strings.ReplaceAll(text, "{{title}}", title) }
+
+func fill(text string, pairs ...string) string {
+	for i := 0; i+1 < len(pairs); i += 2 {
+		text = strings.ReplaceAll(text, pairs[i], pairs[i+1])
+	}
+	return text
+}

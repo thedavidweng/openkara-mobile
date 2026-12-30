@@ -33,11 +33,15 @@ type windows struct {
 	lyrics *mygo.Window
 }
 
-func Open(store *state.Store) *mygo.Window {
+func Open(store *state.Store, interrupted bool) *mygo.Window {
 	w := &windows{}
 	followSystem(store)
 	tablet := mygo.Screen.PrimaryDisplay().Label == "iPad"
 	w.app = newApp(store, tablet, w)
+	w.app.imp.attach()
+	if interrupted {
+		w.app.imp.showInterrupted()
+	}
 	store.CoverArtBackdrop.Set(!tablet) // It would hide the card's color.
 	if tablet {
 		w.tabs = []*mygo.Window{window(w.app.tabletView, &mygo.WindowOptions{Title: "OpenKara"})}
@@ -55,7 +59,22 @@ func window(view func(), options *mygo.WindowOptions) *mygo.Window {
 func (w *windows) openTabs() {
 	a := w.app
 	items := []mygo.TabItem{{Symbol: "music.note", Icon: libraryTab}, {Symbol: "globe", Icon: onlineTab}, {Symbol: "person.2", Icon: roomTab}}
-	views := []func(){a.libraryPage, a.comingPage(onlineSection), a.comingPage(roomSection)}
+	library := func() {
+		if runtime.GOOS == "ios" {
+			visible := make(chan bool, 8)
+			go func() {
+				for show := range visible {
+					if err := tabbar.Sheet(context.Background(), show); err != nil {
+						slog.Error("sheet tab bar", "err", err)
+					}
+				}
+			}()
+			ui.Effect(func() { visible <- a.imp.choice.Get() || a.imp.switcher.Get() })
+			ui.OnCleanup(func() { visible <- false; close(visible) })
+		}
+		a.libraryPage()
+	}
+	views := []func(){library, a.comingPage(onlineSection), a.comingPage(roomSection)}
 	titles := func() []string {
 		names := make([]string, len(items))
 		for i := range names {
