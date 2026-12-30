@@ -141,7 +141,7 @@ func CopyFolder(ctx context.Context, source, destination string, progress func(d
 	if err := syscall.Statfs(parent, &stat); err != nil {
 		return 0, err
 	}
-	available := int64(stat.Bavail) * int64(stat.Bsize)
+	available := int64(stat.Bavail * uint64(stat.Bsize))
 	needed := total + sizes[dbName+"-wal"] // room to checkpoint committed WAL pages
 	if err := checkFolderSpace(needed, available); err != nil {
 		return 0, err
