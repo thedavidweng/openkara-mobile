@@ -25,7 +25,12 @@
       "sound": "Klang",
       "key": "Tonart",
       "muted": "Aus",
-      "startOver": "Von vorn beginnen"
+      "startOver": "Von vorn beginnen",
+      "showPronunciation": "Aussprache anzeigen",
+      "done": "Fertig",
+      "lyricsAlignment": "Ausrichtung",
+      "lyricsAlignLeft": "Linksbündig",
+      "lyricsAlignCenter": "Zentriert"
     }
   },
   "en": {
@@ -54,7 +59,12 @@
       "sound": "Sound",
       "key": "Key",
       "muted": "Muted",
-      "startOver": "Start over"
+      "startOver": "Start over",
+      "showPronunciation": "Show pronunciation",
+      "done": "Done",
+      "lyricsAlignment": "Alignment",
+      "lyricsAlignLeft": "Left aligned",
+      "lyricsAlignCenter": "Centered"
     }
   },
   "es": {
@@ -84,7 +94,12 @@
       "sound": "Sonido",
       "key": "Tono",
       "muted": "Mudo",
-      "startOver": "Empezar de nuevo"
+      "startOver": "Empezar de nuevo",
+      "showPronunciation": "Mostrar pronunciación",
+      "done": "Listo",
+      "lyricsAlignment": "Alineación",
+      "lyricsAlignLeft": "Izquierda",
+      "lyricsAlignCenter": "Centro"
     }
   },
   "fr": {
@@ -114,7 +129,12 @@
       "sound": "Son",
       "key": "Tonalité",
       "muted": "Muet",
-      "startOver": "Reprendre au début"
+      "startOver": "Reprendre au début",
+      "showPronunciation": "Afficher la prononciation",
+      "done": "Terminé",
+      "lyricsAlignment": "Alignement",
+      "lyricsAlignLeft": "Gauche",
+      "lyricsAlignCenter": "Centré"
     }
   },
   "id": {
@@ -142,7 +162,12 @@
       "sound": "Suara",
       "key": "Nada",
       "muted": "Bisu",
-      "startOver": "Ulangi dari awal"
+      "startOver": "Ulangi dari awal",
+      "showPronunciation": "Tampilkan pelafalan",
+      "done": "Selesai",
+      "lyricsAlignment": "Perataan",
+      "lyricsAlignLeft": "Rata kiri",
+      "lyricsAlignCenter": "Rata tengah"
     }
   },
   "it": {
@@ -172,7 +197,12 @@
       "sound": "Audio",
       "key": "Tonalità",
       "muted": "Muto",
-      "startOver": "Ricomincia"
+      "startOver": "Ricomincia",
+      "showPronunciation": "Mostra pronuncia",
+      "done": "Fine",
+      "lyricsAlignment": "Allineamento",
+      "lyricsAlignLeft": "A sinistra",
+      "lyricsAlignCenter": "Centrato"
     }
   },
   "ja": {
@@ -200,7 +230,12 @@
       "sound": "サウンド",
       "key": "キー",
       "muted": "消音",
-      "startOver": "最初から歌う"
+      "startOver": "最初から歌う",
+      "showPronunciation": "読み方を表示",
+      "done": "完了",
+      "lyricsAlignment": "揃え",
+      "lyricsAlignLeft": "左揃え",
+      "lyricsAlignCenter": "中央揃え"
     }
   },
   "ko": {
@@ -228,7 +263,12 @@
       "sound": "음향",
       "key": "키",
       "muted": "음소거",
-      "startOver": "처음부터 다시 부르기"
+      "startOver": "처음부터 다시 부르기",
+      "showPronunciation": "발음 표시",
+      "done": "완료",
+      "lyricsAlignment": "정렬",
+      "lyricsAlignLeft": "왼쪽 정렬",
+      "lyricsAlignCenter": "가운데 정렬"
     }
   },
   "nl": {
@@ -257,7 +297,12 @@
       "sound": "Geluid",
       "key": "Toonsoort",
       "muted": "Stil",
-      "startOver": "Opnieuw beginnen"
+      "startOver": "Opnieuw beginnen",
+      "showPronunciation": "Uitspraak tonen",
+      "done": "Gereed",
+      "lyricsAlignment": "Uitlijning",
+      "lyricsAlignLeft": "Links",
+      "lyricsAlignCenter": "Midden"
     }
   },
   "pl": {
@@ -288,7 +333,12 @@
       "sound": "Dźwięk",
       "key": "Tonacja",
       "muted": "Cisza",
-      "startOver": "Zacznij od początku"
+      "startOver": "Zacznij od początku",
+      "showPronunciation": "Pokaż wymowę",
+      "done": "Gotowe",
+      "lyricsAlignment": "Wyrównanie",
+      "lyricsAlignLeft": "Do lewej",
+      "lyricsAlignCenter": "Wyśrodkowany"
     }
   },
   "pt-BR": {
@@ -318,7 +368,12 @@
       "sound": "Som",
       "key": "Tom",
       "muted": "Mudo",
-      "startOver": "Recomeçar"
+      "startOver": "Recomeçar",
+      "showPronunciation": "Mostrar pronúncia",
+      "done": "Concluído",
+      "lyricsAlignment": "Alinhamento",
+      "lyricsAlignLeft": "À esquerda",
+      "lyricsAlignCenter": "Centralizado"
     }
   },
   "ru": {
@@ -349,7 +404,12 @@
       "sound": "Звук",
       "key": "Тональность",
       "muted": "Выкл.",
-      "startOver": "Начать сначала"
+      "startOver": "Начать сначала",
+      "showPronunciation": "Показывать произношение",
+      "done": "Готово",
+      "lyricsAlignment": "Выравнивание",
+      "lyricsAlignLeft": "Слева",
+      "lyricsAlignCenter": "По центру"
     }
   },
   "th": {
@@ -377,7 +437,12 @@
       "sound": "เสียง",
       "key": "คีย์",
       "muted": "เงียบ",
-      "startOver": "เริ่มใหม่ตั้งแต่ต้น"
+      "startOver": "เริ่มใหม่ตั้งแต่ต้น",
+      "showPronunciation": "แสดงคำอ่าน",
+      "done": "เสร็จสิ้น",
+      "lyricsAlignment": "การจัดแนว",
+      "lyricsAlignLeft": "ชิดซ้าย",
+      "lyricsAlignCenter": "กึ่งกลาง"
     }
   },
   "tr": {
@@ -406,7 +471,12 @@
       "sound": "Ses",
       "key": "Ton",
       "muted": "Sessiz",
-      "startOver": "Baştan başla"
+      "startOver": "Baştan başla",
+      "showPronunciation": "Okunuşu göster",
+      "done": "Bitti",
+      "lyricsAlignment": "Hizalama",
+      "lyricsAlignLeft": "Sola",
+      "lyricsAlignCenter": "Ortada"
     }
   },
   "vi": {
@@ -434,7 +504,12 @@
       "sound": "Âm thanh",
       "key": "Tông",
       "muted": "Tắt",
-      "startOver": "Hát lại từ đầu"
+      "startOver": "Hát lại từ đầu",
+      "showPronunciation": "Hiện phiên âm",
+      "done": "Xong",
+      "lyricsAlignment": "Căn lề",
+      "lyricsAlignLeft": "Căn trái",
+      "lyricsAlignCenter": "Căn giữa"
     }
   },
   "zh-CN": {
@@ -462,7 +537,12 @@
       "sound": "声音",
       "key": "升降调",
       "muted": "静音",
-      "startOver": "从头唱"
+      "startOver": "从头唱",
+      "showPronunciation": "显示注音",
+      "done": "完成",
+      "lyricsAlignment": "对齐",
+      "lyricsAlignLeft": "左对齐",
+      "lyricsAlignCenter": "居中"
     }
   },
   "zh-TW": {
@@ -490,7 +570,12 @@
       "sound": "聲音",
       "key": "升降調",
       "muted": "靜音",
-      "startOver": "從頭唱"
+      "startOver": "從頭唱",
+      "showPronunciation": "顯示羅馬拼音",
+      "done": "完成",
+      "lyricsAlignment": "對齊",
+      "lyricsAlignLeft": "靠左對齊",
+      "lyricsAlignCenter": "置中"
     }
   }
 }

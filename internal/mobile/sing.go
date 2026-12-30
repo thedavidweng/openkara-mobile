@@ -59,16 +59,23 @@ func (a *App) singPage() {
 	if a.tablet {
 		top = a.belowControls()
 	}
-	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(pageColor), style.PaddingTop(top)).Children(func() {
+	panels := newSingPanels()
+	ui.Watch(func() bool { return a.idle() && a.opening.Get() == nil }, func(idle, _ bool) {
+		if idle {
+			panels.lyrics.Set(false)
+			panels.sound.Set(false)
+		}
+	})
+	ui.Column().Style(style.PaddingRight(panels.inset), style.Width(style.Fill), style.Height(style.Fill), style.Background(pageColor), style.PaddingTop(top)).Children(func() {
 		if runtime.GOOS != "android" { // MyGo always shows Android's bar.
-			a.singBar()
+			a.singBar(panels)
 		}
 		ui.Show(a.idle, func() {
 			ui.Box().Style(style.Grow(1), style.Align(style.Center), style.Justify(style.Center), style.Position(style.Relative)).Children(func() {
 				a.nothingPlaying()
 				a.singToasts(12)
 			})
-		}, a.singBody)
+		}, func() { a.singBody(panels) })
 	})
 }
 
@@ -80,7 +87,7 @@ func (a *App) nothingPlaying() {
 	})
 }
 
-func (a *App) singBar() {
+func (a *App) singBar(p *singPanels) {
 	ui.Row().Style(style.Width(style.Fill), style.Height(touch), style.PaddingX(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
 		iconButton(a.label("common.close"), touch, func() { icon(uikit.IconChevronDown, 26, inkColor) }).OnClick(a.host.closeLyrics)
 		ui.Column().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinWidth(0), style.Gap(1)).Children(func() {
@@ -92,7 +99,7 @@ func (a *App) singBar() {
 				line(a.playingArtist, style.FontSize(13), style.TextColor(dimColor))
 			})
 		})
-		ui.Box().Style(style.Width(touch), style.NoShrink(true)) // Keeps the title in the middle.
+		a.phoneLyricsButton(p)
 	})
 }
 
@@ -102,81 +109,116 @@ func (a *App) singToasts(side float32) {
 	a.toasts(func() style.Attr { return style.Of(style.Left(side), style.Right(side), style.Bottom(8)) })
 }
 
-func (a *App) singBody() {
+func (a *App) singBody(p *singPanels) {
+	window := ui.Current().Size()
 	safe := ui.Current().SafeArea()
-	sound := ui.NewSignal(false)
-	panel, below := ui.NewSignal(float32(0)), ui.NewSignal(float32(0))
+	soundHeight, below := ui.NewSignal(float32(0)), ui.NewSignal(float32(0))
+	follow := ui.NewSignal(0)
 	ui.Box().Style(
 		style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.MarginX(singSide-stageMargin), style.Position(style.Relative), style.Overflow(style.Clip),
 	).Children(func() {
 		// The shared lyrics say some things once, as they are made.
-		ui.DynamicOn(a.store.Locale.Get, func(string) { stage.PlaybackStage(a.store, nil) })
+		ui.DynamicOn(a.store.Locale.Get, func(string) { stage.MobilePlaybackStage(a.store, p.landscape, follow) })
 		fade(pageFadeDown, style.Top(0), style.Height(24))
 		fade(pageFadeUp, style.Bottom(0), style.Height(24))
 		a.singToasts(12 + stageMargin - singSide)
 	})
-	// The lyrics end above the sound panel, which lies over the controls.
+	// Leave room for whichever sheet covers the controls.
 	ui.Box().Style(style.NoShrink(true), style.Height(func() float32 {
-		return pick(sound.Get(), max(panel.Get()-safe.Get().Bottom-below.Get(), 0), 0)
+		if p.lyrics.Get() && !p.landscape() {
+			return max(0, p.height.Get()-safe.Get().Bottom)
+		}
+		return pick(p.sound.Get(), max(soundHeight.Get()-safe.Get().Bottom-below.Get(), 0), 0)
 	}))
-	controls := ui.Column().Style(
-		style.Width(style.Fill), style.PaddingX(singSide), style.Gap(14), style.NoShrink(true),
-		style.PaddingBottom(func() float32 { return max(16-safe.Get().Bottom, 4) }),
-	).Children(func() {
-		a.seekBar(true)
-		ui.Row().Role(ui.RoleGroup).Label(a.label("a11y.playbackControls")).Style(style.Width(style.Fill), style.Align(style.Center), style.Justify(style.SpaceBetween)).Children(func() {
-			button := a.soundButton(52, style.Background(fieldColor))
-			button.Expanded(sound).OnClick(func() {
-				button.Focus(ui.FocusOptions{NoRing: true}) // It gets the focus back.
-				sound.Set(true)
+	ui.Show(func() bool { return !p.lyrics.Get() }, func() {
+		ui.DynamicOn(p.landscape, func(wide bool) {
+			controls := ui.Column().Style(style.Width(style.Fill), style.PaddingX(singSide), style.Gap(pick(wide, float32(0), 14)), style.NoShrink(true), style.PaddingBottom(func() float32 { return max(16-safe.Get().Bottom, 4) })).Children(func() {
+				a.seekBar(!wide)
+				ui.Row().Role(ui.RoleGroup).Label(a.label("a11y.playbackControls")).Style(style.Width(style.Fill), style.Align(style.Center), style.Justify(style.SpaceBetween), style.PaddingX(func() float32 {
+					if wide {
+						return max(0, (window.Get().Width-safe.Get().Left-safe.Get().Right-2*singSide-400)/2)
+					}
+					return 0
+				})).Children(func() {
+					button := a.soundButton(52, style.Background(fieldColor))
+					button.Expanded(p.sound).OnClick(func() {
+						button.Focus(ui.FocusOptions{NoRing: true})
+						p.lyrics.Set(false)
+						p.sound.Set(true)
+					})
+					a.startOverButton(52)
+					a.playButton(pick(wide, float32(54), 76), pick(wide, float32(24), 32), onInkColor, style.Background(inkColor))
+					a.nextButton(52)
+					ui.Box().Style(style.Width(52), style.NoShrink(true)).Children(func() {
+						if runtime.GOOS == "android" {
+							a.phoneLyricsButton(p)
+						}
+					})
+				})
 			})
-			a.startOverButton(52)
-			a.playButton(76, 32, onInkColor, style.Background(inkColor))
-			a.nextButton(52)
-			ui.Box().Style(style.Width(52), style.NoShrink(true))
+			size := controls.Size()
+			ui.Watch(func() float32 { return size.Get().Height }, func(height, _ float32) { below.Set(height) })
 		})
 	})
-	size := controls.Size()
-	ui.Watch(func() float32 { return size.Get().Height }, func(height, _ float32) { below.Set(height) })
-	a.soundSheet(sound, panel)
+	a.soundSheet(p, soundHeight)
+	a.phoneLyricsPanel(p, func() { follow.Set(follow.Peek() + 1) })
 }
 
 // soundSheet is the sound panel at the bottom of a phone, whose height it tells.
 // Nothing dims the lyrics behind it.
-func (a *App) soundSheet(open *ui.Signal[bool], height *ui.Signal[float32]) {
+func (a *App) soundSheet(p *singPanels, height *ui.Signal[float32]) {
+	open := p.sound
 	window, safe := ui.Current().Size(), ui.Current().SafeArea()
 	ui.DialogBase(open, func(backdrop, panel ui.Element) {
-		backdrop.Style(style.Justify(style.End), style.Align(style.Stretch))
-		size, offset := panel.Size(), ui.NewSignal(ui.Point{})
-		ui.Watch(func() float32 { return size.Get().Height }, func(now, _ float32) { height.Set(now) })
-		panel.Label(a.label("mobile.sound")).Style(
-			style.NoShrink(true), style.MaxHeight(func() float32 { return window.Get().Height - safe.Get().Top - touch }),
-			style.PaddingTop(10), style.PaddingX(singSide), style.PaddingBottom(func() float32 { return safe.Get().Bottom + 8 }), style.Gap(18),
-			style.Radius(32, 32, 0, 0), style.Background(panelColor), style.BorderWidth(1, 0, 0, 0), style.BorderColor(barEdge),
-			style.Shadow(style.BoxShadow{Y: -4, Blur: 24, Color: style.RGBA(0, 0, 0, 0.12)}),
-			ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond}, Pose: true}),
-			style.Enter(style.TranslatePercent(0, 100)), style.Exit(style.TranslatePercent(0, 100)),
-		).Draggable(offset, ui.DraggableOptions{
-			Axis: style.Vertical, Bounds: &ui.Rect{H: 2000}, Rigid: true,
-			Snap: func(to ui.Point) ui.Point {
-				full := size.Get().Height
-				return ui.Point{Y: pick(to.Y > full/3, full, 0)}
-			},
-			OnDragEnd: func(ui.Point) {
-				if offset.Peek().Y > 0 {
-					open.Set(false)
-				}
-			},
+		// The modal backdrop receives taps intended for the lyrics button.
+		backdrop.Style(style.Justify(style.End), style.Align(style.Stretch)).OnPointer(func(event ui.PointerEvent) {
+			if event.Kind != ui.PointerRelease || panel.Bounds().Contains(event.Window) {
+				return
+			}
+			open.Set(false)
+			if a.phoneLyricsAvailable() && p.button.Bounds().Contains(event.Window) {
+				p.openLyrics()
+			}
 		})
-		ui.Box().Style(style.Size(style.Px(38), style.Px(5)), style.Radius(2.5), style.Background(grabberColor), style.AlignSelf(style.Center), style.NoShrink(true))
-		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Justify(style.SpaceBetween), style.Gap(12), style.NoShrink(true)).Children(func() {
-			a.soundTitle()
-			ui.ButtonBase().Label(a.label("phone.done")).Style(
-				style.Height(touch), style.PaddingX(18), style.Radius(touch/2), style.Background(chosenColor), style.Pressed(style.Opacity(0.7)),
-			).OnClick(func() { open.Set(false) }).Children(func() {
-				ui.Text(a.label("phone.done")).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.SingleLine(true))
-			})
-		})
+		panel.Label(a.label("mobile.sound")).Style(style.MaxHeight(func() float32 { return window.Get().Height - safe.Get().Top - touch }))
+		bottomSheet(panel, open, height)
+		a.panelHeading(open, a.soundTitle)
 		ui.ScrollView().Style(style.MinHeight(0), style.Width(style.Fill), style.Gap(18)).Children(a.soundBody)
+	})
+}
+
+func bottomSheet(panel ui.Element, open *ui.Signal[bool], height *ui.Signal[float32]) {
+	safe := ui.Current().SafeArea()
+	size, offset := panel.Size(), ui.NewSignal(ui.Point{})
+	ui.Watch(func() float32 { return size.Get().Height }, func(now, _ float32) { height.Set(now) })
+	panel.Style(style.NoShrink(true),
+		style.PaddingTop(10), style.PaddingX(singSide), style.PaddingBottom(func() float32 { return safe.Get().Bottom + 8 }), style.Gap(18),
+		style.Radius(32, 32, 0, 0), style.Background(panelColor), style.BorderWidth(1, 0, 0, 0), style.BorderColor(barEdge),
+		style.Shadow(style.BoxShadow{Y: -4, Blur: 24, Color: style.RGBA(0, 0, 0, 0.12)}),
+		ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond}, Pose: true}),
+		style.Enter(style.TranslatePercent(0, 100)), style.Exit(style.TranslatePercent(0, 100)),
+	).Draggable(offset, ui.DraggableOptions{
+		Axis: style.Vertical, Bounds: &ui.Rect{H: 2000}, Rigid: true,
+		Snap: func(to ui.Point) ui.Point {
+			full := size.Get().Height
+			return ui.Point{Y: pick(to.Y > full/3, full, 0)}
+		},
+		OnDragEnd: func(ui.Point) {
+			if offset.Peek().Y > 0 {
+				open.Set(false)
+			}
+		},
+	})
+	ui.Box().Style(style.Size(style.Px(38), style.Px(5)), style.Radius(2.5), style.Background(grabberColor), style.AlignSelf(style.Center), style.NoShrink(true))
+}
+
+func (a *App) panelHeading(open *ui.Signal[bool], title func()) {
+	ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Justify(style.SpaceBetween), style.Gap(12), style.NoShrink(true)).Children(func() {
+		title()
+		ui.ButtonBase().Label(a.label("phone.done")).Style(
+			style.Height(touch), style.PaddingX(18), style.Radius(touch/2), style.Background(chosenColor), style.Pressed(style.Opacity(0.7)),
+		).OnClick(func() { open.Set(false) }).Children(func() {
+			ui.Text(a.label("phone.done")).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.SingleLine(true))
+		})
 	})
 }
