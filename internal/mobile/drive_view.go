@@ -14,12 +14,12 @@ func (d *driveUI) text(key string) string { return d.app.text("mobile.drive." + 
 
 func (d *driveUI) action(label string, primary bool, click func()) {
 	ui.ButtonBase().Label(label).Style(style.Width(style.Fill), style.MinHeight(touch), style.Padding(10, 14), style.Radius(22), style.Align(style.Center), style.Justify(style.Center), style.Background(pick(primary, inkColor, fieldColor)), style.Pressed(style.Opacity(0.7))).OnClick(click).Children(func() {
-		ui.Text(label).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(pick(primary, onInkColor, inkColor)), style.Wrap(true), style.TextAlign(style.Center))
+		ui.Text(label).Style(style.FontSize(font(16)), style.FontWeight(style.Semibold), style.TextColor(pick(primary, onInkColor, inkColor)), style.Wrap(true), style.TextAlign(style.Center))
 	})
 }
 
 func driveNote(label string) {
-	ui.Text(label).Role(ui.RoleStatus).Style(style.FontSize(15), style.TextColor(dimColor), style.Wrap(true), style.Width(style.Fill), style.FixedLineHeight(21))
+	ui.Text(label).Role(ui.RoleStatus).Style(style.FontSize(font(15)), style.TextColor(dimColor), style.Wrap(true), style.Width(style.Fill), style.FixedLineHeight(font(15)*21/15))
 }
 
 func (d *driveUI) sheet() {
@@ -43,10 +43,12 @@ func (d *driveUI) sheet() {
 							title = d.text("title")
 						}
 					}
-					ui.Row().Style(style.Align(style.Center), style.Gap(8)).Children(func() {
-						ui.Text(title).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(style.Grow(1), style.MinWidth(0), style.FontSize(22), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true))
+					ui.Row().Style(style.Align(style.Center), style.Gap(8), adaptiveRow()).Children(func() {
+						ui.Text(title).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(style.Grow(1), style.MinWidth(0), style.FontSize(font(22)), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true))
 						if page.loading != "disconnecting" {
-							ui.ButtonBase().Label(d.app.label("common.cancel")).Style(style.MinHeight(touch), style.PaddingX(6), style.Align(style.Center)).OnClick(d.close).Children(func() { ui.Text(d.app.label("common.cancel")).Style(style.FontSize(16), style.TextColor(inkColor)) })
+							ui.ButtonBase().Label(d.app.label("common.cancel")).Style(style.MinHeight(touch), style.PaddingX(6), style.Align(style.Center)).OnClick(d.close).Children(func() {
+								ui.Text(d.app.label("common.cancel")).Style(style.Wrap(true), style.FontSize(font(16)), style.TextColor(inkColor))
+							})
 						}
 					})
 					d.body(page)
@@ -86,11 +88,13 @@ func (d *driveUI) body(p drivePage) {
 	if n := len(p.path); n > 0 {
 		name = p.path[n-1].Name
 	}
-	ui.Row().Style(style.Align(style.Center), style.Gap(10)).Children(func() {
+	ui.Row().Style(style.Align(style.Center), style.Gap(10), adaptiveRow()).Children(func() {
 		if n := len(p.path); n > 0 {
-			ui.ButtonBase().Label(d.text("back")).Style(style.MinHeight(touch), style.MinWidth(touch), style.Align(style.Center)).OnClick(func() { d.list(p.path[:n-1]) }).Children(func() { ui.Text(d.text("back")).Style(style.FontSize(16), style.TextColor(dimColor)) })
+			ui.ButtonBase().Label(d.text("back")).Style(style.MinHeight(touch), style.MinWidth(touch), style.Align(style.Center)).OnClick(func() { d.list(p.path[:n-1]) }).Children(func() {
+				ui.Text(d.text("back")).Style(style.Wrap(true), style.FontSize(font(16)), style.TextColor(dimColor))
+			})
 		}
-		ui.Text(name).Style(style.Grow(1), style.MinWidth(0), style.FontSize(17), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
+		ui.Text(name).Style(style.Grow(1), style.MinWidth(0), style.FontSize(font(17)), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
 	})
 	if len(p.folders) == 0 {
 		driveNote(d.text("empty"))
@@ -109,14 +113,15 @@ func (d *driveUI) body(p drivePage) {
 			}
 			labels[f.ID] = label
 		}
+		rowHeight := max(54, font(16)*1.5+14)
 		rows := ui.NewSignalFunc(p.folders, nil)
 		ui.List(rows, func(f drive.Folder) string { return f.ID }, func(f drive.Folder, _ ui.ListRow) {
-			ui.ButtonBase().Label(labels[f.ID]).Style(style.Width(style.Fill), style.Height(54), style.Align(style.Center), style.Gap(12), style.PaddingX(12), style.Background(fieldColor), style.Pressed(style.Opacity(.65))).OnClick(func() { d.list(append(slices.Clone(p.path), f)) }).Children(func() {
+			ui.ButtonBase().Label(labels[f.ID]).Style(style.Width(style.Fill), style.MinHeight(rowHeight), style.PaddingY(6), style.Align(style.Center), style.Gap(12), style.PaddingX(12), style.Background(fieldColor), style.Pressed(style.Opacity(.65))).OnClick(func() { d.list(append(slices.Clone(p.path), f)) }).Children(func() {
 				icon(uikit.IconFolder, 21, iconColor)
-				ui.Text(labels[f.ID]).Style(style.Grow(1), style.MinWidth(0), style.FontSize(16), style.TextColor(inkColor), style.SingleLine(true))
-				ui.Text("›").Style(style.FontSize(24), style.TextColor(dimColor))
+				ui.Text(labels[f.ID]).Style(style.Grow(1), style.MinWidth(0), style.FontSize(font(16)), style.TextColor(inkColor), listLabel())
+				icon(uikit.IconChevronRight, 18, dimColor)
 			})
-		}).EstimatedRowHeight(54).Style(style.Width(style.Fill), style.Height(float32(min(len(p.folders), 5)*54)), style.Radius(14))
+		}).EstimatedRowHeight(rowHeight).Style(style.Width(style.Fill), style.Height(min(270, float32(len(p.folders))*rowHeight)), style.Radius(14))
 	}
 	if len(p.path) > 0 {
 		d.action(d.text("choose"), true, func() { d.open(p.path) })

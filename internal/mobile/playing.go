@@ -18,6 +18,15 @@ const (
 	keyboardFrom = 200
 )
 
+// Leave room for both lines of song metadata at larger sizes.
+func playbackBarHeight() float32 {
+	h := max(barHeight, 12+1.5*(font(16)+font(13)))
+	if enlargedText() {
+		h += touch
+	}
+	return h
+}
+
 func (a *App) playing() *model.Song {
 	song := a.store.CurrentSong.Get()
 	if id := a.store.Playback.Get().SongID; song == nil || id == nil || *id != song.Hash {
@@ -40,7 +49,7 @@ func (a *App) overlays() {
 	safe := ui.Current().SafeArea()
 	bottom := float32(8 + tabsHeight + tabsMargin)
 	shown := func() bool { return a.playing() != nil && safe.Get().Bottom < keyboardFrom }
-	above := func() float32 { return pick(shown(), bottom+barHeight+8, bottom) }
+	above := func() float32 { return pick(shown(), bottom+playbackBarHeight()+8, bottom) }
 	toasts := a.toasts(func() style.Attr { return style.Of(style.Left(12), style.Right(12), style.Bottom(above())) })
 	a.underBars(func() float32 {
 		if len(a.store.Toasts.Get()) > 0 {
@@ -74,21 +83,25 @@ func (a *App) nowPlaying(bottom float32) {
 		return &model.Song{} // It goes, still showing.
 	}
 	ui.Row().Role(ui.RoleGroup).Label(a.label("a11y.playbackControls")).Style(
-		style.Position(style.Absolute), style.Left(12), style.Right(12), style.Bottom(bottom), style.Height(barHeight),
+		style.Position(style.Absolute), style.Left(12), style.Right(12), style.Bottom(bottom), style.Height(playbackBarHeight),
 		style.Radius(20), style.Background(barColor), style.BorderWidth(1), style.BorderColor(barEdge), style.Shadow(barShadow),
-		style.Align(style.Center), style.PaddingRight(8), slides(),
+		style.Align(style.Center), style.PaddingRight(8), slides(), adaptiveRow(),
 	).Children(func() {
 		ui.ButtonBase().Label(func() string {
 			return a.sentence(a.text("a11y.nowPlaying"), a.title(song()), a.artist(song()))
 		}).Description(a.label("player.showLyrics")).Style(
-			style.Grow(1), style.MinWidth(0), style.Height(style.Fill), style.Align(style.Center), style.Justify(style.Start), style.Gap(12), style.PaddingLeft(7),
+			style.Grow(1), style.MinWidth(0), style.Height(pick(enlargedText(), style.Px(playbackBarHeight()-touch), style.Fill)), style.Align(style.Center), style.Justify(style.Start), style.Gap(12), style.PaddingLeft(7),
 			style.Pressed(style.Opacity(0.6)),
 		).OnClick(a.host.openLyrics).Children(func() {
-			a.cover(song, touch, 12)
+			if !enlargedText() {
+				a.cover(song, touch, 12)
+			}
 			names(func() string { return a.title(song()) }, func() string { return a.secondLine(song()) })
 		})
-		a.playButton(touch, 22, inkColor)
-		iconButton(a.label("player.next"), touch, func() { icon(uikit.IconNext, 22, inkColor) }).OnClick(func() { a.store.ChangeTrack(false) })
+		ui.Row().Style(style.Justify(style.End)).Children(func() {
+			a.playButton(touch, 22, inkColor)
+			iconButton(a.label("player.next"), touch, func() { icon(uikit.IconNext, 22, inkColor) }).OnClick(func() { a.store.ChangeTrack(false) })
+		})
 	})
 }
 
@@ -132,17 +145,17 @@ func (a *App) toast(toast *state.ToastNotification) {
 	).Children(func() {
 		icon(mark, 18, inkColor)
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2), style.PaddingY(10)).Children(func() {
-			ui.Text(toast.Title).Style(style.FontSize(15), style.FontWeight(style.Medium), style.TextColor(inkColor), style.Wrap(true))
+			ui.Text(toast.Title).Style(style.FontSize(font(15)), style.FontWeight(style.Medium), style.TextColor(inkColor), style.Wrap(true))
 			if toast.Message != "" {
-				ui.Text(toast.Message).Style(style.FontSize(13), style.TextColor(dimColor), style.Wrap(true))
+				ui.Text(toast.Message).Style(style.FontSize(font(13)), style.TextColor(dimColor), style.Wrap(true))
 			}
 		})
 		if toast.RetryAction != nil {
-			ui.ButtonBase().Label(a.label("common.retry")).Style(style.Height(touch), style.PaddingX(8), style.Align(style.Center), style.NoShrink(true)).OnClick(func() {
+			ui.ButtonBase().Label(a.label("common.retry")).Style(style.MinHeight(touch), style.PaddingX(8), style.Align(style.Center), style.NoShrink(true)).OnClick(func() {
 				a.store.DismissToast(toast.ID)
 				toast.RetryAction()
 			}).Children(func() {
-				ui.Text(a.label("common.retry")).Style(style.FontSize(15), style.FontWeight(style.Semibold), style.TextColor(inkColor))
+				ui.Text(a.label("common.retry")).Style(style.FontSize(font(15)), style.FontWeight(style.Semibold), style.TextColor(inkColor))
 			})
 		}
 		iconButton(a.label("common.close"), touch, func() { icon(uikit.IconClose, 16, dimColor) }).OnClick(func() { a.store.DismissToast(toast.ID) })

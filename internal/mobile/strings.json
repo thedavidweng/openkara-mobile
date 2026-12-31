@@ -117,6 +117,18 @@
         "chooseTitle": "Bibliothek wählen",
         "reconnect": "Erneut verbinden",
         "noLyrics": "Für diesen Song ist kein Songtext verfügbar."
+      },
+      "textSize": {
+        "title": "Textgröße der Benutzeroberfläche",
+        "system": "Wie im System",
+        "custom": "Eigene Größe",
+        "restore": "Systemgröße verwenden",
+        "preview": "Vorschau",
+        "hint": "Nur die Textgröße der OpenKara-Oberfläche ändert sich. Liedtexte und Aussprachehilfen bleiben gleich groß.",
+        "smaller": "Kleiner",
+        "larger": "Größer",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -238,6 +250,18 @@
         "chooseTitle": "Choose a library",
         "reconnect": "Reconnect",
         "noLyrics": "No lyrics available for this song."
+      },
+      "textSize": {
+        "title": "Interface text size",
+        "system": "Follow system",
+        "custom": "Custom",
+        "restore": "Use system text size",
+        "preview": "Preview",
+        "hint": "Only text in the OpenKara interface changes. Lyrics and pronunciation guides stay the same size.",
+        "smaller": "Smaller",
+        "larger": "Larger",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -364,6 +388,18 @@
         "chooseTitle": "Elegir una biblioteca",
         "reconnect": "Volver a conectar",
         "noLyrics": "No hay letra para esta canción."
+      },
+      "textSize": {
+        "title": "Tamaño del texto de la interfaz",
+        "system": "Del sistema",
+        "custom": "Personalizado",
+        "restore": "Usar el tamaño del sistema",
+        "preview": "Vista previa",
+        "hint": "Solo cambia el texto de la interfaz de OpenKara, no las letras ni las guías de pronunciación.",
+        "smaller": "Reducir",
+        "larger": "Aumentar",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -490,6 +526,18 @@
         "chooseTitle": "Choisir une bibliothèque",
         "reconnect": "Se reconnecter",
         "noLyrics": "Aucune parole disponible pour ce morceau."
+      },
+      "textSize": {
+        "title": "Taille du texte de l’interface",
+        "system": "Système",
+        "custom": "Personnalisée",
+        "restore": "Utiliser la taille du système",
+        "preview": "Aperçu",
+        "hint": "Seul le texte de l’interface d’OpenKara change de taille, pas les paroles ni les guides de prononciation.",
+        "smaller": "Réduire",
+        "larger": "Agrandir",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -606,6 +654,18 @@
         "chooseTitle": "Pilih pustaka",
         "reconnect": "Hubungkan kembali",
         "noLyrics": "Lirik lagu ini tidak tersedia."
+      },
+      "textSize": {
+        "title": "Ukuran teks antarmuka",
+        "system": "Ikuti sistem",
+        "custom": "Khusus",
+        "restore": "Gunakan ukuran sistem",
+        "preview": "Pratinjau",
+        "hint": "Hanya ukuran teks antarmuka OpenKara yang berubah. Ukuran lirik dan panduan pelafalan tetap sama.",
+        "smaller": "Perkecil",
+        "larger": "Perbesar",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -732,6 +792,18 @@
         "chooseTitle": "Scegli una libreria",
         "reconnect": "Riconnetti",
         "noLyrics": "Testo non disponibile per questo brano."
+      },
+      "textSize": {
+        "title": "Dimensione testo interfaccia",
+        "system": "Di sistema",
+        "custom": "Personalizzata",
+        "restore": "Usa dimensione di sistema",
+        "preview": "Anteprima",
+        "hint": "Cambia solo la dimensione del testo dell’interfaccia di OpenKara, non quella dei testi delle canzoni o delle guide alla pronuncia.",
+        "smaller": "Riduci",
+        "larger": "Ingrandisci",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -848,6 +920,18 @@
         "chooseTitle": "ライブラリを選ぶ",
         "reconnect": "再接続",
         "noLyrics": "この曲の歌詞はありません。"
+      },
+      "textSize": {
+        "title": "画面の文字サイズ",
+        "system": "システムに合わせる",
+        "custom": "カスタム",
+        "restore": "システム設定に戻す",
+        "preview": "プレビュー",
+        "hint": "OpenKara の画面の文字だけが変わります。歌詞と読みがなのサイズは変わりません。",
+        "smaller": "小さく",
+        "larger": "大きく",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -964,6 +1048,18 @@
         "chooseTitle": "라이브러리 선택",
         "reconnect": "다시 연결",
         "noLyrics": "이 곡의 가사가 없어요."
+      },
+      "textSize": {
+        "title": "화면 글자 크기",
+        "system": "시스템 설정 따르기",
+        "custom": "사용자 설정",
+        "restore": "시스템 글자 크기로 복원",
+        "preview": "미리보기",
+        "hint": "OpenKara 화면의 글자 크기만 바뀝니다. 가사와 발음 표기의 크기는 그대로 유지됩니다.",
+        "smaller": "작게",
+        "larger": "크게",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -1085,6 +1181,18 @@
         "chooseTitle": "Bibliotheek kiezen",
         "reconnect": "Opnieuw verbinden",
         "noLyrics": "Er is geen songtekst voor dit nummer."
+      },
+      "textSize": {
+        "title": "Tekstgrootte van de interface",
+        "system": "Systeem",
+        "custom": "Aangepast",
+        "restore": "Gebruik systeemgrootte",
+        "preview": "Voorbeeld",
+        "hint": "Alleen de tekst in de interface van OpenKara verandert van grootte. Songteksten en uitspraakgidsen blijven even groot.",
+        "smaller": "Kleiner",
+        "larger": "Groter",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -1216,6 +1324,18 @@
         "chooseTitle": "Wybierz bibliotekę",
         "reconnect": "Połącz ponownie",
         "noLyrics": "Brak tekstu tego utworu."
+      },
+      "textSize": {
+        "title": "Rozmiar tekstu interfejsu",
+        "system": "Systemowy",
+        "custom": "Własny",
+        "restore": "Użyj rozmiaru systemowego",
+        "preview": "Podgląd",
+        "hint": "Zmienia się tylko rozmiar tekstu interfejsu OpenKara. Teksty piosenek i zapis wymowy pozostają bez zmian.",
+        "smaller": "Zmniejsz",
+        "larger": "Zwiększ",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -1342,6 +1462,18 @@
         "chooseTitle": "Escolher uma biblioteca",
         "reconnect": "Reconectar",
         "noLyrics": "Não há letra disponível para esta música."
+      },
+      "textSize": {
+        "title": "Tamanho do texto da interface",
+        "system": "Do sistema",
+        "custom": "Personalizado",
+        "restore": "Usar tamanho do sistema",
+        "preview": "Prévia",
+        "hint": "Só muda o tamanho do texto da interface do OpenKara. As letras e os guias de pronúncia não mudam.",
+        "smaller": "Diminuir",
+        "larger": "Aumentar",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -1473,6 +1605,18 @@
         "chooseTitle": "Выбрать библиотеку",
         "reconnect": "Подключиться снова",
         "noLyrics": "Для этой песни нет текста."
+      },
+      "textSize": {
+        "title": "Размер текста интерфейса",
+        "system": "Системный",
+        "custom": "Свой",
+        "restore": "Использовать системный размер",
+        "preview": "Предпросмотр",
+        "hint": "Меняется только размер текста интерфейса OpenKara. Размер текста песен и подсказок по произношению не меняется.",
+        "smaller": "Уменьшить",
+        "larger": "Увеличить",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -1589,6 +1733,18 @@
         "chooseTitle": "เลือกคลังเพลง",
         "reconnect": "เชื่อมต่ออีกครั้ง",
         "noLyrics": "ไม่มีเนื้อเพลงสำหรับเพลงนี้"
+      },
+      "textSize": {
+        "title": "ขนาดข้อความในแอป",
+        "system": "ตามระบบ",
+        "custom": "กำหนดเอง",
+        "restore": "กลับไปใช้ขนาดของระบบ",
+        "preview": "ตัวอย่าง",
+        "hint": "เปลี่ยนเฉพาะขนาดข้อความในเมนูและหน้าจอของ OpenKara ไม่กระทบเนื้อเพลงและคำอ่าน",
+        "smaller": "เล็กลง",
+        "larger": "ใหญ่ขึ้น",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -1710,6 +1866,18 @@
         "chooseTitle": "Kitaplık seç",
         "reconnect": "Yeniden bağlan",
         "noLyrics": "Bu şarkının sözleri yok."
+      },
+      "textSize": {
+        "title": "Arayüz metin boyutu",
+        "system": "Sistem",
+        "custom": "Özel",
+        "restore": "Sistem boyutunu kullan",
+        "preview": "Önizleme",
+        "hint": "Yalnızca OpenKara arayüzündeki metin boyutu değişir. Şarkı sözleri ve okunuşlar aynı boyutta kalır.",
+        "smaller": "Küçült",
+        "larger": "Büyüt",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -1826,6 +1994,18 @@
         "chooseTitle": "Chọn thư viện",
         "reconnect": "Kết nối lại",
         "noLyrics": "Không có lời cho bài hát này."
+      },
+      "textSize": {
+        "title": "Cỡ chữ giao diện",
+        "system": "Theo hệ thống",
+        "custom": "Tùy chỉnh",
+        "restore": "Dùng cỡ chữ hệ thống",
+        "preview": "Xem trước",
+        "hint": "Chỉ thay đổi cỡ chữ giao diện OpenKara, không ảnh hưởng đến lời bài hát và phiên âm.",
+        "smaller": "Nhỏ hơn",
+        "larger": "Lớn hơn",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -1942,6 +2122,18 @@
         "chooseTitle": "选择曲库",
         "reconnect": "重新连接",
         "noLyrics": "这首歌没有歌词。"
+      },
+      "textSize": {
+        "title": "界面文字大小",
+        "system": "跟随系统",
+        "custom": "自定义",
+        "restore": "恢复跟随系统",
+        "preview": "预览",
+        "hint": "仅调整 OpenKara 的界面文字，不影响歌词和注音。",
+        "smaller": "调小",
+        "larger": "调大",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   },
@@ -2058,6 +2250,18 @@
         "chooseTitle": "選擇曲庫",
         "reconnect": "重新連線",
         "noLyrics": "這首歌沒有歌詞。"
+      },
+      "textSize": {
+        "title": "介面文字大小",
+        "system": "跟隨系統",
+        "custom": "自訂",
+        "restore": "恢復跟隨系統",
+        "preview": "預覽",
+        "hint": "只調整 OpenKara 的介面文字，不影響歌詞和注音。",
+        "smaller": "調小",
+        "larger": "調大",
+        "song": "夜航",
+        "artist": "海岸乐队"
       }
     }
   }

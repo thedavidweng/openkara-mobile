@@ -20,14 +20,15 @@ const (
 // App is what the screens share. It lives outside them, so that nothing is lost
 // as a tablet's window changes its layout.
 type App struct {
-	store    *state.Store
-	tablet   bool
-	library  *songList
-	section  *ui.Signal[section]
-	settings *ui.Signal[bool]
-	host     host
-	imp      *imports
-	drive    *driveUI
+	store      *state.Store
+	tablet     bool
+	library    *songList
+	section    *ui.Signal[section]
+	settings   *ui.Signal[bool]
+	textDetail *ui.Signal[bool]
+	host       host
+	imp        *imports
+	drive      *driveUI
 	// opening is the song being loaded after a tap.
 	opening *ui.Signal[*model.Song]
 	// lyricsAside is set while the landscape lyrics panel is open, so the list can make room.
@@ -54,7 +55,7 @@ type host interface {
 func newApp(store *state.Store, tablet bool, h host) *App {
 	a := &App{
 		store: store, tablet: tablet, host: h, library: newSongList(),
-		section: ui.NewSignal(librarySection), settings: ui.NewSignal(false), opening: ui.NewSignal[*model.Song](nil), lyricsAside: ui.NewSignal(false), unmuted: map[string]float32{},
+		section: ui.NewSignal(librarySection), settings: ui.NewSignal(false), textDetail: ui.NewSignal(false), opening: ui.NewSignal[*model.Song](nil), lyricsAside: ui.NewSignal(false), unmuted: map[string]float32{},
 	}
 	a.imp = newImports(a)
 	a.drive = newDrive(a)

@@ -81,22 +81,22 @@ func (a *App) singPage() {
 
 func (a *App) nothingPlaying() {
 	ui.Show(func() bool { return a.opening.Get() == nil }, func() {
-		ui.Text(a.label("phone.nothingPlaying")).Style(style.FontSize(17), style.TextColor(dimColor))
+		ui.Text(a.label("phone.nothingPlaying")).Style(style.FontSize(font(17)), style.TextColor(dimColor), style.Wrap(true), style.TextAlign(style.Center))
 	}, func() {
 		ui.Spinner().Label(a.label("player.loading")).Style(style.Size(style.Px(28), style.Px(28)), style.TextColor(dimColor))
 	})
 }
 
 func (a *App) singBar(p *singPanels) {
-	ui.Row().Style(style.Width(style.Fill), style.Height(touch), style.PaddingX(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
+	ui.Row().Style(style.Width(style.Fill), style.MinHeight(touch), style.PaddingX(12), style.Align(style.Center), style.NoShrink(true)).Children(func() {
 		iconButton(a.label("common.close"), touch, func() { icon(uikit.IconChevronDown, 26, inkColor) }).OnClick(a.host.closeLyrics)
 		ui.Column().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinWidth(0), style.Gap(1)).Children(func() {
 			line := func(text func() string, attrs ...style.Attr) {
 				ui.Text(text).Style(style.Width(style.Fill), style.SingleLine(true), style.TextAlign(style.Center)).Style(attrs...)
 			}
 			ui.Show(func() bool { return !a.idle() || a.opening.Get() != nil }, func() {
-				line(a.playingTitle, style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor))
-				line(a.playingArtist, style.FontSize(13), style.TextColor(dimColor))
+				line(a.playingTitle, style.FontSize(font(16)), style.FontWeight(style.Semibold), style.TextColor(inkColor))
+				line(a.playingArtist, style.FontSize(font(13)), style.TextColor(dimColor))
 			})
 		})
 		a.phoneLyricsButton(p)
@@ -213,12 +213,12 @@ func bottomSheet(panel ui.Element, open *ui.Signal[bool], height *ui.Signal[floa
 }
 
 func (a *App) panelHeading(open *ui.Signal[bool], title func()) {
-	ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Justify(style.SpaceBetween), style.Gap(12), style.NoShrink(true), style.Background(panelColor), style.PaddingBottom(12), style.ZIndex(2)).Children(func() {
+	ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Justify(style.SpaceBetween), style.Gap(12), style.Wrap(font(16) > 20), style.NoShrink(true), style.Background(panelColor), style.PaddingBottom(12), style.ZIndex(2)).Children(func() {
 		title()
 		ui.ButtonBase().Label(a.label("phone.done")).Style(
-			style.Height(touch), style.PaddingX(18), style.Radius(touch/2), style.Background(chosenColor), style.Pressed(style.Opacity(0.7)),
+			style.MinHeight(touch), style.NoShrink(true), style.PaddingX(18), style.Radius(touch/2), style.Background(chosenColor), style.Pressed(style.Opacity(0.7)),
 		).OnClick(func() { open.Set(false) }).Children(func() {
-			ui.Text(a.label("phone.done")).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.SingleLine(true))
+			ui.Text(a.label("phone.done")).Style(style.FontSize(font(16)), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.SingleLine(true))
 		})
 	})
 }

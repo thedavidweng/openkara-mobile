@@ -18,10 +18,13 @@ func (a *App) settingsButton(button ui.Element) {
 		button.OnClick(a.host.openSettings)
 		return
 	}
-	button.OnClick(func() { a.settings.Set(!a.settings.Peek()) })
+	button.OnClick(func() {
+		a.textDetail.Set(false)
+		a.settings.Set(!a.settings.Peek())
+	})
 	ui.PopoverBase(button, a.settings, func(panel ui.Element) {
 		panel.Label(a.label("settings.title")).Style(
-			style.Width(340), style.MaxHeight(640), style.Overflow(style.Scroll), style.Radius(20), style.Background(sidebarColor), style.BorderWidth(1), style.BorderColor(barEdge),
+			style.Width(540), style.MaxHeight(640), style.Overflow(style.Scroll), style.Radius(20), style.Background(panelColor), style.BorderWidth(1), style.BorderColor(barEdge),
 			style.Shadow(style.BoxShadow{Y: 8, Blur: 32, Color: style.RGBA(0, 0, 0, 0.25)}),
 		)
 		a.settingsBody()
@@ -30,18 +33,30 @@ func (a *App) settingsButton(button ui.Element) {
 
 func (a *App) settingsPage() {
 	useColors()
-	ui.ScrollView().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(pageColor)).Children(a.settingsBody)
+	ui.ScrollView().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(panelColor)).Children(a.settingsBody)
 }
 
 func (a *App) settingsBody() {
+	ui.Dynamic(func() {
+		if a.textDetail.Get() {
+			a.textSizePage()
+			return
+		}
+		a.settingsList()
+	})
+}
+
+func (a *App) settingsList() {
 	group := func(title string, rows func()) {
 		ui.Column().Style(style.Width(style.Fill), style.Gap(8)).Children(func() {
-			ui.Text(a.label(title)).Role(ui.RoleHeading).Style(style.FontSize(13), style.FontWeight(style.Semibold), style.TextColor(dimColor), style.PaddingX(14))
-			ui.Column().Style(style.Width(style.Fill), style.Radius(14), style.Background(fieldColor), style.Overflow(style.Clip)).Children(rows)
+			ui.Text(a.label(title)).Role(ui.RoleHeading).Style(settingsFont(13), style.Wrap(true), style.MaxWidth(style.Fill), style.FontWeight(style.Semibold), style.TextColor(dimColor), style.PaddingX(14))
+			ui.Column().Style(style.Width(style.Fill), style.Radius(20), style.Background(stepperColor), style.Overflow(style.Clip)).Children(rows)
 		})
 	}
 	ui.Column().Style(style.Width(style.Fill), style.Padding(20), style.Gap(24)).Children(func() {
 		group("settings.appearance.label", func() {
+			a.textSizeRow()
+			sizeDivider()
 			ui.Column().Role(ui.RoleRadioGroup).Label(a.label("settings.appearance.label")).FocusGroup(ui.Vertical).Style(style.Width(style.Fill)).Children(func() {
 				for _, preference := range []config.ThemePreference{config.ThemeSystem, config.ThemeLight, config.ThemeDark} {
 					a.appearanceRow(preference)
@@ -57,11 +72,11 @@ func (a *App) settingsBody() {
 }
 
 func settingsRow() style.Attr {
-	return style.Of(style.Width(style.Fill), style.MinHeight(48), style.PaddingX(14), style.Gap(12), style.Align(style.Center), style.Justify(style.SpaceBetween))
+	return style.Of(style.Width(style.Fill), style.MinHeight(48), style.PaddingX(14), style.PaddingY(9), style.Gap(12), style.Align(style.Center), style.Justify(style.SpaceBetween))
 }
 
 func settingsText[V ui.StringValue](text V, color style.Color) {
-	ui.Text(text).Style(style.FontSize(16), style.TextColor(color), style.SingleLine(true), style.MinWidth(0))
+	ui.Text(text).Style(settingsFont(17), style.TextColor(color), style.Wrap(true), style.MinWidth(0), style.MaxWidth(style.Fill))
 }
 
 func (a *App) appearanceRow(preference config.ThemePreference) {
@@ -73,7 +88,7 @@ func (a *App) appearanceRow(preference config.ThemePreference) {
 		a.host.setAppearance(preference)
 	}).Children(func() {
 		settingsText(a.label(key), inkColor)
-		ui.Show(chosen, func() { icon(uikit.IconCheck, 18, inkColor) })
+		ui.Show(chosen, func() { icon(uikit.IconCheck, 18, inkColor).Style(style.NoShrink(true)) })
 	})
 }
 
@@ -88,25 +103,25 @@ func (a *App) languageRow() {
 	list := ui.SelectBase(chosen)
 	list.Trigger.Label(a.label("settings.language.label")).Value(func() string { return names[chosen.Get()] }).Style(settingsRow()).Children(func() {
 		settingsText(func() string { return names[chosen.Get()] }, inkColor)
-		icon(uikit.IconChevronDown, 18, dimColor)
+		icon(uikit.IconChevronDown, 18, dimColor).Style(style.NoShrink(true))
 	})
 	list.Trigger.OnChange(func() { a.host.setLanguage(chosen.Peek()) })
 	list.Popup(func(panel ui.Element) {
 		panel.Style(
-			style.MinWidth(260), style.MaxHeight(400), style.Overflow(style.Scroll), style.Radius(16), style.Background(barColor), style.BorderWidth(1), style.BorderColor(barEdge),
+			style.Width(260), style.MaxHeight(256), style.Overflow(style.Scroll), style.Radius(16), style.Background(barColor), style.BorderWidth(1), style.BorderColor(barEdge),
 			style.Shadow(style.BoxShadow{Y: 8, Blur: 32, Color: style.RGBA(0, 0, 0, 0.25)}),
 		)
 		for _, locale := range locales {
 			list.Item(locale.Code).Label(locale.NativeName).Style(settingsRow(), style.NoShrink(true), style.Focused(style.Background(fieldColor))).Children(func() {
 				settingsText(locale.NativeName, inkColor)
-				ui.Show(func() bool { return chosen.Get() == locale.Code }, func() { icon(uikit.IconCheck, 18, inkColor) })
+				ui.Show(func() bool { return chosen.Get() == locale.Code }, func() { icon(uikit.IconCheck, 18, inkColor).Style(style.NoShrink(true)) })
 			})
 		}
 	})
 }
 
 func (a *App) factRow(key, value string) {
-	ui.Row().Label(func() string { return a.sentence(a.text(key), value) }).Role(ui.RoleGroup).Style(settingsRow()).Children(func() {
+	ui.Row().Label(func() string { return a.sentence(a.text(key), value) }).Role(ui.RoleGroup).Style(settingsRow(), style.Wrap(true), style.Gap(6)).Children(func() {
 		settingsText(a.label(key), inkColor)
 		settingsText(value, dimColor)
 	})

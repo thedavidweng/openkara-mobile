@@ -72,7 +72,7 @@ func (a *App) seekBar(below bool) {
 	ui.Effect(follow)
 	seek := func() { store.Seek(uint64(max(at.Peek(), 0))) }
 	digits := func(ms func() float64) {
-		ui.Text(func() string { return clock(ms()) }).AccessHidden(true).Style(style.FontSize(13), style.FontFeatures("tnum"), style.TextColor(dimColor), style.SingleLine(true), style.NoShrink(true))
+		ui.Text(func() string { return clock(ms()) }).AccessHidden(true).Style(style.FontSize(font(13)), style.FontFeatures("tnum"), style.TextColor(dimColor), style.SingleLine(true), style.NoShrink(true))
 	}
 	slider := func(width style.Attr) {
 		bar := ui.SliderBase(at, 0, length)
@@ -113,7 +113,7 @@ func (a *App) seekBar(below bool) {
 			bar.Repaint()
 		})
 	}
-	if below {
+	if below || font(13) > 22 {
 		ui.Column().Style(style.Width(style.Fill), style.NoShrink(true)).Children(func() {
 			slider(style.Width(style.Fill))
 			ui.Row().Style(style.Justify(style.SpaceBetween), style.MarginTop(-6)).Children(func() {

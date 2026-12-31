@@ -21,14 +21,14 @@ func (a *App) importButton() ui.Element {
 		style.Align(style.Center), style.Justify(style.Center), style.Pressed(style.Opacity(0.6)), style.Disabled(style.Opacity(0.35)),
 	).Children(func() {
 		icon(uikit.IconPlus, 18, inkColor).Style(style.NoShrink(true))
-		ui.Text(label).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
+		ui.Text(label).Style(style.MinWidth(0), style.FontSize(font(17)), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
 	})
 	button.Disabled(busy).OnClick(a.imp.openChoice)
 	a.imp.anchor = button
 	ui.Show(func() bool { return a.tablet && a.imp.layout.Get() != Phone }, func() {
 		ui.PopoverBase(button, a.imp.choice, func(panel ui.Element) {
 			panel.Label(a.label("mobile.import.add")).Style(
-				style.Width(340), style.Radius(24), style.Padding(16), style.Background(pageColor),
+				style.Width(340), style.MaxHeight(480), style.Overflow(style.Scroll), style.Radius(24), style.Padding(16), style.Background(pageColor),
 			)
 			a.choiceBody(false)
 		}, ui.Placement{Side: ui.SideBottom, Align: style.End, Offset: 8, EdgeMargin: 12})
@@ -61,19 +61,19 @@ func (a *App) importCard(look *listLook) {
 		style.MarginLeft(look.left), style.MarginRight(look.right), style.MarginBottom(pad),
 		style.Radius(16), style.Background(fieldColor), style.Padding(14, 16, 16, 16), style.Gap(0), slides(),
 	).Children(func() {
-		ui.Row().Style(style.Width(style.Fill), style.Align(style.Start), style.Gap(8)).Children(func() {
+		ui.Row().Style(style.Width(style.Fill), style.Align(style.Start), style.Gap(8), adaptiveRow()).Children(func() {
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
-				ui.Text(card.title).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
+				ui.Text(card.title).Style(style.FontSize(font(16)), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
 				if card.second != "" {
-					ui.Text(card.second).Style(style.FontSize(13), style.TextColor(dimColor), style.FontFeatures("tnum"), style.Wrap(true))
+					ui.Text(card.second).Style(style.FontSize(font(13)), style.TextColor(dimColor), style.FontFeatures("tnum"), style.Wrap(true))
 				}
 			})
 			switch {
 			case card.kind == cardPreparing || card.kind == cardSongs || card.kind == cardFolder:
 				ui.ButtonBase().Label(a.label("common.cancel")).Style(
-					style.Height(touch), style.PaddingX(8), style.Align(style.Center), style.NoShrink(true),
+					style.MinHeight(touch), style.PaddingY(6), style.PaddingX(8), style.Align(style.Center), style.NoShrink(true),
 				).OnClick(a.imp.cancelImport).Children(func() {
-					ui.Text(a.label("common.cancel")).Style(style.FontSize(15), style.FontWeight(style.Semibold), style.TextColor(inkColor))
+					ui.Text(a.label("common.cancel")).Style(style.Wrap(true), style.TextAlign(style.Center), style.FontSize(font(15)), style.FontWeight(style.Semibold), style.TextColor(inkColor))
 				})
 			case card.canClose:
 				iconButton(a.label("common.close"), touch, func() { icon(uikit.IconClose, 18, dimColor) }).OnClick(a.imp.closeCard)
@@ -81,32 +81,32 @@ func (a *App) importCard(look *listLook) {
 		})
 		if card.kind == cardPreparing || card.kind == cardSongs || card.kind == cardFolder {
 			a.importBar(&card)
-			ui.Text(a.label("mobile.import.keepOpen")).Style(style.FontSize(13), style.TextColor(dimColor), style.Wrap(true))
+			ui.Text(a.label("mobile.import.keepOpen")).Style(style.FontSize(font(13)), style.TextColor(dimColor), style.Wrap(true))
 		}
 		if card.kind == cardWaitSwitch {
-			ui.Text(a.label("mobile.import.switchHint")).Style(style.FontSize(13), style.TextColor(dimColor), style.Wrap(true), style.MarginTop(10))
+			ui.Text(a.label("mobile.import.switchHint")).Style(style.FontSize(font(13)), style.TextColor(dimColor), style.Wrap(true), style.MarginTop(10))
 			ui.ButtonBase().Label(a.label("mobile.import.switchNow")).Style(
-				style.Height(touch), style.PaddingX(20), style.Radius(22), style.Align(style.Center), style.Justify(style.Center),
+				style.MinHeight(touch), style.PaddingY(6), style.PaddingX(20), style.Radius(22), style.Align(style.Center), style.Justify(style.Center),
 				style.Background(inkColor), style.MarginTop(12), style.Pressed(style.Opacity(0.7)),
 			).OnClick(a.imp.switchNow).Children(func() {
-				ui.Text(a.label("mobile.import.switchNow")).Style(style.FontSize(15), style.FontWeight(style.Semibold), style.TextColor(onInkColor))
+				ui.Text(a.label("mobile.import.switchNow")).Style(style.Wrap(true), style.TextAlign(style.Center), style.FontSize(font(15)), style.FontWeight(style.Semibold), style.TextColor(onInkColor))
 			})
 		}
 		if card.canRetry {
 			ui.ButtonBase().Label(a.label("common.retry")).Style(
-				style.Height(touch), style.PaddingX(20), style.Radius(22), style.Align(style.Center),
+				style.MinHeight(touch), style.PaddingY(6), style.PaddingX(20), style.Radius(22), style.Align(style.Center),
 				style.Background(inkColor), style.MarginTop(12),
 			).OnClick(a.imp.retry).Children(func() {
-				ui.Text(a.label("common.retry")).Style(style.FontSize(15), style.FontWeight(style.Semibold), style.TextColor(onInkColor))
+				ui.Text(a.label("common.retry")).Style(style.Wrap(true), style.TextAlign(style.Center), style.FontSize(font(15)), style.FontWeight(style.Semibold), style.TextColor(onInkColor))
 			})
 		}
 		if len(card.skips) > 0 {
 			ui.Box().Style(style.Height(1), style.Background(barEdge), style.MarginTop(12), style.MarginBottom(10))
-			ui.Text(a.plural("mobile.import.skipped_", len(card.skips))).Style(style.FontSize(13), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
+			ui.Text(a.plural("mobile.import.skipped_", len(card.skips))).Style(style.FontSize(font(13)), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
 			for _, skip := range card.skips {
 				ui.Column().Style(style.Width(style.Fill), style.Gap(2), style.PaddingTop(8)).Children(func() {
-					ui.Text(skip.name).Style(style.FontSize(15), style.TextColor(inkColor), style.SingleLine(true))
-					ui.Text(skip.reason).Style(style.FontSize(13), style.TextColor(dimColor), style.Wrap(true))
+					ui.Text(skip.name).Style(style.FontSize(font(15)), style.TextColor(inkColor), listLabel())
+					ui.Text(skip.reason).Style(style.FontSize(font(13)), style.TextColor(dimColor), style.Wrap(true))
 				})
 			}
 		}
@@ -156,7 +156,7 @@ func (a *App) sheets() {
 			panel.Label(a.label("libraryRecovery.switchLibrary")).Style(
 				style.Width(340), style.MaxHeight(480), style.Overflow(style.Scroll), style.Radius(24), style.Padding(16), style.Background(pageColor),
 			)
-			ui.Text(a.label("libraryRecovery.switchLibrary")).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(style.FontSize(17), style.FontWeight(style.Bold), style.TextColor(inkColor), style.MarginBottom(12))
+			ui.Text(a.label("libraryRecovery.switchLibrary")).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(style.Wrap(true), style.FontSize(font(17)), style.FontWeight(style.Bold), style.TextColor(inkColor), style.MarginBottom(12))
 			a.switchBody()
 		}, ui.Placement{Side: ui.SideBottom, Align: style.Start, Offset: 8, EdgeMargin: 12})
 	})
@@ -180,12 +180,12 @@ func (a *App) bottomSheet(open *ui.Signal[bool], title func() string, body func(
 			slides(),
 		)
 		ui.Box().Style(style.Width(38), style.Height(5), style.Radius(2.5), style.Background(chosenColor), style.AlignSelf(style.Center), style.MarginBottom(12))
-		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(8)).Children(func() {
+		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(8), adaptiveRow()).Children(func() {
 			ui.Text(title).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(
-				style.Grow(1), style.MinWidth(0), style.FontSize(22), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true),
+				style.Grow(1), style.MinWidth(0), style.FontSize(font(22)), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true),
 			)
-			ui.ButtonBase().Label(a.label("common.close")).Style(style.Height(touch), style.PaddingX(8), style.Align(style.Center)).OnClick(hide).Children(func() {
-				ui.Text(a.label("common.close")).Style(style.FontSize(16), style.TextColor(inkColor))
+			ui.ButtonBase().Label(a.label("common.close")).Style(style.MinHeight(touch), style.PaddingY(6), style.PaddingX(8), style.Align(style.Center)).OnClick(hide).Children(func() {
+				ui.Text(a.label("common.close")).Style(style.FontSize(font(16)), style.TextColor(inkColor), style.Wrap(true))
 			})
 		})
 		body()
@@ -195,7 +195,7 @@ func (a *App) bottomSheet(open *ui.Signal[bool], title func() string, body func(
 func (a *App) choiceBody(sheet bool) {
 	if !sheet {
 		ui.Text(a.label("mobile.import.add")).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(
-			style.FontSize(17), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.MarginBottom(10),
+			style.Wrap(true), style.FontSize(font(17)), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.MarginBottom(10),
 		)
 	}
 	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fit), style.Gap(10), style.MarginTop(pick(sheet, float32(12), 0))).Children(func() {
@@ -212,15 +212,15 @@ func (a *App) choiceOption(mark uikit.IconName, title, hint string, click func()
 	).OnClick(click).Children(func() {
 		icon(mark, 24, inkColor)
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
-			ui.Text(a.label(title)).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
-			ui.Text(a.label(hint)).Style(style.FontSize(13), style.TextColor(dimColor), style.FixedLineHeight(18), style.Wrap(true))
+			ui.Text(a.label(title)).Style(style.FontSize(font(16)), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
+			ui.Text(a.label(hint)).Style(style.FontSize(font(13)), style.TextColor(dimColor), style.FixedLineHeight(font(13)*18/13), style.Wrap(true))
 		})
 	})
 }
 
 func (a *App) switchBody() {
 	libs := a.imp.ordered()
-	ui.Column().Style(style.Width(style.Fill), style.Radius(16), style.Background(optionColor), style.Overflow(style.Clip)).Children(func() {
+	ui.Column().Style(style.Width(style.Fill), style.NoShrink(true), style.Radius(16), style.Background(optionColor), style.Overflow(style.Clip)).Children(func() {
 		for i := range libs {
 			a.libraryRow(&libs[i], i > 0)
 		}
@@ -243,7 +243,7 @@ func (a *App) libraryRow(lib *model.RegisteredLibrary, line bool) {
 	}
 	ui.Row().Style(style.Width(style.Fill), style.MinHeight(60), style.Align(style.Center), style.PaddingLeft(14)).Children(func() {
 		ui.ButtonBase().Label(func() string { return a.sentence(a.text("libraryRecovery.switchLibrary"), name) }).Style(
-			style.Grow(1), style.MinWidth(0), style.MinHeight(60), style.Align(style.Center), style.Gap(12), style.Pressed(style.Opacity(0.7)),
+			style.Grow(1), style.MinWidth(0), style.MinHeight(60), style.PaddingY(6), style.Align(style.Center), style.Gap(12), style.Pressed(style.Opacity(0.7)),
 		).OnClick(func() { a.imp.pickLibrary(lib.ID) }).Children(func() {
 			ui.Box().Style(style.Width(22), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center)).Children(func() {
 				if active {
@@ -251,8 +251,8 @@ func (a *App) libraryRow(lib *model.RegisteredLibrary, line bool) {
 				}
 			})
 			ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(2)).Children(func() {
-				ui.Text(name).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.SingleLine(true))
-				ui.Text(second).Style(style.FontSize(13), style.TextColor(dimColor), style.SingleLine(true))
+				ui.Text(name).Style(style.FontSize(font(16)), style.FontWeight(style.Semibold), style.TextColor(inkColor), listLabel())
+				ui.Text(second).Style(style.FontSize(font(13)), style.TextColor(dimColor), listLabel())
 			})
 		})
 		if lib.ID == driveID || filepath.Base(lib.RootPath) == "library" {
