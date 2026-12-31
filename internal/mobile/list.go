@@ -75,7 +75,7 @@ func (a *App) list(l *songList, look *listLook) {
 		case footerRow:
 			ui.Box().Style(style.Height(func() float32 {
 				room := safe.Get().Bottom + 16
-				if look.layout == Phone {
+				if look.layout == Phone && a.tablet {
 					room += tabsHeight + tabsMargin
 				}
 				if look.layout == Phone && a.playing() != nil {

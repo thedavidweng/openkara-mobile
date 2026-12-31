@@ -47,7 +47,12 @@ func slides() style.Attr {
 
 func (a *App) overlays() {
 	safe := ui.Current().SafeArea()
-	bottom := float32(8 + tabsHeight + tabsMargin)
+	// UIKit already includes the native tab bar in the phone safe area.
+	// Only the narrow tablet draws its own tabs inside the page.
+	bottom := float32(8)
+	if a.tablet {
+		bottom += tabsHeight + tabsMargin
+	}
 	shown := func() bool { return a.playing() != nil && safe.Get().Bottom < keyboardFrom }
 	above := func() float32 { return pick(shown(), bottom+playbackBarHeight()+8, bottom) }
 	toasts := a.toasts(func() style.Attr { return style.Of(style.Left(12), style.Right(12), style.Bottom(above())) })
