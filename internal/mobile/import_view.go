@@ -27,7 +27,7 @@ func (a *App) importButton() ui.Element {
 	a.imp.anchor = button
 	ui.Show(func() bool { return a.tablet && a.imp.layout.Get() != Phone }, func() {
 		ui.PopoverBase(button, a.imp.choice, func(panel ui.Element) {
-			panel.Label(a.label("catalog.streaming.importTrack")).Style(
+			panel.Label(a.label("mobile.import.add")).Style(
 				style.Width(340), style.Radius(24), style.Padding(16), style.Background(pageColor),
 			)
 			a.choiceBody(false)
@@ -146,7 +146,7 @@ func (a *App) phoneSheet() bool {
 func (a *App) sheets() {
 	a.drive.sheet()
 	ui.Show(func() bool { return a.imp.choice.Get() && a.phoneSheet() }, func() {
-		a.bottomSheet(a.imp.choice, a.label("catalog.streaming.importTrack"), func() { a.choiceBody(true) })
+		a.bottomSheet(a.imp.choice, a.label("mobile.import.add"), func() { a.choiceBody(true) })
 	})
 	ui.Show(func() bool { return a.imp.switcher.Get() && a.phoneSheet() }, func() {
 		a.bottomSheet(a.imp.switcher, a.label("libraryRecovery.switchLibrary"), a.switchBody)
@@ -194,7 +194,7 @@ func (a *App) bottomSheet(open *ui.Signal[bool], title func() string, body func(
 
 func (a *App) choiceBody(sheet bool) {
 	if !sheet {
-		ui.Text(a.label("catalog.streaming.importTrack")).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(
+		ui.Text(a.label("mobile.import.add")).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(
 			style.FontSize(17), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.MarginBottom(10),
 		)
 	}
