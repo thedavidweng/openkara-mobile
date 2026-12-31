@@ -131,8 +131,12 @@ func (a *App) titleRow(l *songList, look *listLook, title func() string) {
 	size := font(28)
 	// Reserve the switcher before wrapping the two actions together. At 320pt:
 	// 20 + 136 + 8 + 84 + 8 + 44 + 20.
-	ui.Row().Style(style.Wrap(true), style.Align(style.Center), style.Justify(style.End), style.Gap(8), style.PaddingLeft(look.left), style.PaddingRight(look.right)).Children(func() {
-		ui.Row().Style(style.Width(pick(enlargedText(), style.Fill, style.Px(136))), style.Grow(1), style.MinHeight(touch), style.Align(style.Center)).Children(func() {
+	flow := style.Of(style.Wrap(true), style.Align(style.Center), style.Justify(style.End))
+	if enlargedText() {
+		flow = style.Of(style.Direction(style.Vertical), style.Align(style.End))
+	}
+	ui.Row().Style(flow, style.Gap(8), style.PaddingLeft(look.left), style.PaddingRight(look.right)).Children(func() {
+		ui.Row().Style(style.Width(pick(enlargedText(), style.Fill, style.Px(136))), style.Grow(pick(enlargedText(), float32(0), 1)), style.MinHeight(touch), style.Align(style.Center)).Children(func() {
 			ui.Dynamic(func() {
 				_ = a.store.LibraryStatus.Get()
 				_ = a.imp.busy.Get()
