@@ -15,9 +15,14 @@ var optionColor = shade("#101012", "#ffffff")
 
 func (a *App) importButton() ui.Element {
 	busy := a.imp.importing
-	button := iconButton(a.label("catalog.streaming.importTrack"), touch, func() {
-		uikit.SvgIcon(importIcon, 22).Style(style.TextColor(inkColor))
-	}, style.Background(fieldColor), style.Disabled(style.Opacity(0.35)))
+	label := a.label("mobile.import.add")
+	button := ui.ButtonBase().Label(label).Style(
+		style.MinWidth(84), style.MinHeight(touch), style.PaddingX(12), style.PaddingY(6), style.Gap(5), style.Radius(999), style.Background(fieldColor),
+		style.Align(style.Center), style.Justify(style.Center), style.Pressed(style.Opacity(0.6)), style.Disabled(style.Opacity(0.35)),
+	).Children(func() {
+		icon(uikit.IconPlus, 18, inkColor).Style(style.NoShrink(true))
+		ui.Text(label).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true))
+	})
 	button.Disabled(busy).OnClick(a.imp.openChoice)
 	a.imp.anchor = button
 	ui.Show(func() bool { return a.tablet && a.imp.layout.Get() != Phone }, func() {

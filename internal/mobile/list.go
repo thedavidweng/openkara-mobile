@@ -109,35 +109,43 @@ func (a *App) header(l *songList, look *listLook) {
 }
 
 func (a *App) titleRow(l *songList, look *listLook, title func() string) {
-	size, height := float32(34), float32(touch)
+	size := float32(34)
 	if look.layout != Phone {
-		size, height = 30, 40
+		size = 30
 	}
-	ui.Row().Style(style.Height(height), style.Align(style.Center), style.Gap(8), style.PaddingLeft(look.left), style.PaddingRight(look.right)).Children(func() {
-		ui.Dynamic(func() {
-			_ = a.store.LibraryStatus.Get()
-			_ = a.imp.busy.Get()
-			clickable := l.playlist.Get() == "" && a.imp.manyLibraries() && !a.imp.importing() && !a.store.LibraryStatus.Get().Loading
-			name := title()
-			if clickable {
-				btn := ui.ButtonBase().Label(a.sentence(a.text("libraryRecovery.switchLibrary"), name)).Style(style.Grow(1), style.MinWidth(0), style.Height(touch), style.Align(style.Center), style.Justify(style.Start), style.Gap(6), style.Pressed(style.Opacity(0.7))).OnClick(a.imp.openSwitch)
-				btn.Children(func() {
-					ui.Text(name).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.MinWidth(0), style.SingleLine(true))
-					icon(uikit.IconChevronDown, 22, inkColor).Style(style.NoShrink(true))
-				})
-				a.imp.switchAt, a.imp.hasSwitch = btn, true
-				return
-			}
-			ui.Text(name).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+	// Reserve the switcher before wrapping the two actions together. At 320pt:
+	// 20 + 136 + 8 + 84 + 8 + 44 + 20.
+	ui.Row().Style(style.Wrap(true), style.Align(style.Center), style.Justify(style.End), style.Gap(8), style.PaddingLeft(look.left), style.PaddingRight(look.right)).Children(func() {
+		ui.Row().Style(style.Width(136), style.Grow(1), style.MinHeight(touch), style.Align(style.Center)).Children(func() {
+			ui.Dynamic(func() {
+				_ = a.store.LibraryStatus.Get()
+				_ = a.imp.busy.Get()
+				clickable := l.playlist.Get() == "" && a.imp.manyLibraries() && !a.imp.importing() && !a.store.LibraryStatus.Get().Loading
+				name := title()
+				if clickable {
+					btn := ui.ButtonBase().Label(a.sentence(a.text("libraryRecovery.switchLibrary"), name)).Style(style.Grow(1), style.MinWidth(0), style.MinHeight(touch), style.Align(style.Center), style.Justify(style.Start), style.Gap(6), style.Pressed(style.Opacity(0.7))).OnClick(a.imp.openSwitch)
+					btn.Children(func() {
+						ui.Text(name).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.MinWidth(0), style.SingleLine(true))
+						icon(uikit.IconChevronDown, 22, inkColor).Style(style.NoShrink(true))
+					})
+					a.imp.switchAt, a.imp.hasSwitch = btn, true
+					return
+				}
+				ui.Text(name).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Grow(1), style.MinWidth(0), style.SingleLine(true))
+			})
 		})
-		ui.Show(func() bool { return a.showImport() && l == a.library }, func() { a.importButton() })
-		if look.layout != Phone {
-			return
-		}
-		button := iconButton(a.label("settings.title"), touch, func() {
-			uikit.SvgIcon(gearIcon, 22).Style(style.TextColor(inkColor))
-		}, style.Background(fieldColor))
-		a.settingsButton(button)
+		ui.Show(func() bool { return look.layout == Phone || l == a.library && a.showImport() }, func() {
+			ui.Row().Style(style.Align(style.Center), style.Gap(8)).Children(func() {
+				ui.Show(func() bool { return a.showImport() && l == a.library }, func() { a.importButton() })
+				if look.layout != Phone {
+					return
+				}
+				button := iconButton(a.label("settings.title"), touch, func() {
+					uikit.SvgIcon(gearIcon, 22).Style(style.TextColor(inkColor))
+				}, style.Background(fieldColor))
+				a.settingsButton(button)
+			})
+		})
 	})
 }
 

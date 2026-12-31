@@ -23,6 +23,7 @@
       "stemCount_one": "{{count}} Stem",
       "stemCount_other": "{{count}} Stems",
       "import": {
+        "add": "Hinzufügen",
         "empty": "Wählen Sie Songs in „Dateien“ aus oder importieren Sie eine Bibliothek aus OpenKara auf Ihrem Computer.",
         "songs": "Audiodateien",
         "songsHint": "Wählen Sie eine oder mehrere aus. Sie kommen in die aktuelle Bibliothek. Der Gesang lässt sich nicht einzeln leiser stellen.",
@@ -143,6 +144,7 @@
       "stemCount_one": "{{count}} stem",
       "stemCount_other": "{{count}} stems",
       "import": {
+        "add": "Add",
         "empty": "Choose songs in Files, or import a library from OpenKara on your computer.",
         "songs": "Audio files",
         "songsHint": "Choose one or more. They're added to the current library. Vocals can't be turned down separately.",
@@ -264,6 +266,7 @@
       "stemCount_many": "{{count}} de pistas",
       "stemCount_other": "{{count}} pistas",
       "import": {
+        "add": "Añadir",
         "empty": "Elige canciones en Archivos o importa una biblioteca de OpenKara desde tu ordenador.",
         "songs": "Archivos de audio",
         "songsHint": "Elige uno o varios. Se añadirán a la biblioteca actual. La voz no se puede bajar por separado.",
@@ -389,6 +392,7 @@
       "stemCount_many": "{{count}} de pistes",
       "stemCount_other": "{{count}} pistes",
       "import": {
+        "add": "Ajouter",
         "empty": "Choisissez des chansons dans Fichiers ou importez une bibliothèque depuis OpenKara sur votre ordinateur.",
         "songs": "Fichiers audio",
         "songsHint": "Choisissez-en un ou plusieurs. Ils seront ajoutés à la bibliothèque actuelle. La voix ne peut pas être baissée séparément.",
@@ -512,6 +516,7 @@
       "addToQueue": "Tambahkan {{title}} ke antrean",
       "stemCount_other": "{{count}} stem",
       "import": {
+        "add": "Tambah",
         "empty": "Pilih lagu di File, atau impor pustaka dari OpenKara di komputer Anda.",
         "songs": "File audio",
         "songsHint": "Pilih satu atau beberapa. Lagu ditambahkan ke pustaka saat ini. Vokal tidak bisa dikecilkan secara terpisah.",
@@ -629,6 +634,7 @@
       "stemCount_many": "{{count}} di tracce",
       "stemCount_other": "{{count}} tracce",
       "import": {
+        "add": "Aggiungi",
         "empty": "Scegli dei brani in File oppure importa una libreria da OpenKara sul tuo computer.",
         "songs": "File audio",
         "songsHint": "Scegline uno o più. Verranno aggiunti alla libreria attuale. La voce non si può abbassare separatamente.",
@@ -752,6 +758,7 @@
       "addToQueue": "{{title}} をキューに追加",
       "stemCount_other": "ステム {{count}} 本",
       "import": {
+        "add": "追加",
         "empty": "「ファイル」で曲を選ぶか、パソコン版 OpenKara のライブラリを取り込んでください。",
         "songs": "オーディオファイル",
         "songsHint": "まとめて選べます。今のライブラリに追加されます。ボーカルだけを小さくすることはできません。",
@@ -867,6 +874,7 @@
       "addToQueue": "{{title}}을(를) 대기열에 추가",
       "stemCount_other": "스템 {{count}}개",
       "import": {
+        "add": "추가",
         "empty": "‘파일’에서 곡을 선택하거나 컴퓨터용 OpenKara의 라이브러리를 가져오세요.",
         "songs": "오디오 파일",
         "songsHint": "여러 개를 한 번에 선택할 수 있어요. 현재 라이브러리에 추가되며, 보컬만 따로 줄일 수는 없어요.",
@@ -983,6 +991,7 @@
       "stemCount_one": "{{count}} spoor",
       "stemCount_other": "{{count}} sporen",
       "import": {
+        "add": "Toevoegen",
         "empty": "Kies nummers in Bestanden of importeer een bibliotheek uit OpenKara op je computer.",
         "songs": "Audiobestanden",
         "songsHint": "Kies er een of meer. Ze komen in de huidige bibliotheek. De zang kan niet apart zachter worden gezet.",
@@ -1105,6 +1114,7 @@
       "stemCount_many": "{{count}} ścieżek",
       "stemCount_other": "{{count}} ścieżki",
       "import": {
+        "add": "Dodaj",
         "empty": "Wybierz utwory w aplikacji Pliki lub zaimportuj bibliotekę z OpenKara na komputerze.",
         "songs": "Pliki audio",
         "songsHint": "Wybierz jeden lub więcej. Trafią do bieżącej biblioteki. Wokalu nie można osobno ściszyć.",
@@ -1234,6 +1244,7 @@
       "stemCount_many": "{{count}} de faixas",
       "stemCount_other": "{{count}} faixas",
       "import": {
+        "add": "Adicionar",
         "empty": "Escolha músicas no app Arquivos ou importe uma biblioteca do OpenKara do seu computador.",
         "songs": "Arquivos de áudio",
         "songsHint": "Escolha um ou mais. Eles entram na biblioteca atual. Não dá para baixar só o vocal.",
@@ -1360,6 +1371,7 @@
       "stemCount_many": "{{count}} дорожек",
       "stemCount_other": "{{count}} дорожки",
       "import": {
+        "add": "Добавить",
         "empty": "Выберите песни в приложении «Файлы» или импортируйте библиотеку из OpenKara на компьютере.",
         "songs": "Аудиофайлы",
         "songsHint": "Можно выбрать несколько. Они добавятся в текущую библиотеку. Убавить только вокал нельзя.",
@@ -1487,6 +1499,7 @@
       "addToQueue": "เพิ่ม {{title}} เข้าคิว",
       "stemCount_other": "{{count}} สเต็ม",
       "import": {
+        "add": "เพิ่ม",
         "empty": "เลือกเพลงในแอปไฟล์ หรือนำเข้าคลังเพลงจาก OpenKara บนคอมพิวเตอร์ของคุณ",
         "songs": "ไฟล์เสียง",
         "songsHint": "เลือกได้หลายไฟล์พร้อมกัน เพลงจะเพิ่มลงในคลังเพลงปัจจุบัน และลดเฉพาะเสียงร้องไม่ได้",
@@ -1603,6 +1616,7 @@
       "stemCount_one": "{{count}} katman",
       "stemCount_other": "{{count}} katman",
       "import": {
+        "add": "Ekle",
         "empty": "Dosyalar’dan şarkı seçin veya bilgisayarınızdaki OpenKara’dan bir kitaplık aktarın.",
         "songs": "Ses dosyaları",
         "songsHint": "Bir veya daha fazla dosya seçin. Geçerli kitaplığa eklenirler. Vokal ayrı olarak kısılamaz.",
@@ -1722,6 +1736,7 @@
       "addToQueue": "Thêm {{title}} vào hàng chờ",
       "stemCount_other": "{{count}} bè",
       "import": {
+        "add": "Thêm",
         "empty": "Chọn bài hát trong ứng dụng Tệp, hoặc nhập thư viện từ OpenKara trên máy tính của bạn.",
         "songs": "Tệp âm thanh",
         "songsHint": "Chọn một hoặc nhiều tệp. Bài hát sẽ được thêm vào thư viện hiện tại. Không thể giảm riêng giọng hát.",
@@ -1837,6 +1852,7 @@
       "addToQueue": "将 {{title}} 加入队列",
       "stemCount_other": "{{count}} 条音轨",
       "import": {
+        "add": "添加",
         "empty": "从“文件”里选几首歌，或者导入电脑版 OpenKara 的曲库。",
         "songs": "音频文件",
         "songsHint": "可以一次选多首，会加入当前曲库。人声不能单独调低。",
@@ -1952,6 +1968,7 @@
       "addToQueue": "將 {{title}} 加入佇列",
       "stemCount_other": "{{count}} 條音軌",
       "import": {
+        "add": "新增",
         "empty": "從「檔案」裡選幾首歌，或匯入電腦版 OpenKara 的曲庫。",
         "songs": "音訊檔案",
         "songsHint": "可以一次選多首，會加入目前的曲庫。人聲不能單獨調低。",
