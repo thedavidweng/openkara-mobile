@@ -22,13 +22,15 @@ func (a *App) settingsButton(button ui.Element) {
 		a.textDetail.Set(false)
 		a.settings.Set(!a.settings.Peek())
 	})
+	window := ui.Current()
+	margin := max(float32(44), window.SafeArea().Get().Top+8)
 	ui.PopoverBase(button, a.settings, func(panel ui.Element) {
 		panel.Label(a.label("settings.title")).Style(
-			style.Width(540), style.MaxHeight(640), style.Overflow(style.Scroll), style.Radius(20), style.Background(panelColor), style.BorderWidth(1), style.BorderColor(barEdge),
+			style.Width(540), style.MaxHeight(func() float32 { return min(640, max(1, window.Size().Get().Height-2*margin)) }), style.Overflow(style.Scroll), style.Radius(20), style.Background(panelColor), style.BorderWidth(1), style.BorderColor(barEdge),
 			style.Shadow(style.BoxShadow{Y: 8, Blur: 32, Color: style.RGBA(0, 0, 0, 0.25)}),
 		)
 		a.settingsBody()
-	}, ui.Placement{Side: ui.SideRight, Align: style.End, Offset: 12, EdgeMargin: 16})
+	}, ui.Placement{Side: ui.SideRight, Align: style.End, Offset: 12, EdgeMargin: margin})
 }
 
 func (a *App) settingsPage() {
