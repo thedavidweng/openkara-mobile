@@ -10,6 +10,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	libcompare "github.com/thedavidweng/openkara/internal/snapshot"
 )
 
 var ErrChanged = errors.New("Drive database selection changed")
@@ -19,6 +21,10 @@ type driveFile struct {
 	ModifiedTime                time.Time
 }
 
+// Candidate is one same-name library copy offered for selection.
+//
+// The comparison rules live in the shared snapshot package so the desktop app
+// and the mobile app describe a copy in exactly the same way.
 type Candidate struct {
 	ID, Dir       string
 	Modified      time.Time
@@ -125,60 +131,42 @@ func (f driveFile) sameRevision(old driveFile) bool {
 	return f.ID == old.ID && f.Version == old.Version && f.ModifiedTime.Equal(old.ModifiedTime) && (f.Version != "" || !f.ModifiedTime.IsZero())
 }
 
+// compareTitles marks which songs only one copy has.
+//
+// The shared snapshot package owns these rules; the mobile app only maps the
+// outcome onto its own candidate type.
 func compareTitles(items []Candidate) {
-	counts := map[string]int{}
+	shared := make([]libcompare.Candidate, len(items))
+	songs := make([]libcompare.SongSet, len(items))
 	partial := false
-	for _, item := range items {
-		partial = partial || item.Err != nil
-		for hash := range item.titles {
-			counts[hash]++
+	for i, item := range items {
+		shared[i] = libcompare.Candidate{ID: item.ID, Count: item.Count}
+		if item.Err != nil {
+			partial = true
+			continue
 		}
+		songs[i] = libcompare.SongSet(item.titles)
 	}
-	same := !partial && len(items) > 1
-	for _, n := range counts {
-		if n != len(items) {
-			same = false
-			break
-		}
-	}
+	libcompare.MarkUnique(shared, songs, partial)
 	for i := range items {
-		item := &items[i]
-		item.Partial = partial
-		item.Same = same
-		item.Unique = nil
-		for hash, title := range item.titles {
-			if partial || counts[hash] == 1 {
-				item.Unique = append(item.Unique, title)
-			}
-		}
-		slices.Sort(item.Unique)
+		items[i].Unique = shared[i].Unique
+		items[i].Partial = shared[i].Partial
+		items[i].Same = shared[i].Same
 	}
 }
 
+// readTitles lists the songs of one copy by their stable hash.
 func readTitles(ctx context.Context, dir string) (map[string]string, error) {
-	db, err := database(filepath.Join(dir, snapshot), "ro")
-	if err != nil {
-		return nil, err
-	}
-	defer db.Close()
-	songs, err := db.ListSongTitleArtists(ctx)
+	titles, err := libcompare.ReadTitles(ctx, filepath.Join(dir, snapshot))
 	if err != nil {
 		return nil, ErrUnreadable
-	}
-	titles := make(map[string]string, len(songs))
-	for _, song := range songs {
-		title := song.Hash
-		if song.Title != nil && *song.Title != "" {
-			title = *song.Title
-		}
-		if song.Artist != nil && *song.Artist != "" {
-			title += " — " + *song.Artist
-		}
-		titles[song.Hash] = title
 	}
 	return titles, nil
 }
 
+// VerifyChoice reports whether the chosen copy is still the copy that was
+// compared. It fails when the folder gained or lost copies, when a copy was
+// replaced by a new version, or when the chosen copy itself is gone.
 func (c *Client) VerifyChoice(ctx context.Context, folderID string, candidate Candidate) error {
 	if candidate.Err != nil {
 		return candidate.Err

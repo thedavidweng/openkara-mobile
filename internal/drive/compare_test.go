@@ -75,7 +75,9 @@ func TestCompareAllRetryAndVerify(t *testing.T) {
 		t.Fatal(id, err)
 	}
 	items, err := c.CompareAll(ctx, "parent", root)
-	if err != nil || len(items) != 2 || items[0].ID != "a" || items[0].Modified.IsZero() || items[0].Count != 2 || !items[0].Partial || len(items[0].Unique) != 2 || items[1].Err != ErrForbidden {
+	// While one copy cannot be read, no unique song list is published: the
+	// answer would be wrong. The readable copy stays selectable.
+	if err != nil || len(items) != 2 || items[0].ID != "a" || items[0].Modified.IsZero() || items[0].Count != 2 || !items[0].Partial || len(items[0].Unique) != 0 || items[1].Err != ErrForbidden {
 		t.Fatal(items, err)
 	}
 	version.Store(1)
