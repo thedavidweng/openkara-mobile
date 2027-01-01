@@ -97,7 +97,8 @@ func (d *driveUI) resetList() {
 
 // Only the short registry commit is non-cancellable. Network work always
 // finishes in a private directory before touching the playing library.
-func (d *driveUI) activate(f drive.Folder, dir string) {
+func (d *driveUI) activate(f drive.Folder, dir string) { d.activateChoice(f, dir, nil) }
+func (d *driveUI) activateChoice(f drive.Folder, dir string, remember func()) {
 	m := d.app.imp
 	d.close()
 	m.busy.Set(true)
@@ -137,6 +138,9 @@ func (d *driveUI) activate(f drive.Folder, dir string) {
 				return
 			}
 			d.remember(f)
+			if remember != nil {
+				remember()
+			}
 			d.resetList()
 		})
 	}()
@@ -174,6 +178,7 @@ func (d *driveUI) forget() {
 			if err := d.app.store.Services.Config.Update(removeSnapshot); err != nil {
 				return err
 			}
+			_ = os.RemoveAll(d.bookmark() + ".choices")
 			if err := os.Remove(d.bookmark()); err != nil && !errors.Is(err, os.ErrNotExist) {
 				return err
 			}
@@ -209,14 +214,14 @@ func (d *driveUI) forget() {
 func snapshotLyrics(ctx context.Context, dir string) error {
 	db, err := cache.Open(filepath.Join(dir, cache.LibraryDatabaseFilename))
 	if err != nil {
-		return drive.ErrNotLibrary
+		return drive.ErrUnreadable
 	}
 	defer db.Close()
 	_, err = db.ExecContext(ctx, `PRAGMA trusted_schema=OFF;
  UPDATE lyrics SET word_timed_checked_at=unixepoch(), fetched_at=CASE WHEN source='absent' THEN unixepoch() ELSE fetched_at END;
  INSERT OR IGNORE INTO lyrics(song_hash,lrc,source,fetched_at) SELECT hash,'','absent',unixepoch() FROM songs;`)
 	if err != nil {
-		return drive.ErrNotLibrary
+		return drive.ErrUnreadable
 	}
 	return ctx.Err()
 }

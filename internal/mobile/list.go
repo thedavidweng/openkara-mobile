@@ -310,7 +310,6 @@ func (a *App) cover(song func() *model.Song, size, radius float32) {
 		style.Background(fieldColor), style.Align(style.Center), style.Justify(style.Center),
 	).Children(func() {
 		ui.DynamicOn(func() *ui.Bitmap {
-			state.CoverArtVersion.Get()
 			return a.store.CoverBitmap(song(), model.CoverArtCard)
 		}, func(picture *ui.Bitmap) {
 			if picture == nil {

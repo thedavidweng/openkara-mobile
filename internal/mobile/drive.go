@@ -23,6 +23,7 @@ type driveSource struct {
 }
 
 type drivePage struct {
+	comparison              *comparison
 	path, folders           []drive.Folder
 	loading, problem, title string
 	retry                   func()
@@ -64,6 +65,14 @@ func driveProblem(err error) string {
 		return "offline"
 	case errors.Is(err, drive.ErrForbidden):
 		return "forbidden"
+	case errors.Is(err, drive.ErrChanged):
+		return "changed"
+	case errors.Is(err, drive.ErrNoDatabase):
+		return "noDatabase"
+	case errors.Is(err, drive.ErrUnreadable):
+		return "unreadable"
+	case errors.Is(err, drive.ErrVersion):
+		return "version"
 	case errors.Is(err, drive.ErrNotLibrary):
 		return "notLibrary"
 	case errors.Is(err, drive.ErrMissing):
@@ -144,7 +153,11 @@ func (d *driveUI) list(path []drive.Folder) {
 	}, func() { d.show(drivePage{path: path, folders: folders}) }, nil)
 }
 
-func (d *driveUI) open(path []drive.Folder) {
+func (d *driveUI) open(path []drive.Folder) { d.openMode(path, false) }
+func (d *driveUI) openMode(path []drive.Folder, force bool) {
+	var cmp *comparison
+	var auto int
+
 	f := path[len(path)-1]
 	var dir string
 	d.run(drivePage{loading: "opening", path: path, retry: func() { d.open(path) }}, func(ctx context.Context) error {
@@ -161,11 +174,25 @@ func (d *driveUI) open(path []drive.Folder) {
 		if err != nil {
 			return err
 		}
+		if reader, ok := d.driveReader.(comparisonReader); ok {
+			cmp, auto, err = d.compare(ctx, reader, path, dir, force)
+			return err
+		}
 		if err = d.Open(ctx, f.ID, dir); err != nil {
 			return err
 		}
 		return snapshotLyrics(ctx, dir)
-	}, func() { d.activate(f, dir) }, func() {
+	}, func() {
+		if cmp == nil {
+			d.activate(f, dir)
+			return
+		}
+		if auto >= 0 {
+			d.useCopy(cmp, auto)
+			return
+		}
+		d.show(drivePage{path: path, comparison: cmp})
+	}, func() {
 		if dir != "" {
 			go os.RemoveAll(dir)
 		}

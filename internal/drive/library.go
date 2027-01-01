@@ -36,8 +36,11 @@ func (c *Client) Open(ctx context.Context, folderID, dir string) error {
 	defer os.Remove(f.Name())
 	err = c.download(ctx, folderID, snapshot, 256<<20, f)
 	closeErr := f.Close()
-	if err == ErrMissing {
-		return ErrNotLibrary
+	if errors.Is(err, errNoEntry) {
+		return ErrNoDatabase
+	}
+	if errors.Is(err, ErrMissing) {
+		return ErrUnreadable
 	}
 	if err != nil {
 		return err
@@ -49,7 +52,10 @@ func (c *Client) Open(ctx context.Context, folderID, dir string) error {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
-		return ErrNotLibrary
+		if errors.Is(err, ErrVersion) {
+			return ErrVersion
+		}
+		return ErrUnreadable
 	}
 	root, err := library.CreateRoot(dir)
 	if err != nil {
@@ -96,12 +102,34 @@ func validate(ctx context.Context, path string) error {
 	defer db.Close()
 	var version, count int
 	var check string
-	if db.QueryRowContext(ctx, "PRAGMA user_version").Scan(&version) != nil || version > 9 ||
-		db.QueryRowContext(ctx, "PRAGMA quick_check(1)").Scan(&check) != nil || check != "ok" ||
+	if db.QueryRowContext(ctx, "PRAGMA user_version").Scan(&version) != nil || version < 0 {
+		return ErrUnreadable
+	}
+	if version > 11 {
+		return ErrVersion
+	}
+	if db.QueryRowContext(ctx, "PRAGMA quick_check(1)").Scan(&check) != nil || check != "ok" ||
 		db.QueryRowContext(ctx, "SELECT count(*) FROM sqlite_schema WHERE type='table' AND name IN ('songs','lyrics','stems')").Scan(&count) != nil || count != 3 {
 		return ErrNotLibrary
 	}
-	if err = db.Migrate(ctx); err != nil {
+	// Validate desktop additions before migration can recreate missing tables.
+	if version >= 10 {
+		if _, err = db.GetLyrics(ctx, ""); err != nil {
+			return err
+		}
+		if _, err = db.LyricsCandidates(ctx, ""); err != nil {
+			return err
+		}
+	}
+	if version == 11 {
+		if _, err = db.ExecContext(ctx, `SELECT language_tag_read,language_lyrics FROM songs LIMIT 0;
+ SELECT song_hash,origin,language,position FROM song_languages LIMIT 0`); err != nil {
+			return err
+		}
+	} else if err = db.Migrate(ctx); err != nil {
+		return err
+	}
+	if _, err = db.GetSong(ctx, ""); err != nil {
 		return err
 	}
 	songs, err := db.ListSongManagedAssets(ctx)

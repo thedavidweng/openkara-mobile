@@ -1,6 +1,7 @@
 package mobile
 
 import (
+	"os"
 	"slices"
 	"strconv"
 
@@ -25,33 +26,43 @@ func driveNote(label string) {
 func (d *driveUI) sheet() {
 	ui.Watch(d.panel.Get, func(visible, _ bool) {
 		if !visible {
+			if c := d.page.Peek().comparison; c != nil {
+				go os.RemoveAll(c.root)
+				d.page.Set(drivePage{})
+			}
 			d.stop()
 		}
 	})
 	ui.Show(d.panel, func() {
-		safe := ui.Current().SafeArea()
-		ui.DialogBase(d.panel, func(back, panel ui.Element) {
-			back.Style(style.Justify(pick(d.app.phoneSheet(), style.End, style.Center)), style.Align(style.Center), style.PaddingX(14), style.Background(style.RGBA(0, 0, 0, 0.4)))
-			panel.Style(style.Width(style.Fill), style.MaxWidth(480), style.Radius(26), style.Background(pageColor), style.Padding(18), style.PaddingBottom(func() float32 { return 18 + safe.Get().Bottom }), style.MaxHeight(func() float32 { return ui.Current().Size().Get().Height - safe.Get().Top - 24 }), style.Overflow(style.Scroll))
-			ui.Dynamic(func() {
-				page := d.page.Get()
-				ui.Column().Style(style.Gap(12), style.Width(style.Fill), style.Height(style.Fit)).Children(func() {
-					title := d.text("connect")
-					if d.connected {
-						title = d.text("chooseTitle")
-						if page.loading != "" || page.problem != "" {
-							title = d.text("title")
+		ui.Dynamic(func() {
+			page := d.page.Get()
+			if page.comparison != nil {
+				d.compareBody(page.comparison)
+				return
+			}
+			safe := ui.Current().SafeArea()
+			ui.DialogBase(d.panel, func(back, panel ui.Element) {
+				back.Style(style.Justify(pick(d.app.phoneSheet(), style.End, style.Center)), style.Align(style.Center), style.PaddingX(14), style.Background(style.RGBA(0, 0, 0, 0.4)))
+				panel.Style(style.Width(style.Fill), style.MaxWidth(480), style.Radius(26), style.Background(pageColor), style.Padding(18), style.PaddingBottom(func() float32 { return 18 + safe.Get().Bottom }), style.MaxHeight(func() float32 { return ui.Current().Size().Get().Height - safe.Get().Top - 24 }), style.Overflow(style.Scroll))
+				ui.Dynamic(func() {
+					ui.Column().Style(style.Gap(12), style.Width(style.Fill), style.Height(style.Fit)).Children(func() {
+						title := d.text("connect")
+						if d.connected {
+							title = d.text("chooseTitle")
+							if page.loading != "" || page.problem != "" {
+								title = d.text("title")
+							}
 						}
-					}
-					ui.Row().Style(style.Align(style.Center), style.Gap(8), adaptiveRow()).Children(func() {
-						ui.Text(title).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(style.Grow(1), style.MinWidth(0), style.FontSize(font(22)), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true))
-						if page.loading != "disconnecting" {
-							ui.ButtonBase().Label(d.app.label("common.cancel")).Style(style.MinHeight(touch), style.PaddingX(6), style.Align(style.Center)).OnClick(d.close).Children(func() {
-								ui.Text(d.app.label("common.cancel")).Style(style.Wrap(true), style.FontSize(font(16)), style.TextColor(inkColor))
-							})
-						}
+						ui.Row().Style(style.Align(style.Center), style.Gap(8), adaptiveRow()).Children(func() {
+							ui.Text(title).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(style.Grow(1), style.MinWidth(0), style.FontSize(font(22)), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true))
+							if page.loading != "disconnecting" {
+								ui.ButtonBase().Label(d.app.label("common.cancel")).Style(style.MinHeight(touch), style.PaddingX(6), style.Align(style.Center)).OnClick(d.close).Children(func() {
+									ui.Text(d.app.label("common.cancel")).Style(style.Wrap(true), style.FontSize(font(16)), style.TextColor(inkColor))
+								})
+							}
+						})
+						d.body(page)
 					})
-					d.body(page)
 				})
 			})
 		})
@@ -70,9 +81,9 @@ func (d *driveUI) body(p drivePage) {
 		switch p.problem {
 		case "auth":
 			d.action(d.text("reconnect"), true, d.connect)
-		case "offline":
+		case "offline", "changed", "unreadable":
 			d.action(d.app.text("common.retry"), true, p.retry)
-		case "forbidden", "notLibrary":
+		case "forbidden", "notLibrary", "noDatabase", "version":
 			d.action(d.text("browse"), true, func() { d.list(p.path[:max(0, len(p.path)-1)]) })
 		}
 		if d.connected && d.selected.Get().ID == "" {
@@ -140,6 +151,7 @@ func (d *driveUI) controls() {
 		if d.active() {
 			d.action(d.text("refresh"), false, func() { d.app.imp.switcher.Set(false); d.open([]drive.Folder{f}) })
 		}
+		d.action(d.text("reselect"), false, func() { d.app.imp.switcher.Set(false); d.openMode([]drive.Folder{f}, true) })
 		d.action(d.text("browse"), false, d.start)
 		d.action(d.text("disconnect"), false, d.confirm)
 	})
