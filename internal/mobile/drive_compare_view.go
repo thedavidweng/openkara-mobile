@@ -132,7 +132,8 @@ func (d *driveUI) copyCard(c *comparison, i int, sel *ui.Signal[int], phone bool
 	}
 	count := fill(d.text("songs"), "{n}", strconv.Itoa(v.Count))
 	if v.Err != nil {
-		count = d.app.text("settings.streaming.states.unavailable")
+		// A copy that could not be read shows why, not a song count.
+		count = d.text(copyProblem(v.Err))
 	}
 	ui.Column().Style(style.Width(style.Fill), style.Radius(18), style.Background(panelColor), style.BorderWidth(2), style.BorderColor(func() style.Color { return pick(selected(), inkColor, panelColor) })).Children(func() {
 		header := func() {
@@ -147,9 +148,7 @@ func (d *driveUI) copyCard(c *comparison, i int, sel *ui.Signal[int], phone bool
 					ui.Text(modified).Style(style.Width(style.Fill), style.Wrap(true), style.FontSize(font(14)), style.TextColor(dimColor))
 				}
 				ui.Text(count).Style(style.Width(style.Fill), style.Wrap(true), style.FontSize(font(26)), style.FontWeight(style.Bold), style.TextColor(inkColor))
-				if v.Err != nil {
-					driveNote(d.text(copyProblem(v.Err)))
-				} else if v.Partial {
+				if v.Err == nil && v.Partial {
 					driveNote(d.text("examples"))
 				}
 			})
@@ -160,6 +159,8 @@ func (d *driveUI) copyCard(c *comparison, i int, sel *ui.Signal[int], phone bool
 			ui.ButtonBase().Label(strings.Join([]string{title, modified, count}, " · ")).AccessSelected(selected).OnClick(func() { sel.Set(i) }).Style(style.Width(style.Fill), style.Pressed(style.Opacity(.7))).Children(header)
 		}
 		if v.Err == nil && (v.Partial || c.same || len(c.items) == 1) {
+			// The comparison basis is incomplete, so no unique song list is
+			// published: the card already says so.
 			return
 		}
 		ui.Column().Style(style.Width(style.Fill), style.Padding(0, 16, 4, 16)).Children(func() {

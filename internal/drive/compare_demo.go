@@ -56,12 +56,16 @@ func (localDrive) RoundTrip(req *http.Request) (*http.Response, error) {
 			return nil, err
 		}
 		defer db.Close()
-		songs := []string{"夜航", "星光以北"}
+		// The two copies hold different songs, so the comparison shows real
+		// differences instead of two identical-looking cards.
+		songs := []string{"夜航", "星光以北", "远方", "候鸟"}
+		artists := []string{"海岸乐队", "小岛电台", "晨光", "夜航乐团"}
 		if path.Base(req.URL.Path) == "b" {
 			songs = []string{"海边来信", "下个路口"}
+			artists = []string{"灯塔组合", "晚班车乐队"}
 		}
-		for i, title := range append(songs, "远方") {
-			_, err = db.Exec("INSERT INTO songs(hash,title,artist,imported_at) VALUES(?,?,?,?)", title, title, []string{"海岸乐队", "小岛电台", "晨光"}[i], 10-i)
+		for i, title := range songs {
+			_, err = db.Exec("INSERT INTO songs(hash,title,artist,imported_at) VALUES(?,?,?,?)", title, title, artists[i], 10-i)
 			if err != nil {
 				return nil, err
 			}
