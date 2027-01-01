@@ -19,6 +19,13 @@ var ErrChanged = errors.New("drive database selection changed")
 type driveFile struct {
 	ID, Name, MimeType, Version string
 	ModifiedTime                time.Time
+	// TargetID and TargetMimeType describe a Drive shortcut.
+	TargetID, TargetMimeType string
+	// ShortcutDetails is the raw shortcut payload.
+	ShortcutDetails struct {
+		TargetID       string `json:"targetId"`
+		TargetMimeType string `json:"targetMimeType"`
+	} `json:"shortcutDetails"`
 }
 
 // Candidate is one same-name library copy offered for selection.
