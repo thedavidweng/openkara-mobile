@@ -53,6 +53,40 @@ func TestFolders(t *testing.T) {
 	}
 }
 
+// A shared library usually reaches the user's Drive as a shortcut. The
+// listing follows it so the folder and the files inside it are found.
+func TestFoldersFollowShortcuts(t *testing.T) {
+	c := fixture(t, func(w http.ResponseWriter, r *http.Request) {
+		q := r.URL.Query().Get("q")
+		if strings.Contains(q, "'target' in parents") {
+			if err := json.NewEncoder(w).Encode(map[string]any{"files": []map[string]any{{"id": "file", "name": "openkara.db", "mimeType": "application/octet-stream"}}}); err != nil {
+				t.Error(err)
+			}
+			return
+		}
+		if !strings.Contains(q, shortcutMIME) {
+			t.Error("the listing does not ask for shortcuts:", q)
+		}
+		if err := json.NewEncoder(w).Encode(map[string]any{"files": []map[string]any{
+			{"id": "shortcut", "name": "openkara", "mimeType": shortcutMIME, "shortcutDetails": map[string]any{"targetId": "target", "targetMimeType": folderMIME}},
+			{"id": "doc", "name": "notes", "mimeType": shortcutMIME, "shortcutDetails": map[string]any{"targetId": "sheet", "targetMimeType": "application/vnd.google-apps.spreadsheet"}},
+		}}); err != nil {
+			t.Error(err)
+		}
+	})
+	got, err := c.Folders(t.Context(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].ID != "target" || got[0].Name != "openkara" {
+		t.Fatalf("the shortcut was not followed: %v", got)
+	}
+	files, err := c.list(t.Context(), got[0].ID, "", false)
+	if err != nil || len(files) != 1 || files[0].Name != "openkara.db" {
+		t.Fatalf("the target folder was not browsed: %v %v", files, err)
+	}
+}
+
 func desktop(t *testing.T) []byte {
 	path := filepath.Join(t.TempDir(), snapshot)
 	db, err := cache.Open(path)
