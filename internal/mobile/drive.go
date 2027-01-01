@@ -105,7 +105,7 @@ func (d *driveUI) start() {
 
 // Only the currently visible operation may commit results. UI state is
 // touched exclusively on the main thread, including stale-result disposal.
-func (d *driveUI) run(page drivePage, work func(context.Context) error, success func(), discard func()) {
+func (d *driveUI) run(page drivePage, work func(context.Context) error, success, discard func()) {
 	d.stop()
 	ctx, cancel := context.WithCancel(context.Background())
 	d.cancel = cancel
@@ -166,7 +166,7 @@ func (d *driveUI) openMode(path []drive.Folder, force bool) {
 		if err := ctx.Err(); err != nil {
 			return err
 		}
-		if err := os.MkdirAll(driveCache(), 0700); err != nil {
+		if err := os.MkdirAll(driveCache(), 0o700); err != nil {
 			return err
 		}
 		var err error

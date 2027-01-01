@@ -25,6 +25,7 @@ func (a *App) play(song *model.Song, lyrics bool) bool {
 	}
 	return a.playReady(song)
 }
+
 func (a *App) playReady(song *model.Song) bool {
 	remote := a.drive.active()
 	var dir string
@@ -72,6 +73,7 @@ func (a *App) enqueue(song *model.Song) {
 	}
 	a.enqueueReady(song)
 }
+
 func (a *App) enqueueReady(song *model.Song) {
 	store, title := a.store, a.title(song)
 	if store.Services == nil || store.Services.Audio == nil {

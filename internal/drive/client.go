@@ -30,13 +30,15 @@ var (
 
 const folderMIME = "application/vnd.google-apps.folder"
 
-type Folder struct{ ID, Name string }
-type Client struct {
-	snapshotID string
-	token      func(context.Context) (string, error)
-	base       string
-	http       *http.Client
-}
+type (
+	Folder struct{ ID, Name string }
+	Client struct {
+		snapshotID string
+		token      func(context.Context) (string, error)
+		base       string
+		http       *http.Client
+	}
+)
 
 func New(token func(context.Context) (string, error)) *Client {
 	return &Client{token: token, base: "https://www.googleapis.com/drive/v3/files", http: &http.Client{Timeout: 2 * time.Minute, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
@@ -145,6 +147,7 @@ func (c *Client) list(ctx context.Context, parent, name string, folders bool) ([
 	}
 	return nil, errLimit
 }
+
 func (c *Client) Folders(ctx context.Context, parentID string) ([]Folder, error) {
 	files, err := c.list(ctx, parentID, "", true)
 	items := make([]Folder, 0, len(files))

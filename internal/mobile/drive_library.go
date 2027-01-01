@@ -64,7 +64,7 @@ func (d *driveUI) restore() {
 func (d *driveUI) remember(f drive.Folder) {
 	d.selected.Set(f)
 	data, _ := json.Marshal(f)
-	_ = os.WriteFile(d.bookmark(), data, 0600)
+	_ = os.WriteFile(d.bookmark(), data, 0o600)
 }
 
 func (d *driveUI) active() bool { return d.app.imp.activeID() == driveID }
@@ -98,6 +98,7 @@ func (d *driveUI) resetList() {
 // Only the short registry commit is non-cancellable. Network work always
 // finishes in a private directory before touching the playing library.
 func (d *driveUI) activate(f drive.Folder, dir string) { d.activateChoice(f, dir, nil) }
+
 func (d *driveUI) activateChoice(f drive.Folder, dir string, remember func()) {
 	m := d.app.imp
 	d.close()

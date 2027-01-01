@@ -19,7 +19,7 @@ const snapshot = cache.LibraryDatabaseFilename
 // Open requires a fresh private directory. Desktop publishes a standalone
 // SQLite snapshot (including lyrics), not the local marker or a WAL.
 func (c *Client) Open(ctx context.Context, folderID, dir string) error {
-	if err := os.MkdirAll(dir, 0700); err != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
 	entries, err := os.ReadDir(dir)
@@ -77,6 +77,7 @@ func database(path, mode string) (*cache.DB, error) {
 	raw.SetMaxOpenConns(1)
 	return &cache.DB{DB: raw}, nil
 }
+
 func safe(p *string, dirs ...string) bool {
 	if p == nil || *p == "" {
 		return true
@@ -91,9 +92,11 @@ func safe(p *string, dirs ...string) bool {
 	}
 	return false
 }
+
 func stemPaths(s cache.StemCacheEntry) []*string {
 	return []*string{&s.VocalsPath, &s.AccompPath, s.DrumsPath, s.BassPath, s.OtherPath}
 }
+
 func validate(ctx context.Context, path string) error {
 	db, err := database(path, "rw")
 	if err != nil {
@@ -203,6 +206,7 @@ func (c *Client) Prepare(ctx context.Context, folderID, dir, songID string) erro
 	}
 	return ctx.Err()
 }
+
 func (c *Client) asset(ctx context.Context, id string, root *os.Root, path string) error {
 	if st, err := root.Lstat(path); err == nil && st.Mode().IsRegular() && st.Size() > 0 {
 		return nil
@@ -220,7 +224,7 @@ func (c *Client) asset(ctx context.Context, id string, root *os.Root, path strin
 	if closeErr != nil {
 		return closeErr
 	}
-	if err = root.MkdirAll(filepath.Dir(path), 0700); err != nil {
+	if err = root.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
 	return root.Rename(filepath.Base(f.Name()), path)

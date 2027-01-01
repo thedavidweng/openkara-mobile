@@ -5,10 +5,11 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"github.com/thedavidweng/openkara/mobile/internal/drive"
 	"os"
 	"path/filepath"
 	"slices"
+
+	"github.com/thedavidweng/openkara/mobile/internal/drive"
 )
 
 type comparisonReader interface {
@@ -37,6 +38,7 @@ func (c *comparison) ids() []string {
 	slices.Sort(ids)
 	return ids
 }
+
 func (c *comparison) autoIndex(force bool) int {
 	if force {
 		return -1
@@ -63,16 +65,18 @@ func (c *comparison) autoIndex(force bool) int {
 	c.changed = true
 	return -1
 }
+
 func (c *comparison) save(index int) {
 	b, _ := json.Marshal(copyRecord{c.items[index].ID, c.ids()})
-	if os.MkdirAll(filepath.Dir(c.record), 0700) != nil {
+	if os.MkdirAll(filepath.Dir(c.record), 0o700) != nil {
 		return
 	}
 	tmp := c.record + ".new"
-	if os.WriteFile(tmp, b, 0600) == nil {
+	if os.WriteFile(tmp, b, 0o600) == nil {
 		_ = os.Rename(tmp, c.record)
 	}
 }
+
 func (d *driveUI) compare(ctx context.Context, r comparisonReader, path []drive.Folder, root string, force bool) (*comparison, int, error) {
 	id := path[len(path)-1].ID
 	account, err := r.Account(ctx)
@@ -97,6 +101,7 @@ func (d *driveUI) compare(ctx context.Context, r comparisonReader, path []drive.
 	}
 	return c, auto, nil
 }
+
 func (d *driveUI) useCopy(c *comparison, index int) {
 	if index < 0 || index >= len(c.items) || c.items[index].Err != nil {
 		return

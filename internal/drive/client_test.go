@@ -31,6 +31,7 @@ func fixture(t *testing.T, handle http.HandlerFunc) *Client {
 	c.base = server.URL + "/files"
 	return c
 }
+
 func TestFolders(t *testing.T) {
 	c := fixture(t, func(w http.ResponseWriter, r *http.Request) {
 		v := r.URL.Query()
@@ -49,6 +50,7 @@ func TestFolders(t *testing.T) {
 		t.Fatal(got, err)
 	}
 }
+
 func desktop(t *testing.T) []byte {
 	path := filepath.Join(t.TempDir(), snapshot)
 	db, err := cache.Open(path)
@@ -70,6 +72,7 @@ func desktop(t *testing.T) []byte {
 	}
 	return b
 }
+
 func TestDesktop(t *testing.T) {
 	data := desktop(t)
 	type item struct{ parent, name, id, body string }
@@ -130,6 +133,7 @@ func TestDesktop(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
 func TestErrors(t *testing.T) {
 	for status, want := range map[int]error{403: ErrForbidden, 401: ErrForbidden, 503: ErrOffline, 404: ErrMissing} {
 		c := fixture(t, func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(status) })

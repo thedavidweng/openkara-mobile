@@ -1,9 +1,10 @@
 package mobile
 
 import (
-	"github.com/thedavidweng/openkara/mobile/internal/drive"
 	"path/filepath"
 	"testing"
+
+	"github.com/thedavidweng/openkara/mobile/internal/drive"
 )
 
 func TestRememberedCopyByStableID(t *testing.T) {

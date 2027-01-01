@@ -34,7 +34,7 @@ func TestDesktopSchemas(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := t.Context()
 			path := filepath.Join(t.TempDir(), snapshot)
-			if err := os.WriteFile(path, desktop(t), 0600); err != nil {
+			if err := os.WriteFile(path, desktop(t), 0o600); err != nil {
 				t.Fatal(err)
 			}
 			db, err := database(path, "rw")
@@ -71,6 +71,7 @@ func TestDesktopSchemas(t *testing.T) {
 		})
 	}
 }
+
 func checkDesktopReads(t *testing.T, db *cache.DB) {
 	t.Helper()
 	ctx := t.Context()

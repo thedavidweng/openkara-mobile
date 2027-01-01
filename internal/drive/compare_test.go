@@ -15,7 +15,7 @@ import (
 func TestCompareAllRetryAndVerify(t *testing.T) {
 	data := desktop(t)
 	path := filepath.Join(t.TempDir(), snapshot)
-	if err := os.WriteFile(path, data, 0600); err != nil {
+	if err := os.WriteFile(path, data, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	db, err := database(path, "rw")
@@ -128,7 +128,7 @@ func TestThreeSnapshotsAndSelectedMetadata(t *testing.T) {
 	all := map[string][]byte{}
 	for _, id := range []string{"a", "b", "c"} {
 		file := filepath.Join(t.TempDir(), snapshot)
-		if err := os.WriteFile(file, base, 0600); err != nil {
+		if err := os.WriteFile(file, base, 0o600); err != nil {
 			t.Fatal(err)
 		}
 		db, err := database(file, "rw")

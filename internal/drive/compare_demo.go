@@ -6,12 +6,13 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/thedavidweng/openkara/internal/cache"
 	"io"
 	"net/http"
 	"os"
 	"path"
 	"strings"
+
+	"github.com/thedavidweng/openkara/internal/cache"
 )
 
 type localDrive struct{}
@@ -21,6 +22,7 @@ func DemoReader() *Client {
 	c.http.Transport = localDrive{}
 	return c
 }
+
 func (localDrive) RoundTrip(req *http.Request) (*http.Response, error) {
 	if req.Method != "GET" {
 		return nil, ErrForbidden

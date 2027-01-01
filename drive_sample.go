@@ -3,8 +3,9 @@
 package main
 
 import (
-	"github.com/thedavidweng/openkara/mobile/internal/mobile"
 	"io/fs"
+
+	"github.com/thedavidweng/openkara/mobile/internal/mobile"
 )
 
 func init() { library, _ := fs.Sub(sample, "sample/library"); mobile.UseDriveFixture(library) }

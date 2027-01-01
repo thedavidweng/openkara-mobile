@@ -78,7 +78,7 @@ func (f *fixture) Open(ctx context.Context, id, dir string) error {
 		if err != nil {
 			return err
 		}
-		if err = os.WriteFile(root.DBPath(), b, 0600); err != nil {
+		if err = os.WriteFile(root.DBPath(), b, 0o600); err != nil {
 			return err
 		}
 	}
@@ -121,7 +121,7 @@ func (f *fixture) Prepare(ctx context.Context, id, dir, song string) error {
 	if err != nil {
 		return drive.ErrMissing
 	}
-	if err = os.WriteFile(filepath.Join(dir, path), b, 0600); err != nil {
+	if err = os.WriteFile(filepath.Join(dir, path), b, 0o600); err != nil {
 		return err
 	}
 	stems, err := fs.Sub(f.files, "stems/"+song)
@@ -133,7 +133,7 @@ func (f *fixture) Prepare(ctx context.Context, id, dir, song string) error {
 		return nil
 	}
 	target := filepath.Join(dir, "stems", song)
-	if err = os.MkdirAll(target, 0700); err != nil {
+	if err = os.MkdirAll(target, 0o700); err != nil {
 		return err
 	}
 	for _, name := range names {
@@ -144,7 +144,7 @@ func (f *fixture) Prepare(ctx context.Context, id, dir, song string) error {
 		if e != nil {
 			return e
 		}
-		if e = os.WriteFile(filepath.Join(target, name.Name()), data, 0600); e != nil {
+		if e = os.WriteFile(filepath.Join(target, name.Name()), data, 0o600); e != nil {
 			return e
 		}
 	}
