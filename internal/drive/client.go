@@ -30,6 +30,10 @@ var (
 
 const folderMIME = "application/vnd.google-apps.folder"
 
+// shortcutMIME is a Drive shortcut. A shortcut to a folder is how a shared
+// library usually reaches the user's own Drive, so the listing follows it.
+const shortcutMIME = "application/vnd.google-apps.shortcut"
+
 type (
 	Folder struct{ ID, Name string }
 	Client struct {
@@ -110,11 +114,11 @@ func (c *Client) list(ctx context.Context, parent, name string, folders bool) ([
 		q += " and name = " + quote(name)
 	}
 	if folders {
-		q += " and mimeType = " + quote(folderMIME)
+		q += " and (mimeType = " + quote(folderMIME) + " or mimeType = " + quote(shortcutMIME) + ")"
 	} else {
 		q += " and mimeType != " + quote(folderMIME)
 	}
-	v := url.Values{"q": {q}, "fields": {"nextPageToken,incompleteSearch,files(id,name,mimeType,modifiedTime,version)"}, "pageSize": {"1000"}, "supportsAllDrives": {"true"}, "includeItemsFromAllDrives": {"true"}}
+	v := url.Values{"q": {q}, "fields": {"nextPageToken,incompleteSearch,files(id,name,mimeType,modifiedTime,version,shortcutDetails(targetId,targetMimeType))"}, "pageSize": {"1000"}, "supportsAllDrives": {"true"}, "includeItemsFromAllDrives": {"true"}}
 	var out []driveFile
 	seen := map[string]bool{}
 	for page := 0; page < 32; page++ {
@@ -130,12 +134,29 @@ func (c *Client) list(ctx context.Context, parent, name string, folders bool) ([
 		if json.Unmarshal(buf.Bytes(), &data) != nil || data.IncompleteSearch {
 			return nil, ErrOffline
 		}
-		for _, f := range data.Files {
-			if f.ID == "" || f.ID == "." || f.ID == ".." || seen[f.ID] || name != "" && f.Name != name || folders != (f.MimeType == folderMIME) {
+		for i := range data.Files {
+			f := &data.Files[i]
+			if f.ID == "" || f.ID == "." || f.ID == ".." || seen[f.ID] || name != "" && f.Name != name {
+				continue
+			}
+			isFolder := f.MimeType == folderMIME
+			if f.MimeType == shortcutMIME {
+				// Only a shortcut to a folder counts as a folder here.
+				isFolder = f.ShortcutDetails.TargetMimeType == folderMIME
+				if isFolder {
+					// Browse the target so the files inside are found.
+					f.ID = f.ShortcutDetails.TargetID
+					f.MimeType = folderMIME
+				}
+			}
+			if folders != isFolder {
+				continue
+			}
+			if f.ID == "" {
 				continue
 			}
 			seen[f.ID] = true
-			out = append(out, f)
+			out = append(out, *f)
 			if len(out) > 32000 {
 				return nil, errLimit
 			}
@@ -151,8 +172,8 @@ func (c *Client) list(ctx context.Context, parent, name string, folders bool) ([
 func (c *Client) Folders(ctx context.Context, parentID string) ([]Folder, error) {
 	files, err := c.list(ctx, parentID, "", true)
 	items := make([]Folder, 0, len(files))
-	for _, f := range files {
-		items = append(items, Folder{f.ID, f.Name})
+	for i := range files {
+		items = append(items, Folder{files[i].ID, files[i].Name})
 	}
 	sort.Slice(items, func(i, j int) bool {
 		if items[i].Name == items[j].Name {
