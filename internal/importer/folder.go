@@ -33,7 +33,7 @@ func (e *SpaceError) Unwrap() error { return syscall.ENOSPC }
 const (
 	markerName = ".openkara-library"
 	dbName     = cache.LibraryDatabaseFilename
-	maxSchema  = 9 // internal/cache.currentSchemaVersion in openkara v0.33
+	maxSchema  = 11 // internal/cache.currentSchemaVersion
 )
 
 // CopyFolder creates a private staging directory. SQLite only ever opens the

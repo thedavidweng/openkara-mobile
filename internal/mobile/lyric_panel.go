@@ -90,7 +90,7 @@ func (a *App) lyricsPopover(open, sound *ui.Signal[bool], follow func()) {
 			style.Shadow(style.BoxShadow{Y: 8, Blur: 32, Color: style.RGBA(0, 0, 0, 0.25)}),
 		)
 		ui.Text(a.label("phone.lyrics")).Role(ui.RoleHeading).TabStop(false).FocusRing(false).AutoFocus(ui.FocusOptions{NoRing: true}).
-			Style(style.FontSize(22), style.FontWeight(style.Bold), style.TextColor(inkColor), style.SingleLine(true))
+			Style(style.FontSize(font(22)), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true))
 		ui.Show(a.phoneLyricsAvailable, func() { a.lyricControls(follow) })
 	}, ui.Placement{Side: ui.SideBottom, Align: style.End, Offset: 8, EdgeMargin: 16})
 }
@@ -128,7 +128,7 @@ func (a *App) phoneLyricsPanel(p *singPanels, follow func()) {
 			}
 			a.panelHeading(p.lyrics, func() {
 				ui.Text(a.label("phone.lyrics")).Role(ui.RoleHeading).TabStop(false).FocusRing(false).AutoFocus(ui.FocusOptions{NoRing: true}).
-					Style(style.FontSize(22), style.FontWeight(style.Bold), style.TextColor(inkColor), style.SingleLine(true), style.MinWidth(0))
+					Style(style.FontSize(font(22)), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true), style.MinWidth(0))
 			})
 			ui.Box().Style(style.Grow(1), style.MinHeight(0), style.Width(style.Fill), style.Position(style.Relative)).Children(func() {
 				ui.ScrollView().Style(style.Width(style.Fill), style.Height(style.Fill)).Children(func() {

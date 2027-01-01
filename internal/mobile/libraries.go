@@ -13,6 +13,7 @@ import (
 	"github.com/thedavidweng/openkara/internal/cache"
 	"github.com/thedavidweng/openkara/internal/model"
 	"github.com/thedavidweng/openkara/internal/ui/state"
+	"github.com/thedavidweng/openkara/mobile/internal/drive"
 	"github.com/thedavidweng/openkara/mobile/internal/importer"
 )
 
@@ -25,10 +26,18 @@ func (m *imports) switchTo(id, toast, detail string) {
 	if id == "" || m.importing() {
 		return
 	}
+	fromDrive := m.app.drive.active()
+	if fromDrive {
+		m.busy.Set(true)
+	}
 	go func() {
 		var err error
 		for range 50 {
 			err = m.session.Run(m.dataDir(), false, func() error {
+				if fromDrive {
+					m.app.drive.files.Lock()
+					defer m.app.drive.files.Unlock()
+				}
 				return m.stopAndSelect(id)
 			})
 			if !errors.Is(err, importer.ErrBusy) {
@@ -37,6 +46,13 @@ func (m *imports) switchTo(id, toast, detail string) {
 			time.Sleep(20 * time.Millisecond)
 		}
 		m.post(func() {
+			if fromDrive {
+				m.busy.Set(false)
+				if err == nil {
+					m.app.drive.resetList()
+				}
+				return
+			}
 			if err != nil {
 				return
 			}
@@ -65,6 +81,8 @@ func (m *imports) stopAndSelect(id string) error {
 	m.post(func() {
 		m.app.store.Playback.Set(model.PlaybackSnapshot{})
 		m.app.store.CurrentSong.Set(nil)
+		m.app.opening.Set(nil)
+		m.app.store.Lyrics.Set(nil)
 		m.app.store.Queue.Set(nil)
 		m.app.host.closeLyrics()
 	})
@@ -76,6 +94,14 @@ func (m *imports) libraries() []model.RegisteredLibrary {
 	libs := status.Registry.Libraries
 	if len(libs) == 0 && m.app.store.Services != nil && m.app.store.Services.Config != nil {
 		libs = m.app.store.Services.Config.Config().Libraries
+	}
+	if f := m.app.drive.selected.Get(); f.ID != "" {
+		for i := range libs {
+			if libs[i].ID == driveID {
+				return libs
+			}
+		}
+		return append(libs[:len(libs):len(libs)], model.RegisteredLibrary{ID: driveID, DisplayName: f.Name})
 	}
 	return libs
 }
@@ -151,6 +177,9 @@ func (m *imports) ordered() []model.RegisteredLibrary {
 }
 
 func (m *imports) songCount(l *model.RegisteredLibrary) int {
+	if l.RootPath == "" {
+		return 0
+	}
 	if l.ID == m.activeID() {
 		return len(m.app.store.Songs.Get())
 	}
@@ -192,6 +221,12 @@ func (m *imports) pickLibrary(id string) {
 	if id == m.activeID() {
 		return
 	}
+	if id == driveID {
+		f := m.app.drive.selected.Peek()
+		m.app.drive.open([]drive.Folder{f})
+		return
+	}
+	m.app.drive.close()
 	m.switchTo(id, "", "")
 }
 

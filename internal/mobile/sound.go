@@ -72,7 +72,7 @@ func (a *App) soundPopover(button ui.Element, open *ui.Signal[bool]) {
 // soundTitle takes the focus as the panel opens, for screen readers to start at.
 func (a *App) soundTitle() {
 	ui.Text(a.label("mobile.sound")).Role(ui.RoleHeading).TabStop(false).FocusRing(false).AutoFocus(ui.FocusOptions{NoRing: true}).
-		Style(style.FontSize(22), style.FontWeight(style.Bold), style.TextColor(inkColor), style.SingleLine(true), style.MinWidth(0))
+		Style(style.FontSize(font(22)), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true), style.MinWidth(0))
 }
 
 func (a *App) soundBody() {
@@ -92,7 +92,7 @@ func (a *App) soundBody() {
 		})
 	})
 	store := a.store
-	ui.Row().Style(style.Width(style.Fill), style.Gap(12), style.NoShrink(true)).Children(func() {
+	ui.Row().Style(style.Width(style.Fill), style.Gap(12), style.NoShrink(true), style.Wrap(true)).Children(func() {
 		a.stepper("mobile.key", func() string {
 			switch key := store.PitchSemitones.Get(); {
 			case key > 0:
@@ -121,11 +121,11 @@ func (a *App) stepper(title string, value func() string, less, more change) {
 		iconButton(a.label(c.key), touch, func() { uikit.SvgIcon(sign, 20).Style(style.TextColor(inkColor)) },
 			style.Width(48), style.Height(52), style.Radius(16), style.Disabled(style.Opacity(0.35))).Disabled(c.end).OnClick(c.do)
 	}
-	ui.Column().Role(ui.RoleGroup).Label(a.label(title)).Style(style.Grow(1), style.Basis(style.Px(0)), style.MinWidth(0), style.Gap(8)).Children(func() {
-		ui.Text(a.label(title)).AccessHidden(true).Style(style.FontSize(13), style.TextColor(dimColor), style.SingleLine(true))
-		ui.Row().Style(style.Width(style.Fill), style.Height(52), style.Radius(16), style.Background(stepperColor), style.Align(style.Center), style.Justify(style.SpaceBetween)).Children(func() {
+	ui.Column().Role(ui.RoleGroup).Label(a.label(title)).Style(style.Grow(1), style.Basis(pick(font(18) > 18, style.Fill, style.Px(0))), style.MinWidth(0), style.Gap(8)).Children(func() {
+		ui.Text(a.label(title)).AccessHidden(true).Style(style.FontSize(font(13)), style.TextColor(dimColor), style.Wrap(true))
+		ui.Row().Style(style.Width(style.Fill), style.MinHeight(52), style.Radius(16), style.Background(stepperColor), style.Align(style.Center), style.Justify(style.SpaceBetween)).Children(func() {
 			button(less, minusIcon)
-			ui.Text(value).Role(ui.RoleStatus).Style(style.FontSize(18), style.FontWeight(style.Semibold), style.FontFeatures("tnum"), style.TextColor(inkColor), style.SingleLine(true), style.MinWidth(0))
+			ui.Text(value).Role(ui.RoleStatus).Style(style.FontSize(font(18)), style.FontWeight(style.Semibold), style.FontFeatures("tnum"), style.TextColor(inkColor), style.SingleLine(true), style.MinWidth(0))
 			button(more, plusIcon)
 		})
 	})
@@ -145,7 +145,7 @@ func (a *App) stemRow(s *stem) {
 	ui.Effect(follow)
 	muted := func() bool { return at.Get() <= silent }
 	percent := func() string { return strconv.Itoa(int(math.Round(at.Get()*100))) + "%" }
-	ui.Row().Style(style.Width(style.Fill), style.Height(52), style.Align(style.Center), style.Gap(10), style.NoShrink(true)).Children(func() {
+	mute := func() {
 		iconButton(func() string {
 			key := pick(muted(), "stems.unmute", "stems.mute")
 			a.store.Locale.Get()
@@ -156,16 +156,10 @@ func (a *App) stemRow(s *stem) {
 				style.Background(func() style.Color { return pick(muted(), style.Transparent, s.color) }),
 			)
 		}, style.MarginLeft(-10)).OnClick(func() { a.mute(s) })
-
-		small := ui.NewSignal(false)
-		label := ui.Text(name).AccessHidden(true).Style(
-			style.Width(80), style.NoShrink(true), style.SingleLine(true), style.FontWeight(style.Semibold), style.TextColor(inkColor),
-			style.FontSize(func() float32 { return pick(small.Get(), float32(13), 16) }),
-		)
-		latch(label, small)
-
+	}
+	slider := func(width style.Attr) {
 		bar := ui.SliderBase(at, 0, 1)
-		bar.Label(name).Value(percent).Style(style.Grow(1), style.MinWidth(0), style.Height(touch)).
+		bar.Label(name).Value(percent).Style(width, style.MinWidth(0), style.Height(touch)).
 			OnChange(func() {
 				if held.Get() && !holding() {
 					follow() // The song changed under the finger.
@@ -189,7 +183,28 @@ func (a *App) stemRow(s *stem) {
 			at.Get()
 			bar.Repaint()
 		})
+	}
+	if font(16) > 16 {
+		ui.Column().Style(style.Width(style.Fill), style.NoShrink(true)).Children(func() {
+			ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(10)).Children(func() {
+				mute()
+				ui.Text(name).AccessHidden(true).Style(style.Grow(1), style.MinWidth(0), style.Wrap(true), style.FontSize(font(16)), style.FontWeight(style.Semibold), style.TextColor(inkColor))
+				ui.Text(percent).AccessHidden(true).Style(style.NoShrink(true), style.FontSize(font(14)), style.FontFeatures("tnum"), style.TextColor(dimColor))
+			})
+			slider(style.Width(style.Fill))
+		})
+		return
+	}
+	ui.Row().Style(style.Width(style.Fill), style.Height(52), style.Align(style.Center), style.Gap(10), style.NoShrink(true)).Children(func() {
+		mute()
+		small := ui.NewSignal(false)
+		label := ui.Text(name).AccessHidden(true).Style(
+			style.Width(80), style.NoShrink(true), style.SingleLine(true), style.FontWeight(style.Semibold), style.TextColor(inkColor),
+			style.FontSize(func() float32 { return font(pick(small.Get(), float32(13), 16)) }),
+		)
+		latch(label, small)
 
+		slider(style.Grow(1))
 		long := ui.NewSignal(false) // The word for muted has no room.
 		value := ui.Text(func() string {
 			if muted() && !long.Get() {
@@ -198,7 +213,7 @@ func (a *App) stemRow(s *stem) {
 			return percent()
 		}).AccessHidden(true).Style(
 			style.Width(44), style.NoShrink(true), style.SingleLine(true), style.TextAlign(style.End),
-			style.FontSize(14), style.FontFeatures("tnum"), style.TextColor(dimColor),
+			style.FontSize(font(14)), style.FontFeatures("tnum"), style.TextColor(dimColor),
 		)
 		latch(value, long)
 	})

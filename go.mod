@@ -1,19 +1,22 @@
 module github.com/thedavidweng/openkara/mobile
 
-go 1.27.3
+go 1.27.5
 
 tool github.com/egoist/mygo/cmd/mygo
 
 require (
 	github.com/dustin/go-humanize v1.1.0
 	github.com/egoist/mygo v1.0.0-beta.15
-	github.com/thedavidweng/openkara v0.33.1-0.20261229234618-d0b02cfe8360
+	github.com/thedavidweng/openkara v0.37.0
 )
 
 require (
+	github.com/Eyevinn/mp4ff v0.64.0 // indirect
 	github.com/MoeForge/moego v0.1.0-alpha.3 // indirect
 	github.com/MoeForge/moejs v0.1.1 // indirect
 	github.com/ProtonMail/go-crypto v1.4.1 // indirect
+	github.com/SyngUp/amcore-hiro-go v1.43.0 // indirect
+	github.com/abadojack/whatlanggo v1.0.1 // indirect
 	github.com/cloudflare/circl v1.6.3 // indirect
 	github.com/dhowden/tag v0.0.0-20240417053706-3d75831295e8 // indirect
 	github.com/ebitengine/purego v0.11.3 // indirect
@@ -38,12 +41,14 @@ require (
 	github.com/tphakala/simd v1.16.0 // indirect
 	github.com/ulikunitz/xz v0.5.18 // indirect
 	go.digitalxero.dev/rpm v0.3.4 // indirect
+	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/image v0.49.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
 	golang.org/x/text v0.45.0 // indirect
+	golang.org/x/time v0.16.0 // indirect
 	modernc.org/libc v1.80.1 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.12.1 // indirect
