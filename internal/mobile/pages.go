@@ -26,9 +26,11 @@ func (a *App) libraryPage() {
 // playlistPage lists the songs of the playlist l shows, below the system's bar
 // with its name.
 func (a *App) playlistPage(l *songList) func() {
-	look := lookOf(Phone)
-	look.bare = true
-	return func() { a.page(func() { a.list(l, &look) }) }
+	return func() {
+		look := lookOf(Phone)
+		look.bare = true
+		a.page(func() { a.list(l, &look) })
+	}
 }
 
 func (a *App) comingPage(s section) func() {
@@ -52,20 +54,20 @@ func sectionKey(s section) string {
 
 func (a *App) coming(s section, layout Layout) {
 	look := lookOf(layout)
-	ui.Column().Style(style.Width(style.Fill), style.Height(style.Fill), style.PaddingTop(a.belowBar(layout))).Children(func() {
+	ui.ScrollView().Style(style.Width(style.Fill), style.Height(style.Fill), style.PaddingTop(a.belowBar(layout))).Children(func() {
 		size := pick(layout == Phone, float32(34), 30)
-		ui.Row().Style(style.Height(touch), style.Align(style.Center), style.PaddingLeft(look.left+look.start)).Children(func() {
-			ui.Text(a.label(sectionKey(s))).Role(ui.RoleHeading).Style(style.FontSize(size), style.FontWeight(style.Bold), style.TextColor(inkColor))
+		ui.Row().Style(style.NoShrink(true), style.MinHeight(touch), style.Align(style.Center), style.PaddingLeft(look.left+look.start)).Children(func() {
+			ui.Text(a.label(sectionKey(s))).Role(ui.RoleHeading).Style(style.Wrap(true), style.FontSize(font(size)), style.FontWeight(style.Bold), style.TextColor(inkColor))
 		})
 		ui.Column().Style(
-			style.Grow(1), style.Align(style.Center), style.Justify(style.Center), style.Gap(12),
+			style.Grow(1), style.NoShrink(true), style.Align(style.Center), style.Justify(style.Center), style.Gap(12),
 			style.Padding(0, 32), style.PaddingBottom(pick(layout == Phone, float32(80), 0)),
 		).Children(func() {
 			sectionFace(s, 44, dimColor)
 			ui.Text(a.label(pick(s == onlineSection, "mobile.online.title", "mobile.room.title"))).Style(
-				style.FontSize(20), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.TextAlign(style.Center), style.Wrap(true), style.MarginTop(4),
+				style.FontSize(font(20)), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.TextAlign(style.Center), style.Wrap(true), style.MarginTop(4),
 			)
-			ui.Text(a.label("mobile.comingLater")).Style(style.FontSize(15), style.TextColor(dimColor), style.TextAlign(style.Center), style.Wrap(true))
+			ui.Text(a.label("mobile.comingLater")).Style(style.FontSize(font(15)), style.TextColor(dimColor), style.TextAlign(style.Center), style.Wrap(true))
 		})
 	})
 }

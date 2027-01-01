@@ -100,7 +100,9 @@ func (a *App) narrow() {
 				style.Background(func() style.Color { return pick(chosen(), chosenColor, style.Transparent) }),
 			).OnClick(func() { a.section.Set(s) }).Children(func() {
 				sectionFace(s, 21, iconColor).Style(color)
-				ui.Text(a.label(sectionKey(s))).Style(style.FontSize(11), style.FontWeight(style.Semibold), style.SingleLine(true), color)
+				if !enlargedText() {
+					ui.Text(a.label(sectionKey(s))).Style(style.FontSize(font(11)), style.FontWeight(style.Semibold), style.SingleLine(true), color)
+				}
 			})
 		}
 	})
@@ -141,7 +143,7 @@ func (a *App) sidebar(l Layout) {
 	top, controls := a.belowBar(l), a.belowControls()
 	library := a.library
 	ui.Column().Style(
-		style.Width(style.Fill), style.Height(style.Fill), style.PaddingX(12), style.Gap(4),
+		style.Overflow(pick(enlargedText(), style.Scroll, style.Clip)), style.Width(style.Fill), style.Height(style.Fill), style.PaddingX(12), style.Gap(4),
 		style.PaddingTop(func() float32 { return top() + controls() }), style.PaddingBottom(func() float32 { return max(20-safe.Get().Bottom, 0) }),
 	).Children(func() {
 		for _, s := range []section{librarySection, onlineSection, roomSection} {
@@ -154,9 +156,14 @@ func (a *App) sidebar(l Layout) {
 				a.section.Set(s)
 			})
 		}
-		ui.ScrollView().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.Gap(4)).Children(func() {
+		playlists := func() {
 			ui.Show(func() bool { return l == Wide && len(a.store.Playlists.Get()) > 0 }, func() { a.sidebarPlaylists() })
-		})
+		}
+		if enlargedText() {
+			ui.Column().Style(style.Grow(1), style.NoShrink(true), style.Gap(4)).Children(playlists)
+		} else {
+			ui.ScrollView().Style(style.Grow(1), style.Basis(style.Px(0)), style.MinHeight(0), style.Gap(4)).Children(playlists)
+		}
 		a.settingsButton(a.sidebarItem(l, "settings.title", func(color style.Attr) { uikit.SvgIcon(gearIcon, 21).Style(color) }, a.settings.Get))
 	})
 }
@@ -164,29 +171,29 @@ func (a *App) sidebar(l Layout) {
 func (a *App) sidebarItem(l Layout, key string, face func(color style.Attr), chosen func() bool) ui.Element {
 	color := style.TextColor(func() style.Color { return pick(chosen(), inkColor, sideColor) })
 	return ui.ButtonBase().Label(a.label(key)).AccessSelected(chosen).Style(
-		style.Width(style.Fill), style.Height(48), style.NoShrink(true), style.Radius(14), style.Gap(12), style.Align(style.Center),
+		style.Width(style.Fill), style.MinHeight(48), style.PaddingY(6), style.NoShrink(true), style.Radius(14), style.Gap(12), style.Align(style.Center),
 		style.Justify(pick(l == Wide, style.Start, style.Center)), style.PaddingX(pick(l == Wide, float32(14), 0)),
 		style.Background(func() style.Color { return pick(chosen(), chosenColor, style.Transparent) }), style.Pressed(style.Opacity(0.7)),
 	).Children(func() {
 		face(color)
 		if l == Wide {
-			ui.Text(a.label(key)).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.SingleLine(true), style.MinWidth(0), color)
+			ui.Text(a.label(key)).Style(style.FontSize(font(16)), style.FontWeight(style.Semibold), listLabel(), style.MinWidth(0), color)
 		}
 	})
 }
 
 func (a *App) sidebarPlaylists() {
-	ui.Text(a.label("playlist.section")).Role(ui.RoleHeading).Style(style.FontSize(13), style.FontWeight(style.Semibold), style.TextColor(dimColor), style.Padding(20, 14, 4, 14))
+	ui.Text(a.label("playlist.section")).Role(ui.RoleHeading).Style(style.Wrap(true), style.FontSize(font(13)), style.FontWeight(style.Semibold), style.TextColor(dimColor), style.Padding(20, 14, 4, 14))
 	ui.For(a.store.Playlists.Get, func(playlist model.Playlist) string { return playlist.ID }, func(playlist model.Playlist) {
 		chosen := func() bool { return a.section.Get() == librarySection && a.library.playlist.Get() == playlist.ID }
 		ui.ButtonBase().Label(playlist.Name).AccessSelected(chosen).Style(
-			style.Width(style.Fill), style.Height(touch), style.NoShrink(true), style.Radius(12), style.PaddingX(14), style.Align(style.Center), style.Justify(style.Start),
+			style.Width(style.Fill), style.MinHeight(touch), style.PaddingY(6), style.NoShrink(true), style.Radius(12), style.PaddingX(14), style.Align(style.Center), style.Justify(style.Start),
 			style.Background(func() style.Color { return pick(chosen(), chosenColor, style.Transparent) }), style.Pressed(style.Opacity(0.7)),
 		).OnClick(func() {
 			a.library.showPlaylist(a.store, playlist.ID)
 			a.section.Set(librarySection)
 		}).Children(func() {
-			ui.Text(playlist.Name).Style(style.FontSize(15), style.SingleLine(true), style.MinWidth(0), style.TextColor(func() style.Color { return pick(chosen(), inkColor, sideColor) }))
+			ui.Text(playlist.Name).Style(style.FontSize(font(15)), listLabel(), style.MinWidth(0), style.TextColor(func() style.Color { return pick(chosen(), inkColor, sideColor) }))
 		})
 	})
 }

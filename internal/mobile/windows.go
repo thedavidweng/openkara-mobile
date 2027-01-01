@@ -34,15 +34,18 @@ type windows struct {
 	lyrics  *mygo.Window
 	opening bool
 	// playlist is the one open over the library, which the lyrics go over.
-	playlist *mygo.Window
+	playlist                           *mygo.Window
+	settingsPageWindow, sizePageWindow *mygo.Window
 }
 
 func Open(store *state.Store, interrupted bool) *mygo.Window {
 	w := &windows{}
 	followSystem(store)
+	followTextSize()
 	tablet := mygo.Screen.PrimaryDisplay().Label == "iPad"
 	w.app = newApp(store, tablet, w)
 	w.app.imp.attach()
+	w.app.drive.restore()
 	if interrupted {
 		w.app.imp.showInterrupted()
 	}
@@ -60,7 +63,11 @@ func Open(store *state.Store, interrupted bool) *mygo.Window {
 }
 
 func window(view func(), options *mygo.WindowOptions) *mygo.Window {
-	options.Content, options.BackgroundColor = ui.View(view), pageBackground
+	// Rebuild only the contents, keeping windows, navigation and app state.
+	options.Content = ui.View(func() {
+		ui.DynamicOn(currentType.Get, func(typography) { view() })
+	})
+	options.BackgroundColor = pageBackground
 	return mygo.NewWindow(*options)
 }
 
@@ -77,7 +84,7 @@ func (w *windows) openTabs() {
 					}
 				}
 			}()
-			ui.Effect(func() { visible <- a.imp.choice.Get() || a.imp.switcher.Get() })
+			ui.Effect(func() { visible <- a.imp.choice.Get() || a.imp.switcher.Get() || a.drive.panel.Get() })
 			ui.OnCleanup(func() { visible <- false; close(visible) })
 		}
 		a.libraryPage()
@@ -172,8 +179,11 @@ func (w *windows) closeLyrics() {
 }
 
 func (w *windows) openSettings() {
+	w.app.textDetail.Set(false)
 	title := func() string { return w.app.store.T("settings.title") }
 	page := w.push(title(), w.app.settingsPage, true)
+	w.settingsPageWindow = page
+	page.OnClosed(func() { w.settingsPageWindow = nil })
 	page.OnClosed(mygo.App.OnLocaleChanged(func(string) { page.SetTitle(title()) }))
 }
 
@@ -235,4 +245,27 @@ func followSystem(store *state.Store) {
 		store.ThemePreference.Set(config.ThemeSystem)
 	}
 	setAppearance(store.ThemePreference.Peek())
+}
+
+func (w *windows) openTypePage() {
+	parent := w.settingsPageWindow
+	if parent == nil || w.sizePageWindow != nil || w.opening {
+		return
+	}
+	w.opening = true
+	go func() {
+		if runtime.GOOS == "ios" {
+			_ = navbar.HideNext(context.Background())
+		}
+		mygo.RunOnMain(func() {
+			w.opening = false
+			if w.settingsPageWindow != parent {
+				return
+			}
+			page := window(w.app.typeDetailWindow, &mygo.WindowOptions{Title: w.app.text("mobile.textSize.title"), Hidden: true, HideTabsWhenPushed: true})
+			w.sizePageWindow = page
+			page.OnClosed(func() { w.sizePageWindow = nil })
+			parent.Push(page)
+		})
+	}()
 }

@@ -1,0 +1,6 @@
+{
+  "mobile": {
+    "id": "typeprefs",
+    "ios": {"sources": ["ios/*.swift"], "class": "TypePrefsPlugin"}
+  }
+}

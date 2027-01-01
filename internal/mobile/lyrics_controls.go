@@ -18,7 +18,7 @@ func (a *App) lyricControls(follow func()) {
 	ui.Column().Style(style.Width(style.Fill), style.NoShrink(true), style.Gap(18)).Children(func() {
 		ui.Show(func() bool { return follow != nil && a.timedLyrics() && scrolling() }, func() {
 			ui.ButtonBase().Label(a.label("lyrics.followPlaying")).Style(settingsRow(), style.Radius(14), style.Background(chosenColor), style.Pressed(style.Opacity(0.6))).OnClick(follow).Children(func() {
-				ui.Text(a.label("lyrics.followPlaying")).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true), style.MinWidth(0))
+				ui.Text(a.label("lyrics.followPlaying")).Style(style.FontSize(font(16)), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.Wrap(true), style.MinWidth(0))
 			})
 		})
 		a.pronunciationSwitch()
@@ -38,7 +38,7 @@ func (a *App) pronunciationSwitch() {
 	on := a.store.LyricsRomanization.Get
 	name := a.label("mobile.showPronunciation")
 	ui.ButtonBase().Role(ui.RoleSwitch).Label(name).Checked(on).Style(settingsRow(), style.PaddingX(0)).OnClick(a.store.ToggleLyricsRomanization).Children(func() {
-		ui.Text(name).Style(style.FontSize(16), style.TextColor(inkColor), style.MinWidth(0), style.Wrap(true))
+		ui.Text(name).Style(style.FontSize(font(16)), style.TextColor(inkColor), style.MinWidth(0), style.Wrap(true))
 		ui.Row().Style(style.Width(48), style.Height(28), style.Padding(2), style.NoShrink(true), style.Radius(14), style.Background(func() style.Color { return pick(on(), inkColor, chosenColor) })).Children(func() {
 			ui.Box().Style(style.Width(24), style.Height(24), style.Radius(12), style.Background(onInkColor), style.MarginLeft(func() float32 { return pick(on(), float32(20), 0) }))
 		})
@@ -47,7 +47,7 @@ func (a *App) pronunciationSwitch() {
 
 func (a *App) lyricGroup(key string, rows func()) {
 	ui.Column().Style(style.Width(style.Fill), style.Gap(8)).Children(func() {
-		ui.Text(a.label(key)).AccessHidden(true).Style(style.FontSize(13), style.TextColor(dimColor))
+		ui.Text(a.label(key)).AccessHidden(true).Style(style.FontSize(font(13)), style.TextColor(dimColor))
 		rows()
 	})
 }
@@ -55,16 +55,17 @@ func (a *App) lyricGroup(key string, rows func()) {
 func (a *App) lyricAlignment() {
 	const title = "mobile.lyricsAlignment"
 	a.lyricGroup(title, func() {
-		ui.Row().Role(ui.RoleRadioGroup).Label(a.label(title)).FocusGroup(ui.Horizontal).Style(style.Width(style.Fill), style.Gap(8)).Children(func() {
+		large := font(16) > 16
+		ui.Row().Role(ui.RoleRadioGroup).Label(a.label(title)).FocusGroup(pick(large, ui.Vertical, ui.Horizontal)).Style(style.Width(style.Fill), style.Gap(8), style.Wrap(true)).Children(func() {
 			for _, alignment := range []config.LyricsAlignment{config.LyricsAlignmentLeft, config.LyricsAlignmentCenter} {
 				label := a.label(pick(alignment == config.LyricsAlignmentLeft, "mobile.lyricsAlignLeft", "mobile.lyricsAlignCenter"))
 				selected := func() bool { return a.store.LyricsAlign.Get() == alignment }
-				ui.ButtonBase().Role(ui.RoleRadio).Label(label).Checked(selected).Style(style.Grow(1), style.Basis(style.Px(0)), style.MinWidth(0), style.MinHeight(touch), style.Radius(14), style.Justify(style.Center), style.Align(style.Center), style.Background(func() style.Color { return pick(selected(), inkColor, chosenColor) })).OnClick(func() {
+				ui.ButtonBase().Role(ui.RoleRadio).Label(label).Checked(selected).Style(style.Grow(1), style.Basis(pick(large, style.Fill, style.Px(0))), style.MinWidth(0), style.MinHeight(touch), style.Radius(14), style.Justify(style.Center), style.Align(style.Center), style.Background(func() style.Color { return pick(selected(), inkColor, chosenColor) })).OnClick(func() {
 					if !selected() {
 						a.store.ToggleLyricsAlignment()
 					}
 				}).Children(func() {
-					ui.Text(label).Style(style.FontSize(16), style.FontWeight(style.Semibold), style.MinWidth(0), style.SingleLine(true), style.TextColor(func() style.Color { return pick(selected(), onInkColor, inkColor) }))
+					ui.Text(label).Style(style.FontSize(font(16)), style.FontWeight(style.Semibold), style.MinWidth(0), style.Wrap(true), style.TextColor(func() style.Color { return pick(selected(), onInkColor, inkColor) }))
 				})
 			}
 		})
@@ -83,7 +84,7 @@ func (a *App) lyricStyles() {
 						a.store.SetLyricsStyle(id)
 					}
 				}).Children(func() {
-					ui.Text(label).Style(style.FontSize(16), style.TextColor(inkColor), style.MinWidth(0), style.Wrap(true), style.FontWeight(func() style.Weight { return pick(selected(), style.Semibold, style.Regular) }))
+					ui.Text(label).Style(style.FontSize(font(16)), style.TextColor(inkColor), style.MinWidth(0), style.Wrap(true), style.FontWeight(func() style.Weight { return pick(selected(), style.Semibold, style.Regular) }))
 					ui.Show(selected, func() { icon(uikit.IconCheck, 18, inkColor) })
 				})
 			}
@@ -148,17 +149,17 @@ func (a *App) lyricStep(title string, value func() string, resetShown func() boo
 			b.Disabled(c.end)
 		}
 	}
-	ui.Row().Role(ui.RoleGroup).Label(a.label(title)).Style(style.Width(style.Fill), style.MinHeight(52), style.Align(style.Center)).Children(func() {
-		ui.Column().Style(style.Grow(1), style.MinWidth(0)).Children(func() {
-			ui.Text(a.label(title)).AccessHidden(true).Style(style.FontSize(16), style.TextColor(inkColor), style.Wrap(true))
+	ui.Row().Role(ui.RoleGroup).Label(a.label(title)).Style(style.Width(style.Fill), style.MinHeight(52), style.Align(style.Center), style.Wrap(true), style.Justify(style.Center)).Children(func() {
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Basis(pick(font(16) > 16, style.Fill, style.Px(0)))).Children(func() {
+			ui.Text(a.label(title)).AccessHidden(true).Style(style.FontSize(font(16)), style.TextColor(inkColor), style.Wrap(true))
 			ui.Show(resetShown, func() {
-				ui.ButtonBase().Label(a.label(resetKey)).Style(style.Height(touch), style.Align(style.Center), style.Pressed(style.Opacity(0.6))).OnClick(reset).Children(func() {
-					ui.Text(a.label(resetKey)).Style(style.FontSize(15), style.TextColor(inkColor))
+				ui.ButtonBase().Label(a.label(resetKey)).Style(style.MinHeight(touch), style.Align(style.Center), style.Pressed(style.Opacity(0.6))).OnClick(reset).Children(func() {
+					ui.Text(a.label(resetKey)).Style(style.FontSize(font(15)), style.TextColor(inkColor))
 				})
 			})
 		})
 		button(less, minusIcon)
-		ui.Text(value).Role(ui.RoleStatus).Style(style.Width(64), style.TextAlign(style.Center), style.FontSize(16), style.FontFeatures("tnum"), style.FontWeight(style.Semibold), style.TextColor(inkColor))
+		ui.Text(value).Role(ui.RoleStatus).Style(style.Width(min(176, max(64, 4*font(16)))), style.Wrap(true), style.TextAlign(style.Center), style.FontSize(font(16)), style.FontFeatures("tnum"), style.FontWeight(style.Semibold), style.TextColor(inkColor))
 		button(more, plusIcon)
 	})
 }
