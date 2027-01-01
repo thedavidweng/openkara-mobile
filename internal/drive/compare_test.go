@@ -54,16 +54,22 @@ func TestCompareAllRetryAndVerify(t *testing.T) {
 			} else if size.Load() > 0 {
 				files = append(files, map[string]string{"name": snapshot, "id": "a", "version": fmt.Sprint(version.Load()), "modifiedTime": "2025-01-01T00:00:00Z"})
 			}
-			json.NewEncoder(w).Encode(map[string]any{"files": files, "nextPageToken": next})
+			if err := json.NewEncoder(w).Encode(map[string]any{"files": files, "nextPageToken": next}); err != nil {
+				t.Error(err)
+			}
 		case "/files/a":
 			downloadsA.Add(1)
-			w.Write(data)
+			if _, err := w.Write(data); err != nil {
+				t.Error(err)
+			}
 		case "/files/b":
 			if downloadsB.Add(1) == 1 {
 				w.WriteHeader(403)
 				return
 			}
-			w.Write(second)
+			if _, err := w.Write(second); err != nil {
+				t.Error(err)
+			}
 		default:
 			t.Error(r.URL.Path)
 			w.WriteHeader(404)
@@ -89,16 +95,16 @@ func TestCompareAllRetryAndVerify(t *testing.T) {
 	if err != nil || downloadsA.Load() != 1 || downloadsB.Load() != 2 || items[1].Err == nil || got[1].Partial || got[1].Same || !slices.Equal(got[1].Unique, []string{"Moon — Sky"}) || !slices.Equal(got[0].Unique, []string{"other"}) {
 		t.Fatal(got, err)
 	}
-	if err = c.VerifyChoice(ctx, "parent", got[0]); err != nil {
+	if err = c.VerifyChoice(ctx, "parent", &got[0]); err != nil {
 		t.Fatal(err)
 	}
 	version.Store(1)
-	if err = c.VerifyChoice(ctx, "parent", got[0]); err != ErrChanged {
+	if err = c.VerifyChoice(ctx, "parent", &got[0]); err != ErrChanged {
 		t.Fatal(err)
 	}
 	version.Store(0)
 	size.Store(1)
-	if err = c.VerifyChoice(ctx, "parent", got[0]); err != ErrChanged {
+	if err = c.VerifyChoice(ctx, "parent", &got[0]); err != ErrChanged {
 		t.Fatal(err)
 	}
 	single, err := c.CompareAll(ctx, "parent", root)
@@ -106,7 +112,7 @@ func TestCompareAllRetryAndVerify(t *testing.T) {
 		t.Fatal(single, err)
 	}
 	size.Store(2)
-	if err = c.VerifyChoice(ctx, "parent", single[0]); err != ErrChanged {
+	if err = c.VerifyChoice(ctx, "parent", &single[0]); err != ErrChanged {
 		t.Fatal(err)
 	}
 	size.Store(0)
@@ -157,29 +163,37 @@ func TestThreeSnapshotsAndSelectedMetadata(t *testing.T) {
 			fmt.Fprint(w, `{"files":[{"id":"c","name":"openkara.db","version":"2"},{"id":"a","name":"openkara.db","version":"4"},{"id":"b","name":"openkara.db","version":"3"}]}`)
 			return
 		}
-		w.Write(all[filepath.Base(r.URL.Path)])
+		if _, err := w.Write(all[filepath.Base(r.URL.Path)]); err != nil {
+			t.Error(err)
+		}
 	})
 	copies, err := c.CompareAll(t.Context(), "folder", t.TempDir())
 	if err != nil || len(copies) != 3 {
 		t.Fatal(err)
 	}
-	for i, v := range copies {
-		id := []string{"a", "b", "c"}[i]
-		if v.Err != nil || v.Count != 2 || !slices.Equal(v.Unique, []string{id}) {
-			t.Fatal(i, v.Err)
-		}
-		db, err := database(filepath.Join(v.Dir, snapshot), "ro")
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer db.Close()
-		l, err := db.GetLyrics(t.Context(), "id")
-		if err != nil || l == nil || l.LRC != id {
-			t.Fatal("lyrics mismatch", err)
-		}
-		st, err := db.GetStems(t.Context(), "id")
-		if err != nil || st == nil || st.AccompPath != "stems/"+id+"/mix" {
-			t.Fatal("stem mismatch", err)
-		}
+	for i := range copies {
+		checkCopy(t, &copies[i], []string{"a", "b", "c"}[i])
+	}
+}
+
+// checkCopy verifies one prepared copy in its own scope so the database
+// handle is closed before the next copy is inspected.
+func checkCopy(t *testing.T, v *Candidate, id string) {
+	t.Helper()
+	if v.Err != nil || v.Count != 2 || !slices.Equal(v.Unique, []string{id}) {
+		t.Fatal(id, v.Err)
+	}
+	db, err := database(filepath.Join(v.Dir, snapshot), "ro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	l, err := db.GetLyrics(t.Context(), "id")
+	if err != nil || l == nil || l.LRC != id {
+		t.Fatal("lyrics mismatch", err)
+	}
+	st, err := db.GetStems(t.Context(), "id")
+	if err != nil || st == nil || st.AccompPath != "stems/"+id+"/mix" {
+		t.Fatal("stem mismatch", err)
 	}
 }

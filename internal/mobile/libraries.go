@@ -96,8 +96,8 @@ func (m *imports) libraries() []model.RegisteredLibrary {
 		libs = m.app.store.Services.Config.Config().Libraries
 	}
 	if f := m.app.drive.selected.Get(); f.ID != "" {
-		for _, l := range libs {
-			if l.ID == driveID {
+		for i := range libs {
+			if libs[i].ID == driveID {
 				return libs
 			}
 		}

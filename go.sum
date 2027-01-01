@@ -67,6 +67,8 @@ github.com/thedavidweng/openkara v0.33.1-0.20261229234618-d0b02cfe8360 h1:W/3npP
 github.com/thedavidweng/openkara v0.33.1-0.20261229234618-d0b02cfe8360/go.mod h1:IVXm319RgeAh0saWzVPnrqmIKtXc0z8SGUg4y+EpnwY=
 github.com/thedavidweng/openkara v0.36.1-0.20270101113106-eecb27f2b6a3 h1:vH0fDp2DWSlhdpeXCw9e9JRCdaqhqcY6sk7Yp2chyT8=
 github.com/thedavidweng/openkara v0.36.1-0.20270101113106-eecb27f2b6a3/go.mod h1:7eLQC6V+8ngpO7iiHwKc3HFz1gYfef651+sWBADheko=
+github.com/thedavidweng/openkara v0.37.0 h1:T63sVRDxjM9ySd+kfpaN4eo9eb6YWkBvn/+DFXdmYuE=
+github.com/thedavidweng/openkara v0.37.0/go.mod h1:7eLQC6V+8ngpO7iiHwKc3HFz1gYfef651+sWBADheko=
 github.com/tphakala/go-aac v0.7.1 h1:/aspCjUIl+7i+Xs6K43Xm7P+yucn3V6WSvEbdzOyebU=
 github.com/tphakala/go-aac v0.7.1/go.mod h1:5BL5jIIhw7Q1R6Tl7mUOHSoEQeKG7EUVNAGYRIQ7xbg=
 github.com/tphakala/go-mp3 v0.4.0 h1:HkmzzKnAbE1HHHXCnt+oz8i3qgvv/lLSXdfaSgBKye4=

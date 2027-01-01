@@ -35,7 +35,7 @@ func ClearDriveCache(data string) error {
 		return err
 	}
 	if slices.ContainsFunc(cfg.Config().Libraries, func(l model.RegisteredLibrary) bool { return l.ID == driveID }) {
-		if err = cfg.Update(removeSnapshot); err != nil {
+		if err := cfg.Update(removeSnapshot); err != nil {
 			return err
 		}
 	}
@@ -110,9 +110,9 @@ func (d *driveUI) activateChoice(f drive.Folder, dir string, remember func()) {
 			d.files.Lock()
 			defer d.files.Unlock()
 			before := cfg.Config()
-			for _, l := range before.Libraries {
-				if l.ID == driveID {
-					old = l.RootPath
+			for i := range before.Libraries {
+				if before.Libraries[i].ID == driveID {
+					old = before.Libraries[i].RootPath
 				}
 			}
 			if err := cfg.Update(func(c *config.AppConfig) {
@@ -135,7 +135,7 @@ func (d *driveUI) activateChoice(f drive.Folder, dir string, remember func()) {
 		m.post(func() {
 			m.busy.Set(false)
 			if err != nil {
-				d.show(drivePage{problem: driveProblem(err), retry: func() { d.open([]drive.Folder{f}) }})
+				d.show(&drivePage{problem: driveProblem(err), retry: func() { d.open([]drive.Folder{f}) }})
 				return
 			}
 			d.remember(f)
@@ -164,7 +164,7 @@ func (d *driveUI) forget() {
 	m.busy.Set(true)
 	wasActive := d.active()
 	def := m.defaultLib()
-	d.show(drivePage{loading: "disconnecting"})
+	d.show(&drivePage{loading: "disconnecting"})
 	go func() {
 		d.files.Lock()
 		err := m.session.Run(m.dataDir(), false, func() error {
@@ -203,7 +203,7 @@ func (d *driveUI) forget() {
 				d.app.store.RefreshLibrary()
 			}
 			if err != nil {
-				d.show(drivePage{problem: driveProblem(err), retry: d.forget})
+				d.show(&drivePage{problem: driveProblem(err), retry: d.forget})
 			}
 		})
 	}()

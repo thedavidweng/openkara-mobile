@@ -43,7 +43,9 @@ func TestFolders(t *testing.T) {
 		if v.Get("pageToken") == next {
 			id, next = "A", ""
 		}
-		json.NewEncoder(w).Encode(map[string]any{"nextPageToken": next, "files": []map[string]string{{"id": id, "name": "Twins", "mimeType": folderMIME}}})
+		if err := json.NewEncoder(w).Encode(map[string]any{"nextPageToken": next, "files": []map[string]string{{"id": id, "name": "Twins", "mimeType": folderMIME}}}); err != nil {
+			t.Error(err)
+		}
 	})
 	got, err := c.Folders(t.Context(), "")
 	if err != nil || len(got) != 2 || got[0] != (Folder{"A", "Twins"}) || got[1].ID != "B" {
@@ -85,11 +87,15 @@ func TestDesktop(t *testing.T) {
 				if f.body == "" {
 					mime = folderMIME
 				}
-				json.NewEncoder(w).Encode(map[string]any{"files": []map[string]string{{"id": f.id, "name": f.name, "mimeType": mime}}})
+				if err := json.NewEncoder(w).Encode(map[string]any{"files": []map[string]string{{"id": f.id, "name": f.name, "mimeType": mime}}}); err != nil {
+					t.Error(err)
+				}
 				return
 			}
 			if r.URL.Path == "/files/"+f.id && r.URL.Query().Get("alt") == "media" {
-				io.WriteString(w, f.body)
+				if _, err := io.WriteString(w, f.body); err != nil {
+					t.Error(err)
+				}
 				return
 			}
 		}
@@ -147,7 +153,9 @@ func TestErrors(t *testing.T) {
 		t.Fatal(err)
 	}
 	c = fixture(t, func(w http.ResponseWriter, r *http.Request) {
-		io.WriteString(w, `{"files":[{"id":"one","name":"openkara.db"},{"id":"two","name":"openkara.db"}]}`)
+		if _, err := io.WriteString(w, `{"files":[{"id":"one","name":"openkara.db"},{"id":"two","name":"openkara.db"}]}`); err != nil {
+			t.Error(err)
+		}
 	})
 	if err := c.Open(t.Context(), "selected", t.TempDir()); err != ErrNotLibrary {
 		t.Fatal(err)

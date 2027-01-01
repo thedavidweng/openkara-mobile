@@ -17,15 +17,15 @@ import (
 )
 
 var (
-	ErrOffline    = errors.New("Drive unavailable")
-	ErrForbidden  = errors.New("Drive access denied")
+	ErrOffline    = errors.New("drive unavailable")
+	ErrForbidden  = errors.New("drive access denied")
 	ErrNotLibrary = errors.New("not a supported OpenKara library")
-	ErrMissing    = errors.New("Drive item unavailable")
+	ErrMissing    = errors.New("drive item unavailable")
 	ErrNoDatabase = fmt.Errorf("%w: missing openkara.db", ErrNotLibrary)
 	ErrUnreadable = fmt.Errorf("%w: cannot read database", ErrNotLibrary)
 	ErrVersion    = fmt.Errorf("%w: newer database", ErrNotLibrary)
 	errNoEntry    = fmt.Errorf("%w: no directory entry", ErrMissing)
-	errLimit      = errors.New("Drive response exceeds limit")
+	errLimit      = errors.New("drive response exceeds limit")
 )
 
 const folderMIME = "application/vnd.google-apps.folder"
@@ -45,7 +45,7 @@ func New(token func(context.Context) (string, error)) *Client {
 }
 
 func (c *Client) get(ctx context.Context, suffix string, limit int64, dst io.Writer) error {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base+suffix, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.base+suffix, http.NoBody)
 	if err != nil {
 		return ErrMissing
 	}

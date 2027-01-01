@@ -16,13 +16,13 @@ import (
 	"github.com/thedavidweng/openkara/mobile/internal/driveauth"
 )
 
-func driveApp(t *testing.T) (*App, func()) {
+func driveApp(t *testing.T) (app *App, cleanup func()) {
 	t.Helper()
 	t.Setenv("TMPDIR", t.TempDir())
-	a := newApp(newStore(t), false, &fakeHost{})
+	app = newApp(newStore(t), false, &fakeHost{})
 	posts := make(chan func(), 10)
-	a.imp.post = func(fn func()) { posts <- fn }
-	return a, func() {
+	app.imp.post = func(fn func()) { posts <- fn }
+	return app, func() {
 		t.Helper()
 		select {
 		case fn := <-posts:
@@ -64,7 +64,7 @@ func TestDriveFoldersSelectByID(t *testing.T) {
 	d := a.drive
 	d.driveReader = driveFolders{requested: requests}
 	d.connected = true
-	d.show(drivePage{folders: []drive.Folder{{ID: "first", Name: "Music"}, {ID: "second", Name: "Music"}}})
+	d.show(&drivePage{folders: []drive.Folder{{ID: "first", Name: "Music"}, {ID: "second", Name: "Music"}}})
 	viewer := ui.NewTester(a.libraryPage, 390, 844)
 	defer viewer.Close()
 	viewer.Advance(time.Second)
@@ -89,7 +89,7 @@ func TestDriveStaleCompletion(t *testing.T) {
 	d := a.drive
 	finish := make(chan struct{})
 	success, discard := 0, 0
-	d.run(drivePage{}, func(context.Context) error { <-finish; return nil }, func() { success++ }, func() { discard++ })
+	d.run(&drivePage{}, func(context.Context) error { <-finish; return nil }, func() { success++ }, func() { discard++ })
 	d.close()
 	d.start()
 	close(finish)

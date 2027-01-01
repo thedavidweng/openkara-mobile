@@ -14,7 +14,7 @@ import (
 	libcompare "github.com/thedavidweng/openkara/internal/snapshot"
 )
 
-var ErrChanged = errors.New("Drive database selection changed")
+var ErrChanged = errors.New("drive database selection changed")
 
 type driveFile struct {
 	ID, Name, MimeType, Version string
@@ -67,7 +67,7 @@ func (c *Client) CompareAll(ctx context.Context, folderID, dir string) ([]Candid
 	if len(files) == 0 {
 		return nil, ErrNoDatabase
 	}
-	if err = os.MkdirAll(dir, 0o700); err != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, err
 	}
 	candidates := make([]Candidate, len(files))
@@ -110,8 +110,9 @@ func (c *Client) RetryCopy(ctx context.Context, folderID, root string, items []C
 	if len(files) != len(items) {
 		return nil, ErrChanged
 	}
-	for i, f := range files {
-		if items[i].ID != f.ID || len(items[i].files) != len(files) || i != index && !f.sameRevision(items[i].files[i]) {
+	for i := range files {
+		f := &files[i]
+		if items[i].ID != f.ID || len(items[i].files) != len(files) || i != index && !f.sameRevision(&items[i].files[i]) {
 			return nil, ErrChanged
 		}
 	}
@@ -127,7 +128,7 @@ func (c *Client) RetryCopy(ctx context.Context, folderID, root string, items []C
 	return out, nil
 }
 
-func (f driveFile) sameRevision(old driveFile) bool {
+func (f *driveFile) sameRevision(old *driveFile) bool {
 	return f.ID == old.ID && f.Version == old.Version && f.ModifiedTime.Equal(old.ModifiedTime) && (f.Version != "" || !f.ModifiedTime.IsZero())
 }
 
@@ -139,7 +140,8 @@ func compareTitles(items []Candidate) {
 	shared := make([]libcompare.Candidate, len(items))
 	songs := make([]libcompare.SongSet, len(items))
 	partial := false
-	for i, item := range items {
+	for i := range items {
+		item := &items[i]
 		shared[i] = libcompare.Candidate{ID: item.ID, Count: item.Count}
 		if item.Err != nil {
 			partial = true
@@ -167,7 +169,7 @@ func readTitles(ctx context.Context, dir string) (map[string]string, error) {
 // VerifyChoice reports whether the chosen copy is still the copy that was
 // compared. It fails when the folder gained or lost copies, when a copy was
 // replaced by a new version, or when the chosen copy itself is gone.
-func (c *Client) VerifyChoice(ctx context.Context, folderID string, candidate Candidate) error {
+func (c *Client) VerifyChoice(ctx context.Context, folderID string, candidate *Candidate) error {
 	if candidate.Err != nil {
 		return candidate.Err
 	}
@@ -179,8 +181,9 @@ func (c *Client) VerifyChoice(ctx context.Context, folderID string, candidate Ca
 		return ErrChanged
 	}
 	found := false
-	for i, f := range files {
-		old := candidate.files[i]
+	for i := range files {
+		f := &files[i]
+		old := &candidate.files[i]
 		if f.ID != old.ID || f.Version != old.Version || !f.ModifiedTime.Equal(old.ModifiedTime) {
 			return ErrChanged
 		}

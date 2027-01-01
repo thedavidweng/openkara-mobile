@@ -91,7 +91,7 @@ func (d *driveUI) stop() {
 
 func (d *driveUI) close() { d.stop(); d.panel.Set(false) }
 
-func (d *driveUI) show(page drivePage) { d.page.Set(page); d.panel.Set(true) }
+func (d *driveUI) show(page *drivePage) { d.page.Set(*page); d.panel.Set(true) }
 
 func (d *driveUI) start() {
 	d.app.imp.closeChoice()
@@ -100,12 +100,12 @@ func (d *driveUI) start() {
 		d.list(nil)
 		return
 	}
-	d.show(drivePage{})
+	d.show(&drivePage{})
 }
 
 // Only the currently visible operation may commit results. UI state is
 // touched exclusively on the main thread, including stale-result disposal.
-func (d *driveUI) run(page drivePage, work func(context.Context) error, success, discard func()) {
+func (d *driveUI) run(page *drivePage, work func(context.Context) error, success, discard func()) {
 	d.stop()
 	ctx, cancel := context.WithCancel(context.Background())
 	d.cancel = cancel
@@ -128,7 +128,7 @@ func (d *driveUI) run(page drivePage, work func(context.Context) error, success,
 					d.close()
 					return
 				}
-				d.page.Set(page)
+				d.page.Set(*page)
 				return
 			}
 			success()
@@ -137,7 +137,7 @@ func (d *driveUI) run(page drivePage, work func(context.Context) error, success,
 }
 
 func (d *driveUI) connect() {
-	d.run(drivePage{loading: "connecting", retry: d.connect}, d.authorize, func() { d.connected = true; d.remember(d.selected.Peek()); d.list(nil) }, nil)
+	d.run(&drivePage{loading: "connecting", retry: d.connect}, d.authorize, func() { d.connected = true; d.remember(d.selected.Peek()); d.list(nil) }, nil)
 }
 
 func (d *driveUI) list(path []drive.Folder) {
@@ -146,11 +146,11 @@ func (d *driveUI) list(path []drive.Folder) {
 	if len(path) > 0 {
 		parent = path[len(path)-1].ID
 	}
-	d.run(drivePage{path: path, loading: "loading", retry: func() { d.list(path) }}, func(ctx context.Context) error {
+	d.run(&drivePage{path: path, loading: "loading", retry: func() { d.list(path) }}, func(ctx context.Context) error {
 		var err error
 		folders, err = d.Folders(ctx, parent)
 		return err
-	}, func() { d.show(drivePage{path: path, folders: folders}) }, nil)
+	}, func() { d.show(&drivePage{path: path, folders: folders}) }, nil)
 }
 
 func (d *driveUI) open(path []drive.Folder) { d.openMode(path, false) }
@@ -160,7 +160,7 @@ func (d *driveUI) openMode(path []drive.Folder, force bool) {
 
 	f := path[len(path)-1]
 	var dir string
-	d.run(drivePage{loading: "opening", path: path, retry: func() { d.open(path) }}, func(ctx context.Context) error {
+	d.run(&drivePage{loading: "opening", path: path, retry: func() { d.open(path) }}, func(ctx context.Context) error {
 		d.files.Lock()
 		defer d.files.Unlock()
 		if err := ctx.Err(); err != nil {
@@ -178,7 +178,7 @@ func (d *driveUI) openMode(path []drive.Folder, force bool) {
 			cmp, auto, err = d.compare(ctx, reader, path, dir, force)
 			return err
 		}
-		if err = d.Open(ctx, f.ID, dir); err != nil {
+		if err := d.Open(ctx, f.ID, dir); err != nil {
 			return err
 		}
 		return snapshotLyrics(ctx, dir)
@@ -191,7 +191,7 @@ func (d *driveUI) openMode(path []drive.Folder, force bool) {
 			d.useCopy(cmp, auto)
 			return
 		}
-		d.show(drivePage{path: path, comparison: cmp})
+		d.show(&drivePage{path: path, comparison: cmp})
 	}, func() {
 		if dir != "" {
 			go os.RemoveAll(dir)
@@ -206,7 +206,7 @@ func (d *driveUI) prepare(song *model.Song, queue, lyrics bool) {
 	if dir == "" || f.ID == "" {
 		return
 	}
-	d.run(drivePage{loading: "preparing", title: a.title(song), retry: func() { d.prepare(song, queue, lyrics) }}, func(ctx context.Context) error {
+	d.run(&drivePage{loading: "preparing", title: a.title(song), retry: func() { d.prepare(song, queue, lyrics) }}, func(ctx context.Context) error {
 		d.files.Lock()
 		defer d.files.Unlock()
 		if err := ctx.Err(); err != nil {

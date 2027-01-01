@@ -15,7 +15,7 @@ import (
 type comparisonReader interface {
 	Account(context.Context) (string, error)
 	CompareAll(context.Context, string, string) ([]drive.Candidate, error)
-	VerifyChoice(context.Context, string, drive.Candidate) error
+	VerifyChoice(context.Context, string, *drive.Candidate) error
 }
 type copyRecord struct {
 	Selected string
@@ -32,8 +32,8 @@ type comparison struct {
 
 func (c *comparison) ids() []string {
 	ids := make([]string, len(c.items))
-	for i, item := range c.items {
-		ids[i] = item.ID
+	for i := range c.items {
+		ids[i] = c.items[i].ID
 	}
 	slices.Sort(ids)
 	return ids
@@ -52,7 +52,8 @@ func (c *comparison) autoIndex(force bool) int {
 	}
 	var r copyRecord
 	if json.Unmarshal(b, &r) == nil && slices.Equal(r.IDs, c.ids()) {
-		for i, item := range c.items {
+		for i := range c.items {
+			item := &c.items[i]
 			if item.ID == r.Selected {
 				if item.Err == nil {
 					return i
@@ -106,10 +107,10 @@ func (d *driveUI) useCopy(c *comparison, index int) {
 	if index < 0 || index >= len(c.items) || c.items[index].Err != nil {
 		return
 	}
-	item := c.items[index]
+	item := &c.items[index]
 	folder := c.path[len(c.path)-1]
 	var dest string
-	d.run(drivePage{path: c.path, loading: "opening", retry: func() { d.openMode(c.path, true) }}, func(ctx context.Context) error {
+	d.run(&drivePage{path: c.path, loading: "opening", retry: func() { d.openMode(c.path, true) }}, func(ctx context.Context) error {
 		d.files.Lock()
 		defer d.files.Unlock()
 		defer os.RemoveAll(c.root)
@@ -120,17 +121,17 @@ func (d *driveUI) useCopy(c *comparison, index int) {
 		if account != c.account {
 			return drive.ErrChanged
 		}
-		if err = c.reader.VerifyChoice(ctx, folder.ID, item); err != nil {
+		if err := c.reader.VerifyChoice(ctx, folder.ID, item); err != nil {
 			return err
 		}
-		if err = snapshotLyrics(ctx, item.Dir); err != nil {
+		if err := snapshotLyrics(ctx, item.Dir); err != nil {
 			return err
 		}
 		dest, err = os.MkdirTemp(driveCache(), "snapshot-")
 		if err != nil {
 			return err
 		}
-		if err = os.Remove(dest); err != nil {
+		if err := os.Remove(dest); err != nil {
 			return err
 		}
 		return os.Rename(item.Dir, dest)
@@ -153,7 +154,7 @@ func (d *driveUI) retryCopy(c *comparison, index, selected int) {
 		return
 	}
 	var items []drive.Candidate
-	d.run(drivePage{path: c.path, loading: "opening", retry: func() { d.openMode(c.path, true) }}, func(ctx context.Context) error {
+	d.run(&drivePage{path: c.path, loading: "opening", retry: func() { d.openMode(c.path, true) }}, func(ctx context.Context) error {
 		d.files.Lock()
 		defer d.files.Unlock()
 		account, err := c.reader.Account(ctx)
@@ -170,8 +171,8 @@ func (d *driveUI) retryCopy(c *comparison, index, selected int) {
 		if len(items) != len(c.items) {
 			return drive.ErrChanged
 		}
-		for i, v := range items {
-			if v.ID != c.items[i].ID {
+		for i := range items {
+			if items[i].ID != c.items[i].ID {
 				return drive.ErrChanged
 			}
 		}
@@ -180,6 +181,6 @@ func (d *driveUI) retryCopy(c *comparison, index, selected int) {
 		c.items = items
 		c.initial = selected
 		c.same = items[0].Same
-		d.show(drivePage{path: c.path, comparison: c})
+		d.show(&drivePage{path: c.path, comparison: c})
 	}, func() { go os.RemoveAll(c.root) })
 }

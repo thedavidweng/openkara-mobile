@@ -61,7 +61,7 @@ func (d *driveUI) sheet() {
 								})
 							}
 						})
-						d.body(page)
+						d.body(&page)
 					})
 				})
 			})
@@ -69,7 +69,7 @@ func (d *driveUI) sheet() {
 	})
 }
 
-func (d *driveUI) body(p drivePage) {
+func (d *driveUI) body(p *drivePage) {
 	switch {
 	case p.loading != "":
 		label := replaceTitle(d.text(p.loading), p.title)

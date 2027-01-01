@@ -13,8 +13,8 @@ import (
 func (d *driveUI) compareBody(c *comparison) {
 	sel := ui.NewSignal(c.initial)
 	failed := 0
-	for _, v := range c.items {
-		if v.Err != nil {
+	for i := range c.items {
+		if c.items[i].Err != nil {
 			failed++
 		}
 	}

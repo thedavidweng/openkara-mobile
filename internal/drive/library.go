@@ -93,7 +93,7 @@ func safe(p *string, dirs ...string) bool {
 	return false
 }
 
-func stemPaths(s cache.StemCacheEntry) []*string {
+func stemPaths(s *cache.StemCacheEntry) []*string {
 	return []*string{&s.VocalsPath, &s.AccompPath, s.DrumsPath, s.BassPath, s.OtherPath}
 }
 
@@ -129,7 +129,7 @@ func validate(ctx context.Context, path string) error {
  SELECT song_hash,origin,language,position FROM song_languages LIMIT 0`); err != nil {
 			return err
 		}
-	} else if err = db.Migrate(ctx); err != nil {
+	} else if err := db.Migrate(ctx); err != nil {
 		return err
 	}
 	if _, err = db.GetSong(ctx, ""); err != nil {
@@ -139,7 +139,8 @@ func validate(ctx context.Context, path string) error {
 	if err != nil {
 		return err
 	}
-	for _, s := range songs {
+	for i := range songs {
+		s := &songs[i]
 		if !fs.ValidPath(s.Hash) || s.Hash == "." || strings.ContainsAny(s.Hash, "/\\\x00") || !safe(s.FilePath, "media", "media-g") || !safe(s.CdgPath, "media-g") || !safe(s.ArtworkThumbPath, "artwork") || !safe(&s.ArtworkPreviewPath, "artwork") {
 			return ErrNotLibrary
 		}
@@ -148,8 +149,8 @@ func validate(ctx context.Context, path string) error {
 	if err != nil {
 		return err
 	}
-	for _, s := range stems {
-		for _, p := range stemPaths(s) {
+	for i := range stems {
+		for _, p := range stemPaths(&stems[i]) {
 			if !safe(p, "stems") {
 				return ErrNotLibrary
 			}
@@ -187,18 +188,18 @@ func (c *Client) Prepare(ctx context.Context, folderID, dir, songID string) erro
 	}
 	for _, p := range []*string{song.FilePath, song.CdgPath} {
 		if p != nil && *p != "" {
-			if err = c.asset(ctx, folderID, root, *p); err != nil {
+			if err := c.asset(ctx, folderID, root, *p); err != nil {
 				return err
 			}
 		}
 	}
 	if stems != nil {
-		for _, p := range stemPaths(*stems) {
+		for _, p := range stemPaths(stems) {
 			if !safe(p, "stems") {
 				return ErrNotLibrary
 			}
 			if p != nil && *p != "" {
-				if err = c.asset(ctx, folderID, root, *p); err != nil && !errors.Is(err, ErrMissing) {
+				if err := c.asset(ctx, folderID, root, *p); err != nil && !errors.Is(err, ErrMissing) {
 					return err
 				}
 			}
@@ -224,7 +225,7 @@ func (c *Client) asset(ctx context.Context, id string, root *os.Root, path strin
 	if closeErr != nil {
 		return closeErr
 	}
-	if err = root.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+	if err := root.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}
 	return root.Rename(filepath.Base(f.Name()), path)
