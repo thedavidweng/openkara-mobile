@@ -153,14 +153,15 @@ func (a *App) factRow(key, value string) {
 }
 
 func (a *App) settingsLink(title, detail, link string, action func()) {
-	failed := ui.NewSignal(false)
+	showPath := ui.NewSignal(false)
 	ui.ButtonBase().Label(title).Value(detail).Style(settingsRow(), style.Pressed(style.Opacity(.6))).OnClick(func() {
 		if action != nil {
 			action()
 			return
 		}
-		failed.Set(false)
-		openSettingsLink(link, func() { failed.Set(true) })
+		// iOS can accept the URL but open only the Settings root. Keep the path visible on return.
+		showPath.Set(link == "")
+		openSettingsLink(link, func() { showPath.Set(true) })
 	}).Children(func() {
 		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
 			settingsText(title, inkColor)
@@ -170,12 +171,20 @@ func (a *App) settingsLink(title, detail, link string, action func()) {
 		})
 		icon(uikit.IconChevronRight, 16, dimColor).Style(style.NoShrink(true))
 	})
-	ui.Show(failed.Get, func() {
+	ui.Show(showPath.Get, func() {
 		hint := link
 		if hint == "" {
-			hint = a.text("mobile.preferences.system") + " → OpenKara → " + a.text("settings.language.label")
+			hint = a.text("mobile.preferences.system") + " → App → OpenKara → " + a.text("settings.language.label")
+			switch a.store.Locale.Get() {
+			case "zh-CN":
+				hint = "请到「设置」→ App → OpenKara → 首选语言修改"
+			case "zh-TW":
+				hint = "請到「設定」→ App → OpenKara → 偏好語言修改"
+			case "en":
+				hint = "Settings → Apps → OpenKara → Preferred Language"
+			}
 		}
-		settingsText(hint, dimColor)
+		ui.Text(hint).Style(settingsFont(14), style.TextColor(dimColor), style.Padding(12, 16), style.Wrap(true), style.MaxWidth(style.Fill))
 	})
 }
 
