@@ -19,6 +19,11 @@ export default {
     backgroundModes: ["audio"],
     infoPlist: {
       ...driveConfig,
+      CFBundleLocalizations: [
+        "en", "de", "es", "fr", "id", "it", "ja", "ko", "nl", "pl",
+        "pt-BR", "ru", "th", "tr", "vi", "zh-Hans", "zh-Hant",
+      ],
+      UIPrefersShowingLanguageSettings: true,
       NSLocalNetworkUsageDescription: "Lets people nearby request songs from their phones.",
     },
   },
