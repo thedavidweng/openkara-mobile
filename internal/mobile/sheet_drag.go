@@ -47,9 +47,14 @@ func sheetShouldDismiss(offset, panelHeight, velocity float32) bool {
 }
 
 // sheetSpring is the animation the panel springs back with.
+//
+// The spec's damping 0.82 and response 0.38 are SwiftUI's damping fraction
+// and response. MyGo's spring takes a duration and a bounce, where the
+// bounce gives the damping ratio as 1 - Bounce, so a damping fraction of
+// 0.82 is a bounce of 0.18.
 func sheetSpring() ui.Animation {
 	return ui.Animation{Spring: ui.SpringOptions{
-		Damping:  sheetSpringDamping,
+		Bounce:   1 - sheetSpringDamping,
 		Duration: time.Duration(sheetSpringResponse * float64(time.Second)),
 	}}
 }
