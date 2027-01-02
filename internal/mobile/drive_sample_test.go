@@ -12,6 +12,7 @@ import (
 	core "github.com/thedavidweng/openkara/internal/app"
 	"github.com/thedavidweng/openkara/internal/audio"
 	"github.com/thedavidweng/openkara/internal/cache"
+	"github.com/thedavidweng/openkara/internal/credentials"
 	"github.com/thedavidweng/openkara/internal/ui/state"
 	"github.com/thedavidweng/openkara/mobile/internal/drive"
 )
@@ -30,7 +31,7 @@ func TestDriveFixtureOnDemandPlayback(t *testing.T) {
 		t.Fatal(err)
 	}
 	factory, players := audio.NewHeadlessPlayerFactory()
-	rt, err := core.NewRuntime(ctx, core.RuntimeOptions{AppDataDir: data, LibraryRoot: dir, PlayerFactory: factory})
+	rt, err := core.NewRuntime(ctx, core.RuntimeOptions{Credentials: credentials.NewMemoryStore(), AppDataDir: data, LibraryRoot: dir, PlayerFactory: factory})
 	if err != nil {
 		t.Fatal(err)
 	}

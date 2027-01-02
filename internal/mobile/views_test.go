@@ -12,6 +12,7 @@ import (
 
 	core "github.com/thedavidweng/openkara/internal/app"
 	"github.com/thedavidweng/openkara/internal/config"
+	"github.com/thedavidweng/openkara/internal/credentials"
 	"github.com/thedavidweng/openkara/internal/model"
 	"github.com/thedavidweng/openkara/internal/ui/state"
 )
@@ -19,7 +20,7 @@ import (
 func newStore(t *testing.T) *state.Store {
 	t.Helper()
 	dir := t.TempDir()
-	runtime, err := core.NewRuntime(context.Background(), core.RuntimeOptions{AppDataDir: dir, LibraryRoot: dir + "/library"})
+	runtime, err := core.NewRuntime(context.Background(), core.RuntimeOptions{Credentials: credentials.NewMemoryStore(), AppDataDir: dir, LibraryRoot: dir + "/library"})
 	if err != nil {
 		t.Fatal(err)
 	}
