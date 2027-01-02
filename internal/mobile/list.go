@@ -129,8 +129,7 @@ func (a *App) header(l *songList, look *listLook) {
 
 func (a *App) titleRow(l *songList, look *listLook, title func() string) {
 	size := font(28)
-	// Reserve the switcher before wrapping the two actions together. At 320pt:
-	// 20 + 136 + 8 + 84 + 8 + 44 + 20.
+	// Keep the two actions together when the title needs a separate line.
 	flow := style.Of(style.Wrap(true), style.Align(style.Center), style.Justify(style.End))
 	if enlargedText() {
 		flow = style.Of(style.Direction(style.Vertical), style.Align(style.End))
@@ -160,9 +159,10 @@ func (a *App) titleRow(l *songList, look *listLook, title func() string) {
 				if look.layout != Phone {
 					return
 				}
-				button := iconButton(a.label("settings.title"), touch, func() {
-					uikit.SvgIcon(gearIcon, 22).Style(style.TextColor(inkColor))
-				}, style.Background(fieldColor))
+				label := a.label("settings.title")
+				button := ui.ButtonBase().Label(label).Style(style.MinHeight(touch), style.PaddingX(16), style.PaddingY(6), style.Radius(22), style.Background(fieldColor), style.Align(style.Center), style.Justify(style.Center), style.Pressed(style.Opacity(.6))).Children(func() {
+					ui.Text(label).Style(style.FontSize(font(17)), style.FontWeight(style.Semibold), style.TextColor(inkColor), style.MinWidth(0), style.Wrap(true))
+				})
 				a.settingsButton(button)
 			})
 		})

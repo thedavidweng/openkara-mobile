@@ -1,7 +1,7 @@
 package mobile
 
 /*
-#cgo CFLAGS: -x objective-c
+#cgo CFLAGS: -x objective-c -fblocks
 #cgo LDFLAGS: -framework Foundation -framework UIKit
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -15,14 +15,17 @@ static char *preferredLocalization(void) {
     }
 }
 
-static void openAppSettings(void) {
-    NSURL *url = [NSURL URLWithString:UIApplicationOpenSettingsURLString];
-    [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
+extern void settingsOpened(uintptr_t handle, int ok);
+
+static void openAppSettings(uintptr_t handle, const char *path) {
+    NSURL *url = [NSURL URLWithString:path ? [NSString stringWithUTF8String:path] : UIApplicationOpenSettingsURLString];
+    [UIApplication.sharedApplication openURL:url options:@{} completionHandler:^(BOOL ok) { settingsOpened(handle, ok); }];
 }
 */
 import "C"
 
 import (
+	"runtime/cgo"
 	"unsafe"
 
 	"github.com/egoist/mygo"
@@ -45,6 +48,22 @@ func followLanguage(codes []string, speak func(string)) {
 	speak(code)
 }
 
-func openLanguageSettings() {
-	mygo.RunOnMain(func() { C.openAppSettings() })
+func openSettingsLink(link string, failure func()) {
+	mygo.RunOnMain(func() {
+		var p *C.char
+		if link != "" {
+			p = C.CString(link)
+			defer C.free(unsafe.Pointer(p))
+		}
+		C.openAppSettings(C.uintptr_t(cgo.NewHandle(failure)), p)
+	})
+}
+
+//export settingsOpened
+func settingsOpened(id C.uintptr_t, ok C.int) {
+	h := cgo.Handle(id)
+	defer h.Delete()
+	if ok == 0 {
+		mygo.RunOnMain(h.Value().(func()))
+	}
 }

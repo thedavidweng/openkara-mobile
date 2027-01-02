@@ -12,7 +12,7 @@ export default {
   version: "1.0", // x-release-please-version
   icon: "resources/icons/icon-ios-1024.png",
   ios: {
-    buildNumber: "2",
+    buildNumber: "5",
     darkIcon: "resources/icons/icon-ios-dark-1024.png",
     tintedIcon: "resources/icons/icon-ios-tinted-1024.png",
     minimumSystemVersion: "17.0",

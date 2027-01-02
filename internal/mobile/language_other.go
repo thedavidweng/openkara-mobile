@@ -9,4 +9,4 @@ func followLanguage(_ []string, speak func(string)) {
 	mygo.App.OnLocaleChanged(speak)
 }
 
-func openLanguageSettings() {}
+func openSettingsLink(_ string, failure func()) { failure() }

@@ -1,6 +1,14 @@
 {
   "de": {
     "mobile": {
+      "preferences": {
+        "change": "In Einstellungen ändern",
+        "system": "Einstellungen",
+        "privacy": "Datenschutz",
+        "support": "Support",
+        "about": "Über OpenKara",
+        "build": "Build"
+      },
       "tab": {
         "online": "Online",
         "room": "Raum"
@@ -156,6 +164,14 @@
   },
   "en": {
     "mobile": {
+      "preferences": {
+        "change": "Change in Settings",
+        "system": "Settings",
+        "privacy": "Privacy Policy",
+        "support": "Support",
+        "about": "About OpenKara",
+        "build": "Build"
+      },
       "tab": {
         "online": "Online",
         "room": "Room"
@@ -311,6 +327,14 @@
   },
   "es": {
     "mobile": {
+      "preferences": {
+        "change": "Cambiar en Ajustes",
+        "system": "Ajustes",
+        "privacy": "Política de privacidad",
+        "support": "Ayuda",
+        "about": "Acerca de OpenKara",
+        "build": "Compilación"
+      },
       "tab": {
         "online": "En línea",
         "room": "Sala"
@@ -471,6 +495,14 @@
   },
   "fr": {
     "mobile": {
+      "preferences": {
+        "change": "Modifier dans Réglages",
+        "system": "Réglages",
+        "privacy": "Politique de confidentialité",
+        "support": "Assistance",
+        "about": "À propos d’OpenKara",
+        "build": "Build"
+      },
       "tab": {
         "online": "En ligne",
         "room": "Salle"
@@ -631,6 +663,14 @@
   },
   "id": {
     "mobile": {
+      "preferences": {
+        "change": "Ubah di Pengaturan",
+        "system": "Pengaturan",
+        "privacy": "Kebijakan privasi",
+        "support": "Dukungan",
+        "about": "Tentang OpenKara",
+        "build": "Build"
+      },
       "tab": {
         "online": "Online",
         "room": "Ruang"
@@ -781,6 +821,14 @@
   },
   "it": {
     "mobile": {
+      "preferences": {
+        "change": "Modifica in Impostazioni",
+        "system": "Impostazioni",
+        "privacy": "Informativa sulla privacy",
+        "support": "Supporto",
+        "about": "Informazioni su OpenKara",
+        "build": "Build"
+      },
       "tab": {
         "online": "Online",
         "room": "Stanza"
@@ -941,6 +989,14 @@
   },
   "ja": {
     "mobile": {
+      "preferences": {
+        "change": "「設定」で変更",
+        "system": "設定",
+        "privacy": "プライバシーポリシー",
+        "support": "サポート",
+        "about": "OpenKaraについて",
+        "build": "ビルド"
+      },
       "tab": {
         "online": "オンライン",
         "room": "ルーム"
@@ -1091,6 +1147,14 @@
   },
   "ko": {
     "mobile": {
+      "preferences": {
+        "change": "설정에서 변경",
+        "system": "설정",
+        "privacy": "개인정보 처리방침",
+        "support": "지원",
+        "about": "OpenKara 정보",
+        "build": "빌드"
+      },
       "tab": {
         "online": "온라인",
         "room": "룸"
@@ -1241,6 +1305,14 @@
   },
   "nl": {
     "mobile": {
+      "preferences": {
+        "change": "Wijzig in Instellingen",
+        "system": "Instellingen",
+        "privacy": "Privacybeleid",
+        "support": "Ondersteuning",
+        "about": "Over OpenKara",
+        "build": "Build"
+      },
       "tab": {
         "online": "Online",
         "room": "Kamer"
@@ -1396,6 +1468,14 @@
   },
   "pl": {
     "mobile": {
+      "preferences": {
+        "change": "Zmień w Ustawieniach",
+        "system": "Ustawienia",
+        "privacy": "Polityka prywatności",
+        "support": "Wsparcie",
+        "about": "O OpenKara",
+        "build": "Kompilacja"
+      },
       "tab": {
         "online": "Online",
         "room": "Pokój"
@@ -1561,6 +1641,14 @@
   },
   "pt-BR": {
     "mobile": {
+      "preferences": {
+        "change": "Alterar nos Ajustes",
+        "system": "Ajustes",
+        "privacy": "Política de privacidade",
+        "support": "Suporte",
+        "about": "Sobre o OpenKara",
+        "build": "Compilação"
+      },
       "tab": {
         "online": "Online",
         "room": "Sala"
@@ -1721,6 +1809,14 @@
   },
   "ru": {
     "mobile": {
+      "preferences": {
+        "change": "Изменить в Настройках",
+        "system": "Настройки",
+        "privacy": "Конфиденциальность",
+        "support": "Поддержка",
+        "about": "Об OpenKara",
+        "build": "Сборка"
+      },
       "tab": {
         "online": "Онлайн",
         "room": "Комната"
@@ -1886,6 +1982,14 @@
   },
   "th": {
     "mobile": {
+      "preferences": {
+        "change": "เปลี่ยนในการตั้งค่า",
+        "system": "การตั้งค่า",
+        "privacy": "นโยบายความเป็นส่วนตัว",
+        "support": "บริการช่วยเหลือ",
+        "about": "เกี่ยวกับ OpenKara",
+        "build": "รุ่น"
+      },
       "tab": {
         "online": "ออนไลน์",
         "room": "ห้อง"
@@ -2036,6 +2140,14 @@
   },
   "tr": {
     "mobile": {
+      "preferences": {
+        "change": "Ayarlar’da değiştir",
+        "system": "Ayarlar",
+        "privacy": "Gizlilik politikası",
+        "support": "Destek",
+        "about": "OpenKara hakkında",
+        "build": "Derleme"
+      },
       "tab": {
         "online": "Çevrimiçi",
         "room": "Oda"
@@ -2191,6 +2303,14 @@
   },
   "vi": {
     "mobile": {
+      "preferences": {
+        "change": "Thay đổi trong Cài đặt",
+        "system": "Cài đặt",
+        "privacy": "Chính sách quyền riêng tư",
+        "support": "Hỗ trợ",
+        "about": "Giới thiệu về OpenKara",
+        "build": "Bản dựng"
+      },
       "tab": {
         "online": "Trực tuyến",
         "room": "Phòng"
@@ -2341,6 +2461,14 @@
   },
   "zh-CN": {
     "mobile": {
+      "preferences": {
+        "change": "在系统的「设置」里修改",
+        "system": "设置",
+        "privacy": "隐私政策",
+        "support": "支持",
+        "about": "关于本机",
+        "build": "构建编号"
+      },
       "tab": {
         "online": "在线",
         "room": "房间"
@@ -2491,6 +2619,14 @@
   },
   "zh-TW": {
     "mobile": {
+      "preferences": {
+        "change": "在系統「設定」中修改",
+        "system": "設定",
+        "privacy": "隱私權政策",
+        "support": "支援",
+        "about": "關於本機",
+        "build": "建置編號"
+      },
       "tab": {
         "online": "線上",
         "room": "房間"
