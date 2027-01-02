@@ -187,29 +187,69 @@ func (a *App) soundSheet(p *singPanels, height *ui.Signal[float32]) {
 	})
 }
 
+// bottomSheet gives a panel the shape of a native bottom sheet on a phone:
+// a grabber along its top, and a drag that follows the finger and dismisses
+// the panel when it goes far enough or goes fast enough.
+//
+// The drag is on the panel, which is the scroll view's parent. MyGo hands a
+// vertical pan to the panel only once the scroll view is at its top and the
+// finger keeps pulling down, so scrolling the content comes first and a
+// pull from the top drags the panel. That is the rule the design asks for,
+// and it comes from the engine rather than from a guess.
 func bottomSheet(panel ui.Element, open *ui.Signal[bool], height *ui.Signal[float32]) {
 	safe := ui.Current().SafeArea()
 	size, offset := panel.Size(), ui.NewSignal(ui.Point{})
+	// How far the finger pulled the panel down, kept between the drag and
+	// its end.
+	var sheetPulled float32
 	ui.Watch(func() float32 { return size.Get().Height }, func(now, _ float32) { height.Set(now) })
+	animation := sheetSpring()
+	if ui.Current().Preferences().ReduceMotion {
+		animation = sheetRest()
+	}
 	panel.Style(style.NoShrink(true),
 		style.PaddingTop(10), style.PaddingX(singSide), style.PaddingBottom(func() float32 { return safe.Get().Bottom + 8 }), style.Gap(18),
 		style.Radius(32, 32, 0, 0), style.Background(panelColor), style.BorderWidth(1, 0, 0, 0), style.BorderColor(barEdge),
 		style.Shadow(style.BoxShadow{Y: -4, Blur: 24, Color: style.RGBA(0, 0, 0, 0.12)}),
-		ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond}, Pose: true}),
+		ui.Animate(&ui.Transition{
+			Animation: ui.Animation{Duration: 200 * time.Millisecond}, Pose: true,
+			// The panel leaves the screen over 250 ms, eased out, as the
+			// design asks.
+			ExitDuration: sheetDismissDuration,
+		}),
 		style.Enter(style.TranslatePercent(0, 100)), style.Exit(style.TranslatePercent(0, 100)),
 	).Draggable(offset, ui.DraggableOptions{
-		Axis: style.Vertical, Bounds: &ui.Rect{H: 2000}, Rigid: true,
-		Snap: func(to ui.Point) ui.Point {
-			full := size.Get().Height
-			return ui.Point{Y: pick(to.Y > full/3, full, 0)}
+		Axis: style.Vertical,
+		// Only downward: the sheet never rubber-bands upward.
+		Bounds: &ui.Rect{H: 2000},
+		Rigid:  true,
+		// Where it comes to rest: back where it was, unless the finger
+		// pulled the panel down more than a quarter of it, in which case it
+		// goes on out of sight.
+		Snap: func(ui.Point) ui.Point {
+			pulled := offset.Peek().Y
+			// How far the finger pulled it down, kept for the fling below.
+			sheetPulled = pulled
+			if pulled > size.Get().Height*sheetDismissFraction {
+				return ui.Point{Y: size.Get().Height}
+			}
+			return ui.Point{}
 		},
-		OnDragEnd: func(ui.Point) {
-			if offset.Peek().Y > 0 {
+		Animation: animation,
+		OnDragEnd: func(velocity ui.Point) {
+			// The panel has already gone where it rests. If that was out of
+			// sight, it is dismissed.
+			if sheetPulled > size.Get().Height*sheetDismissFraction {
+				open.Set(false)
+				return
+			}
+			// A short drag that was let go fast is a fling, and it dismisses
+			// the panel however short it was.
+			if velocity.Y > sheetFlingVelocity && sheetPulled > sheetFlingDistance {
 				open.Set(false)
 			}
 		},
-	})
-	ui.Box().Style(style.Size(style.Px(38), style.Px(5)), style.Radius(2.5), style.Background(grabberColor), style.AlignSelf(style.Center), style.NoShrink(true))
+	}).Children(sheetGrabber())
 }
 
 func (a *App) panelHeading(open *ui.Signal[bool], title func()) {

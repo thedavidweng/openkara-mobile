@@ -123,8 +123,11 @@ func (a *App) phoneLyricsPanel(p *singPanels, follow func()) {
 				)
 			} else {
 				backdrop.Style(style.Justify(style.End), style.Align(style.Stretch))
-				bottomSheet(panel, p.lyrics, p.height)
 				panel.Style(style.MaxHeight(func() float32 { return window.Get().Height * 0.62 }))
+				// The grabber sits along the panel's top edge, above the
+				// heading. A phone panel has one; the iPad's floating panel
+				// does not.
+				bottomSheet(panel, p.lyrics, p.height)
 			}
 			a.panelHeading(p.lyrics, func() {
 				ui.Text(a.label("phone.lyrics")).Role(ui.RoleHeading).TabStop(false).FocusRing(false).AutoFocus(ui.FocusOptions{NoRing: true}).
