@@ -12,13 +12,18 @@ export default {
   version: "1.0", // x-release-please-version
   icon: "resources/icons/icon-ios-1024.png",
   ios: {
-    buildNumber: "2",
+    buildNumber: "5",
     darkIcon: "resources/icons/icon-ios-dark-1024.png",
     tintedIcon: "resources/icons/icon-ios-tinted-1024.png",
     minimumSystemVersion: "17.0",
     backgroundModes: ["audio"],
     infoPlist: {
       ...driveConfig,
+      CFBundleLocalizations: [
+        "en", "de", "es", "fr", "id", "it", "ja", "ko", "nl", "pl",
+        "pt-BR", "ru", "th", "tr", "vi", "zh-Hans", "zh-Hant",
+      ],
+      UIPrefersShowingLanguageSettings: true,
       NSLocalNetworkUsageDescription: "Lets people nearby request songs from their phones.",
     },
   },

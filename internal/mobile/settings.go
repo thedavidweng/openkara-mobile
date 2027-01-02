@@ -1,6 +1,10 @@
 package mobile
 
 import (
+	"runtime"
+	"strings"
+
+	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/style"
 	"github.com/egoist/mygo/ui"
 
@@ -65,6 +69,25 @@ func (a *App) settingsList() {
 				}
 			})
 		})
+		if runtime.GOOS == "ios" {
+			ui.Column().Style(style.Width(style.Fill), style.Radius(20), style.Background(stepperColor)).Children(func() {
+				a.systemLanguageRow()
+				if w, ok := a.host.(*windows); ok && !a.tablet {
+					sizeDivider()
+					title := a.text("mobile.preferences.about")
+					a.settingsLink(title, "", "", func() {
+						if parent := w.settingsPageWindow; parent != nil {
+							parent.Push(window(a.aboutPage, &mygo.WindowOptions{Title: title, Hidden: true, HideTabsWhenPushed: true}))
+						}
+					})
+				} else {
+					sizeDivider()
+					a.factRow("settings.about.license", license)
+				}
+			})
+			ui.Text("OpenKara "+a.host.version()).Style(style.AlignSelf(style.Center), settingsFont(13), style.TextColor(dimColor), style.Wrap(true), style.MaxWidth(style.Fill))
+			return
+		}
 		group("settings.language.label", a.languageRow)
 		group("settings.about.label", func() {
 			a.factRow("settings.about.version", a.host.version())
@@ -74,7 +97,7 @@ func (a *App) settingsList() {
 }
 
 func settingsRow() style.Attr {
-	return style.Of(style.Width(style.Fill), style.MinHeight(48), style.PaddingX(14), style.PaddingY(9), style.Gap(12), style.Align(style.Center), style.Justify(style.SpaceBetween))
+	return style.Of(style.Width(style.Fill), style.MinHeight(52), style.PaddingX(16), style.PaddingY(9), style.Gap(12), style.Align(style.Center), style.Justify(style.SpaceBetween))
 }
 
 func settingsText[V ui.StringValue](text V, color style.Color) {
@@ -126,5 +149,75 @@ func (a *App) factRow(key, value string) {
 	ui.Row().Label(func() string { return a.sentence(a.text(key), value) }).Role(ui.RoleGroup).Style(settingsRow(), style.Wrap(true), style.Gap(6)).Children(func() {
 		settingsText(a.label(key), inkColor)
 		settingsText(value, dimColor)
+	})
+}
+
+func (a *App) settingsLink(title, detail, link string, action func()) {
+	showPath := ui.NewSignal(false)
+	ui.ButtonBase().Label(title).Value(detail).Style(settingsRow(), style.Pressed(style.Opacity(.6))).OnClick(func() {
+		if action != nil {
+			action()
+			return
+		}
+		// iOS can accept the URL but open only the Settings root. Keep the path visible on return.
+		showPath.Set(link == "")
+		openSettingsLink(link, func() { showPath.Set(true) })
+	}).Children(func() {
+		ui.Column().Style(style.Grow(1), style.MinWidth(0), style.Gap(4)).Children(func() {
+			settingsText(title, inkColor)
+			if detail != "" {
+				ui.Text(detail).Style(settingsFont(15), style.Wrap(true), style.MaxWidth(style.Fill), style.TextColor(dimColor))
+			}
+		})
+		icon(uikit.IconChevronRight, 16, dimColor).Style(style.NoShrink(true))
+	})
+	ui.Show(showPath.Get, func() {
+		hint := link
+		if hint == "" {
+			hint = a.text("mobile.preferences.system") + " → App → OpenKara → " + a.text("settings.language.label")
+			switch a.store.Locale.Get() {
+			case "zh-CN":
+				hint = "请到「设置」→ App → OpenKara → 首选语言修改"
+			case "zh-TW":
+				hint = "請到「設定」→ App → OpenKara → 偏好語言修改"
+			case "en":
+				hint = "Settings → Apps → OpenKara → Preferred Language"
+			}
+		}
+		ui.Text(hint).Style(settingsFont(14), style.TextColor(dimColor), style.Padding(12, 16), style.Wrap(true), style.MaxWidth(style.Fill))
+	})
+}
+
+func (a *App) systemLanguageRow() {
+	name := a.store.Locale.Get()
+	for _, l := range a.store.Services.I18n.SupportedLocales() {
+		if l.Code == name {
+			name = l.NativeName
+			break
+		}
+	}
+	a.settingsLink(a.text("settings.language.label"), name+" · "+a.text("mobile.preferences.change"), "", nil)
+}
+
+func (a *App) aboutPage() {
+	useColors()
+	ui.ScrollView().Style(style.Width(style.Fill), style.Height(style.Fill), style.Background(panelColor)).Children(func() {
+		ui.Column().Style(style.Width(style.Fill), style.Padding(20), style.Gap(24)).Children(func() {
+			ui.Column().Style(style.Width(style.Fill), style.Radius(20), style.Background(stepperColor)).Children(func() {
+				version, _, _ := strings.Cut(a.host.version(), " (")
+				a.factRow("settings.about.version", version)
+				if revision := appCommit(); revision != "" {
+					sizeDivider()
+					a.factRow("mobile.preferences.build", revision)
+				}
+			})
+			ui.Column().Style(style.Width(style.Fill), style.Radius(20), style.Background(stepperColor)).Children(func() {
+				a.factRow("settings.about.license", license)
+				sizeDivider()
+				a.settingsLink(a.text("mobile.preferences.privacy"), "", "https://openkara.blahaj.uk/privacy", nil)
+				sizeDivider()
+				a.settingsLink(a.text("mobile.preferences.support"), "", "https://openkara.blahaj.uk/support/", nil)
+			})
+		})
 	})
 }

@@ -257,9 +257,7 @@ func setAppearance(preference config.ThemePreference) {
 	mygo.Theme.SetSource(source)
 }
 
-// followSystem takes the language and the appearance of the system until the
-// user chooses others. Where nothing is chosen the desktop app is in English
-// and dark.
+// followSystem applies the platform language and saved appearance preference.
 func followSystem(store *state.Store) {
 	codes := []string{"en"}
 	for _, locale := range store.Services.I18n.SupportedLocales() {
@@ -273,8 +271,7 @@ func followSystem(store *state.Store) {
 			store.Locale.Set(code)
 		}
 	}
-	speak(mygo.App.Locale())
-	mygo.App.OnLocaleChanged(speak)
+	followLanguage(codes, speak)
 	cfg := store.Services.Config.Config()
 	if cfg.ThemePreference == nil {
 		store.ThemePreference.Set(config.ThemeSystem)
