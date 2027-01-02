@@ -2,8 +2,9 @@ package mobile
 
 /*
 #cgo CFLAGS: -x objective-c
-#cgo LDFLAGS: -framework Foundation
+#cgo LDFLAGS: -framework Foundation -framework UIKit
 #import <Foundation/Foundation.h>
+#import <UIKit/UIKit.h>
 #include <string.h>
 #include <stdlib.h>
 
@@ -12,6 +13,11 @@ static char *preferredLocalization(void) {
         NSString *tag = NSBundle.mainBundle.preferredLocalizations.firstObject;
         return tag ? strdup(tag.UTF8String) : NULL;
     }
+}
+
+static void openAppSettings(void) {
+    NSURL *url = [NSURL URLWithString:UIApplicationOpenSettingsURLString];
+    [UIApplication.sharedApplication openURL:url options:@{} completionHandler:nil];
 }
 */
 import "C"
@@ -37,4 +43,8 @@ func followLanguage(codes []string, speak func(string)) {
 		code = "en"
 	}
 	speak(code)
+}
+
+func openLanguageSettings() {
+	mygo.RunOnMain(func() { C.openAppSettings() })
 }
