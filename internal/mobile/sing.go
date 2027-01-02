@@ -211,7 +211,8 @@ func bottomSheet(panel ui.Element, open *ui.Signal[bool], height *ui.Signal[floa
 		style.PaddingTop(10), style.PaddingX(singSide), style.PaddingBottom(func() float32 { return safe.Get().Bottom + 8 }), style.Gap(18),
 		style.Radius(32, 32, 0, 0), style.Background(panelColor), style.BorderWidth(1, 0, 0, 0), style.BorderColor(barEdge),
 		style.Shadow(style.BoxShadow{Y: -4, Blur: 24, Color: style.RGBA(0, 0, 0, 0.12)}),
-		ui.Animate(&ui.Transition{Animation: ui.Animation{Duration: 200 * time.Millisecond}, Pose: true,
+		ui.Animate(&ui.Transition{
+			Animation: ui.Animation{Duration: 200 * time.Millisecond}, Pose: true,
 			// The panel leaves the screen over 250 ms, eased out, as the
 			// design asks.
 			ExitDuration: sheetDismissDuration,
