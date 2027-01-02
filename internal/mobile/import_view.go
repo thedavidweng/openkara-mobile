@@ -169,18 +169,15 @@ func (a *App) bottomSheet(open *ui.Signal[bool], title func() string, body func(
 		back.Style(
 			style.Justify(style.End), style.Align(style.Center),
 			style.PaddingLeft(20), style.PaddingRight(20),
-			style.Background(style.RGBA(0, 0, 0, 0.4)),
 		)
-		panel.Style(
-			style.Width(style.Fill), style.Radius(32), style.Background(pageColor),
-			style.Padding(12, 16, 20, 16),
-			style.PaddingBottom(func() float32 { return 20 + safe.Get().Bottom }),
+		panel.Style(style.Width(style.Fill), style.Radius(32), style.Background(pageColor),
+			style.Shadow(style.BoxShadow{Y: -4, Blur: 24, Color: style.RGBA(0, 0, 0, 0.12)}),
+			style.PaddingTop(10),
 			style.MaxHeight(func() float32 { return ui.Current().Size().Get().Height - safe.Get().Top - 44 }),
-			style.Overflow(style.Scroll),
-			slides(),
 		)
-		ui.Box().Style(style.Width(38), style.Height(5), style.Radius(2.5), style.Background(chosenColor), style.AlignSelf(style.Center), style.MarginBottom(12))
-		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(8), adaptiveRow()).Children(func() {
+		dragSheet(panel, open)
+		sheetGrabber()
+		ui.Row().Style(style.Width(style.Fill), style.Align(style.Center), style.Gap(8), style.PaddingX(16), style.NoShrink(true), adaptiveRow()).Children(func() {
 			ui.Text(title).Role(ui.RoleHeading).AutoFocus(ui.FocusOptions{NoRing: true}).Style(
 				style.Grow(1), style.MinWidth(0), style.FontSize(font(22)), style.FontWeight(style.Bold), style.TextColor(inkColor), style.Wrap(true),
 			)
@@ -188,7 +185,7 @@ func (a *App) bottomSheet(open *ui.Signal[bool], title func() string, body func(
 				ui.Text(a.label("common.close")).Style(style.FontSize(font(16)), style.TextColor(inkColor), style.Wrap(true))
 			})
 		})
-		body()
+		ui.ScrollView().Style(style.Width(style.Fill), style.MinHeight(0), style.PaddingX(16), style.PaddingBottom(func() float32 { return 20 + safe.Get().Bottom })).Children(body)
 	})
 }
 
