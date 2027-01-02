@@ -150,3 +150,32 @@ func TestPlaybackBlockOnlyConfirmedFormats(t *testing.T) {
 		t.Fatal("unknown")
 	}
 }
+
+func TestImportChoiceDrag(t *testing.T) {
+	store := newStore(t)
+	store.LibraryStatus.Set(state.LibraryStatus{Ready: true})
+	tester := ui.NewTester(newApp(store, false, &fakeHost{}).libraryPage, 390, 844)
+	defer tester.Close()
+	click(t, tester, "Import")
+	tester.Advance(time.Second)
+	closeButton, ok := tester.Find("Close")
+	if !ok {
+		t.Fatal("no Close button")
+	}
+	start := ui.Point{X: 195, Y: closeButton.Y - sheetGrabberHotZone + 2}
+	for _, dy := range []float32{30, 160} {
+		end := ui.Point{X: start.X, Y: start.Y + dy}
+		tester.FingerDown(start)
+		tester.FingerMove(end)
+		moved, ok := tester.Find("Close")
+		if !ok || moved.Y-closeButton.Y != dy {
+			t.Fatalf("pulled %v pt, Close moved %v pt", dy, moved.Y-closeButton.Y)
+		}
+		tester.Advance(250 * time.Millisecond)
+		tester.FingerUp(end)
+		tester.Advance(time.Second)
+		if tester.HasExactText("Audio files") != (dy == 30) {
+			t.Fatalf("unexpected sheet state after %v pt drag from %+v, Close: %+v", dy, start, closeButton)
+		}
+	}
+}

@@ -40,7 +40,13 @@ func start(ctx context.Context) (*desktop.App, bool, error) {
 	if err != nil {
 		return nil, false, err
 	}
-	return desktop.NewApp(runtime, mygo.RunOnMain), interrupted, nil
+	app := desktop.NewApp(runtime, mygo.RunOnMain)
+	// Mobile has no microphone meter. Detach the desktop level callback so
+	// even a silent mic doesn't post to the UI thread every 33 ms.
+	if mic := runtime.Services.Microphone; mic != nil {
+		mic.SetLevelHook(nil)
+	}
+	return app, interrupted, nil
 }
 
 func main() {

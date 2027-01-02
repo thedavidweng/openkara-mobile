@@ -62,7 +62,7 @@ func sheetSpring() ui.Animation {
 // sheetRest is the animation the panel moves back in where the desktop asks
 // for less motion.
 func sheetRest() ui.Animation {
-	return ui.Animation{Duration: sheetReduceMotionDuration}
+	return ui.Animation{Duration: sheetReduceMotionDuration, Ease: ui.Linear}
 }
 
 // sheetGrabber lays out the strip along the top of a bottom sheet.
@@ -71,13 +71,50 @@ func sheetRest() ui.Animation {
 // announce it as draggable, and dismissing the panel stays the Done button's
 // job. The visible bar is 38x5; the strip around it is 44 points high, so a
 // finger need not land on the bar itself to start the drag.
-func sheetGrabber() func() {
-	return func() {
-		ui.Box().Style(
-			style.Height(sheetGrabberHotZone), style.Width(style.Fill), style.NoShrink(true),
-			style.AlignSelf(style.Center),
-		).Children(func() {
-			ui.Box().Style(style.Size(style.Px(38), style.Px(5)), style.Radius(2.5), style.Background(grabberColor), style.AlignSelf(style.Center), style.NoShrink(true))
-		})
+func sheetGrabber() {
+	ui.Box().Style(
+		style.Height(sheetGrabberHotZone), style.Width(style.Fill), style.NoShrink(true),
+		style.AlignSelf(style.Center),
+	).Children(func() {
+		ui.Box().Style(style.Size(style.Px(38), style.Px(5)), style.Radius(2.5), style.Background(grabberColor), style.AlignSelf(style.Center), style.NoShrink(true))
+	})
+}
+
+// dragSheet belongs on the fixed panel, not its scrollable content. MyGo
+// checks the inner scroller first and yields downward pans at its top.
+func dragSheet(panel ui.Element, open *ui.Signal[bool]) {
+	size, offset := panel.Size(), ui.NewSignal(ui.Point{})
+	animation := sheetSpring()
+	if ui.Current().Preferences().ReduceMotion {
+		animation = sheetRest()
 	}
+	// Snap runs before OnDragEnd updates the open signal. Save the actual
+	// displacement, not the projected throw or snapped destination.
+	var pulled float32
+	panel.Style(ui.Animate(&ui.Transition{
+		Animation: ui.Animation{Duration: 200 * time.Millisecond}, Pose: true,
+		// The panel leaves the screen over 250 ms, eased out, as the
+		// design asks.
+		ExitDuration: sheetDismissDuration,
+	}),
+		style.Enter(style.TranslatePercent(0, 100)), style.Exit(style.TranslatePercent(0, 100)),
+	).Draggable(offset, ui.DraggableOptions{
+		Axis: style.Vertical,
+		// Only downward: the sheet never rubber-bands upward.
+		Bounds:    &ui.Rect{H: 2000},
+		Rigid:     true,
+		Animation: animation,
+		Snap: func(ui.Point) ui.Point {
+			pulled = offset.Peek().Y
+			if sheetShouldDismiss(pulled, size.Get().Height, 0) {
+				return ui.Point{Y: size.Get().Height}
+			}
+			return ui.Point{}
+		},
+		OnDragEnd: func(velocity ui.Point) {
+			if sheetShouldDismiss(pulled, size.Get().Height, velocity.Y) {
+				open.Set(false)
+			}
+		},
+	})
 }
