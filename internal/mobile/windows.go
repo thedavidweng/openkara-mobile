@@ -3,8 +3,10 @@ package mobile
 import (
 	"context"
 	_ "embed"
+	"fmt"
 	"log/slog"
 	"runtime"
+	"runtime/debug"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -204,7 +206,40 @@ func (w *windows) setAppearance(preference config.ThemePreference) { setAppearan
 
 func (w *windows) setLanguage(code string) { mygo.App.SetLocale(code) }
 
-func (w *windows) version() string { return mygo.App.Version() }
+// version is what the Settings screen shows as the app's version.
+//
+// It carries the commit the build was made from, so someone testing a build
+// can tell which one they are holding: two builds of the same version
+// otherwise look the same on the device.
+func (w *windows) version() string {
+	version := mygo.App.Version()
+	if version == "" {
+		version = "dev"
+	}
+	commit := appCommit()
+	if commit == "" {
+		return version
+	}
+	return fmt.Sprintf("%s (%s %s)", version, w.app.store.T("settings.about.build"), commit)
+}
+
+// appCommit is the short commit the build was made from, when the build
+// knows it.
+func appCommit() string {
+	info, ok := debug.ReadBuildInfo()
+	if !ok {
+		return ""
+	}
+	for _, setting := range info.Settings {
+		if setting.Key == "vcs.revision" && setting.Value != "" {
+			if len(setting.Value) > 7 {
+				return setting.Value[:7]
+			}
+			return setting.Value
+		}
+	}
+	return ""
+}
 
 func (w *windows) screen() (width, height float32) {
 	bounds := mygo.Screen.PrimaryDisplay().Bounds
